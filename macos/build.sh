@@ -37,7 +37,7 @@ python -m PyInstaller --noconfirm --clean macos/OpenDive.spec
 app="dist/Open Dive.app"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-lipo -verify_arch "$arch" "$app/Contents/MacOS/Open Dive"
+lipo "$app/Contents/MacOS/Open Dive" -verify_arch "$arch"
 archive="$PWD/dist/Open-Dive-macOS-$arch.zip"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$archive"
 

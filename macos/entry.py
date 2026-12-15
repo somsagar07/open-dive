@@ -57,10 +57,11 @@ def self_test(url, wave_path):
         with http.open(req, timeout=60) as response:
             return json.load(response)
 
-    assert "connect()" in get("/app.js")
+    assert "connect()" in get("/app.js") and "macSetup" in get("/mac.js")
     cfg = post("config", {})
     assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
     assert cfg["reference"] and cfg["writer"]
+    assert post("mac/model", {})["state"] == "idle"
     assert len(cfg["reference"]["results"]) == 450
     plan = post("plan", {"model": "rules", "state": cfg["state"], "task": "Create a folder called Atlas"})
     assert plan["frames"][-1]["state"]["folders"] == ["Atlas"]

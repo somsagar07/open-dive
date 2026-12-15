@@ -312,6 +312,21 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 #native fieldset:disabled{opacity:.8}
 #native p{line-height:1.5}
 #native small{color:white}
+#mac-body{font-size:14px}
+#mac-body h3{font-size:15px;margin:20px 0 7px}
+#mac-body p{margin:5px 0 9px;line-height:1.5;color:var(--muted)}
+#mac-body a{color:var(--accent);font-weight:500}
+#mac-body small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.mac-banner,.mac-grant,.mac-foot,.mac-download,.mac-grant span{display:flex;align-items:center;gap:10px}
+.mac-grant,.mac-foot{justify-content:space-between}
+.mac-banner{background:var(--tint);border-radius:12px;padding:15px}
+.mac-banner>svg{width:28px;height:28px;color:var(--accent)}
+.mac-grant{padding:11px 0;border-bottom:1px solid var(--line)}
+.mac-grant span{font-size:12px;color:#087255;gap:4px}
+.mac-grant button,.mac-download button{padding:7px 10px;white-space:nowrap}
+.mac-download{margin-bottom:6px}
+.mac-download select{min-width:0;flex:1;padding:7px}
+#mac-body .mac-tip{font-size:12px;margin:10px 0 18px}
 @media(max-width:640px){
  #screen.native{min-height:328px}
  #native fieldset{margin-top:10px}

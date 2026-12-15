@@ -236,11 +236,10 @@ def run(chosen, suites, output):
     try:
         import torch
 
-        cuda = torch.cuda.is_available()
         device = models.inference_device(torch)
     except ImportError:
-        cuda = False
         device = "cpu"
+    cuda = device == "cuda"
     packages = {}
     for package in ("torch", "transformers", "Pillow"):
         try:

@@ -138,7 +138,8 @@ class Display:
 
     def restore(self):
         """Return focus only if the user just clicked our own review panel."""
-        from AppKit import NSWorkspace
+        from AppKit import NSApplication, NSWorkspace
         front = NSWorkspace.sharedWorkspace().frontmostApplication()
         if self.owner and front and front.processIdentifier() == os.getpid():
+            NSApplication.sharedApplication().yieldActivationToApplication_(self.owner)
             self.owner.activateWithOptions_(0)

@@ -59,7 +59,7 @@ def snapshot(repo):
         return folder
 
 
-def ollama(route, data=None, timeout=1):
+def open_ollama(route, data=None, timeout=1):
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args):
             return None
@@ -68,10 +68,14 @@ def ollama(route, data=None, timeout=1):
                                  headers={"Content-Type": "application/json"})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
     try:
-        with opener.open(req, timeout=timeout) as response:
-            return json.load(response)
+        return opener.open(req, timeout=timeout)
     except urllib.error.HTTPError as exc:
         raise ValueError("Ollama: " + exc.read(500).decode(errors="replace")) from exc
+
+
+def ollama(route, data=None, timeout=1):
+    with open_ollama(route, data, timeout) as response:
+        return json.load(response)
 
 
 def available():

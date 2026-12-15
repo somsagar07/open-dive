@@ -2,6 +2,7 @@ import {$,api,appIcon,apps,close,download,esc,icon,logo,modal,toast} from './ui.
 import {landscape} from './scene.js';
 import {benchmarks} from './benchmarks.js';
 import {voice,liveVoice} from './voice.js';
+import {macSetup} from './mac.js';
 
 let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
 const wait = ms => new Promise(resolve=>setTimeout(resolve, ms));
@@ -271,9 +272,15 @@ $('#model').onclick=()=>{
    if(btn){selectModel(getModel(btn.dataset.select));close()}
  };
 };
+function setupMac(){
+ if(run)return toast('Stop your current task before changing Mac setup.');
+ live.stop();
+ return macSetup(cfg,async()=>{await connect(true);return cfg});
+}
 function mode(next){
  if(next===computer)return;
  if(next&&(!cfg.native||!cfg.models.some(m=>m.vision))){
+   if(cfg.macOS&&cfg.native)return setupMac();
    modal('Desktop setup',`<p>Computer control needs Linux X11, Windows or macOS, Tk, Pillow, pynput and a local vision model. See the README for setup.</p><a class="text-link" data-dismiss href="#models">View models →</a>`);return;
  }
  if(run)stop();
@@ -297,12 +304,26 @@ $('#settings').onclick=()=>{
  <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest run for each benchmark suite are saved in this browser.</p>
  <h3>Controls</h3><p>Enter sends a task. Escape stops the current task. You can also use a sandbox app manually to take over.</p>`);
  $('#speed').onchange=e=>save('speed',e.target.value);
+ if(cfg.macOS){
+   const b=document.createElement('button');
+   b.className='option';b.id='mac-setup';
+   b.innerHTML=icon('screen')+'<span>Mac setup<small>Desktop permissions and local vision models</small></span>'+icon('right');
+   b.onclick=()=>{close();setupMac()};
+   $('#modalContent .body').prepend(b);
+ }
 };
 function modelsPage(){
  $('#models').innerHTML=`<div class="title"><div><h1>Models</h1><p>Choose a local model for your next task.</p></div><button id="scan" class="secondary">${icon('refresh')}Refresh</button></div>
  <div class="card listing">${cfg.models.map(m=>`<div class="model-row">${logo(m.id)}<div><h3>${esc(m.name)}</h3><small>${esc(m.id==='rules'?'Simple sandbox commands without AI':m.id)}</small></div><span>${m.provider}</span><span class="badge">${m.vision?'Vision + text':m.id==='rules'?'Rules':'Text'}</span><button class="${m===model?'secondary':'primary'}" data-pick="${esc(m.id)}" ${m===model?'disabled':''}>${m===model?'Selected':'Use model'}</button></div>`).join('')}</div>
  <div class="card setup"><h2>Add another model</h2><p>Open Dive detects local Ollama models and supported Hugging Face checkpoints. Run a command in your terminal, then refresh.</p><code>ollama pull qwen3-vl:4b</code><code>hf download Qwen/Qwen3-1.7B</code><p>Vision models work with the sandbox and your computer. Text models use structured sandbox state. Quick commands supports simple instructions like “Open Files”.</p></div>`;
  $('#scan').onclick=()=>connect(true);
+ if(cfg.macOS){
+   const setup=$('#models .setup');
+   if(cfg.packaged)setup.innerHTML='<h2>Add a local model</h2><p>Open Dive for Mac connects to Ollama on this computer. Use Mac setup to install a vision model, then choose it above.</p>';
+   const b=document.createElement('button');
+   b.className='secondary';b.textContent='Mac setup';b.onclick=setupMac;
+   setup.append(b);
+ }
  $('#models').onclick=e=>{
    const id=e.target.closest('[data-pick]')?.dataset.pick;
    if(id){
@@ -313,6 +334,8 @@ function modelsPage(){
 }
 function route(){
  if(!cfg)return;
+ const mac=cfg.macOS&&location.hash==='#mac-setup';
+ if(mac)history.replaceState(null,'','#workspace');
  const page=['models','benchmarks'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
  if(page!=='workspace')live.stop();
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==page;
@@ -320,6 +343,7 @@ function route(){
  document.title='Open Dive · '+page[0].toUpperCase()+page.slice(1);
  if(page==='models')modelsPage();
  if(page==='benchmarks')benchmarks(cfg,model);
+ if(mac)setupMac();
 }
 window.onhashchange=route;
 async function connect(refresh=false){

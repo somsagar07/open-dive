@@ -49,14 +49,20 @@ def config():
 def dispatch(path, data):
     if path == "/api/config":
         return config()
-    if path == "/api/mac" and sys.platform == "darwin":
-        from . import macos
+    if path in ("/api/mac", "/api/mac/model") and sys.platform == "darwin":
+        from . import macos, downloads
+        if path == "/api/mac/model":
+            return downloads.dispatch(data)
         if not native_available():
             raise ValueError("Install the macOS desktop dependencies and restart Open Dive.")
         if "permission" in data:
             macos.request(data["permission"])
             return {}
-        return macos.permissions()
+        try:
+            ollama = isinstance(models.ollama("tags", timeout=1).get("models"), list)
+        except (OSError, ValueError):
+            ollama = False
+        return dict(permissions=macos.permissions(), ollama=ollama, download=downloads.dispatch({}))
     if path == "/api/preview":
         return benchmark.preview(data["suite"], data["index"], data["history"])
     if path == "/api/voice":
