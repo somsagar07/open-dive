@@ -44,9 +44,9 @@ export function appIcon(name) {
  const colors = {Files:['#72dbff','#1783ff'],Notes:['#ffe276','#ffb711'],Tasks:['#71e4c6','#00b290'],Calculator:['#9198aa','#3e475e'],Appearance:['#f69fd9','#6254fc']}[name];
  return `<svg viewBox="0 0 48 48"><defs><linearGradient id="${name}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs>${content[name]}</svg>`;
 }
-export async function api(route, body={}) {
+export async function api(route, body={},keepalive=false) {
  const binary=body instanceof Int16Array;
- const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':binary?'application/octet-stream':'application/json','X-Open-Dive':$('meta[name=token]').content},body:binary?body:JSON.stringify(body)});
+ const res=await fetch('/api/'+route,{method:'POST',keepalive,headers:{'Content-Type':binary?'application/octet-stream':'application/json','X-Open-Dive':$('meta[name=token]').content},body:binary?body:JSON.stringify(body)});
  const data=await res.json();
  if(!res.ok) throw new Error(data.error || 'Reconnect to the local server.');
  return data;

@@ -44,8 +44,13 @@
       <div id="native" hidden>
         <i data-icon="screen"></i>
         <h2>My computer</h2>
-        <p>Send a task to open the desktop panel. Start capture there and switch to your app. Review each action in the panel.</p>
-        <small>Esc stops the session anywhere</small>
+        <fieldset id="controlMode" aria-label="Desktop control">
+          <label><input name="control" type="radio" value="review" checked>Review</label>
+          <label><input name="control" type="radio" value="guide">Guide</label>
+          <label><input name="control" type="radio" value="auto">Auto</label>
+        </fieldset>
+        <p id="modeHelp">Start in the desktop panel and switch to your app. Review a screenshot before each action.</p>
+        <small>F8 pauses or resumes · Esc stops anywhere</small>
       </div>
     </div>
     <div class="statusbar">
@@ -69,10 +74,12 @@
       <div id="messages"></div>
     </div>
     <form id="composer">
+      <div id="transcript" role="status" hidden></div>
       <textarea rows="2" id="prompt" aria-label="Task" maxlength="800" placeholder="Describe a task…"></textarea>
       <div class="row">
         <button class="icon" type="button" id="mic" title="Dictate a task"><i data-icon="mic"></i></button>
         <span id="hint">Voice input</span>
+        <button id="live" type="button" aria-pressed="false" title="Listen continuously and send tasks after a pause">Live voice</button>
         <button id="pause" type="button" class="icon" hidden title="Pause"><i data-icon="pause"></i></button>
         <button id="submit" type="submit" title="Run task"><i data-icon="up"></i></button>
       </div>

@@ -26,6 +26,7 @@ CATALOG = [
 ]
 OLLAMA = "http://127.0.0.1:11434"
 LOCK = threading.Lock()
+SPEECH_LOCK = threading.Lock()
 _loaded = None
 _voice = None
 _last_use = 0
@@ -189,7 +190,7 @@ def transcribe(data):
     audio = np.frombuffer(data, dtype="<i2").astype("float32") / 32768
     if not 3200 <= len(audio) <= 16000 * 30:
         raise ValueError("Record between 0.2 and 30 seconds.")
-    with LOCK, torch.inference_mode():
+    with SPEECH_LOCK, torch.inference_mode():
         torch.set_num_threads(min(4, os.cpu_count() or 1))
         if np.max(np.abs(audio)) < .004:
             raise ValueError("No speech detected. Please try again.")

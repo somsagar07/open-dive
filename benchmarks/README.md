@@ -1,5 +1,7 @@
 # Open Dive benchmark results
 
+See the separate [real LibreOffice Writer evaluation](writer.md) for the desktop controller.
+
 **Nine models attempted 450 cases across 58 distinct tasks.** All nine ran 40 structured tasks. Five vision models also ran 18 visual tasks. The test harness made 634 scored model calls. Each row below is one model using Open Dive's existing prompts and strict JSON action interface.
 
 [CSV summary](summary.csv) · [Recorded actions, timings and model revisions](local.json) · [Benchmark code](../opendive/benchmark.py)

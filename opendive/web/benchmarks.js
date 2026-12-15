@@ -4,10 +4,11 @@ const suites = {
   sandbox: ['Basics', 'box', 'Run individual requests across five apps. Grading checks the entire workspace after the plan runs.'],
   workflows: ['Workflows', 'task', 'Plan across apps, track changes, copy information and calculate totals. Six tasks include follow-up requests. Every turn must pass.'],
   vision: ['Targeting', 'eye', 'Find one button on a synthetic screenshot. A hit requires a click inside the requested button.'],
-  interactive: ['Interactive', 'screen', 'Finish forms, manage files and update preferences in simulated apps. The model gets a fresh screen after every step, with six actions per task.']
+  interactive: ['Interactive', 'screen', 'Finish forms, manage files and update preferences in simulated apps. The model gets a fresh screen after every step, with six actions per task.'],
+  writer: ['Writer', 'note', 'Run four public OSWorld tasks in LibreOffice Writer on an isolated Linux display. Each task is graded against the saved document. This local subset covers one app.']
 };
 let suite='workflows', active=false, stop=false, chosen, report, config;
-const visual = id => ['vision','interactive'].includes(id);
+const visual = id => ['vision','interactive','writer'].includes(id);
 const compatible = () => config.models.filter(m=>m.id!=='rules'&&(!visual(suite)||m.vision));
 const storage = () => 'dive-last-run-'+suite;
 const ms = value => value>=1000 ? (value/1000).toFixed(2)+' s' : Math.round(value)+' ms';
@@ -25,7 +26,7 @@ function metrics(items) {
 function selectSuite(id) {
   suite=id;
   chosen=new Set(compatible().map(m=>m.id));
-  report=JSON.parse(localStorage.getItem(storage())||'null')||config.reference;
+  report=JSON.parse(localStorage.getItem(storage())||'null')||(id==='writer'?config.writer:config.reference);
 }
 
 export function benchmarks(cfg) {
@@ -110,19 +111,52 @@ function inspect(model) {
   $('#modal').scrollTop=0;
 }
 
+const writerTasks={
+ has_page_numbers_in_footers:'Page numbers in the footer',
+ compare_font_names:'Font throughout a document',
+ is_first_line_centered:'Centered heading',
+ contains_page_break:'Blank page'
+};
+function writerReport(){
+  if(!report?.results.length)return '<p class="blank">Waiting for the first four documents…</p>';
+  const models=[...new Set(report.results.map(r=>r.model))];
+  const rows=models.map(id=>{
+    const name=config.models.find(m=>m.id===id)?.name||id.split('/').pop();
+    const items=report.results.filter(row=>row.model===id);
+    const passed=items.filter(r=>r.score===1).length;
+    return `<details class="writer-model">
+      <summary><strong>${logo(id)}${esc(name)}</strong><span>${passed} / ${items.length} passed ${icon('down')}</span></summary>
+      ${items.map(row=>`<div class="writer-case">
+        <span class="outcome ${row.score?'pass':'fail'}">${row.score?'Pass':'Fail'}</span>
+        <div>${esc(writerTasks[row.metric]||row.metric)}
+          <small>Controller ended with “${esc(row.outcome)}” · ${row.steps} inputs · ${row.repairs} retries</small>
+          <small>${esc(row.metric)} · ${row.before} → ${row.score}</small>
+        </div>
+        <span>${ms(row.inference_ms)}</span></div>`).join('')}
+    </details>`;
+  });
+  return `<div class="card listing">${rows.join('')}</div>
+    <p class="footnote">${esc(report.writer)} · ${report.display.join(' × ')} · ${report.step_limit} inputs per document · Times include inference only. Expand a model to compare its stopping reason with the saved document score.</p>`;
+}
+
 function render() {
   const available=compatible();
-  const rows=report?.results.filter(row=>row.suite===suite)||[];
+  const writer=suite==='writer';
+  const reference=writer?config.writer:config.reference;
+  const rows=report?.results.filter(row=>writer||row.suite===suite)||[];
   const results=[];
-  for(const m of report?.models||[]){
+  for(const m of writer?[]:report?.models||[]){
     const items=rows.filter(r=>r.model===m.id);
     if(items.length)results.push({...m,items,...metrics(items)});
   }
   results.sort((a,b)=>b.passed/b.items.length-a.passed/a.items.length||a.median-b.median);
-  const ref=report===config.reference;
+  const ref=report===reference;
   const total=chosen.size*config.suites[suite];
   const tabs=Object.entries(suites).map(([key,[label,symbol]])=>`<button data-suite="${key}" class="${suite===key?'on':''}" aria-pressed="${suite===key}" ${active?'disabled':''}>${icon(symbol)} ${label} <span>${config.suites[key]}</span></button>`).join('');
   const choices=available.map(m=>`<label><input type="checkbox" value="${esc(m.id)}" ${chosen.has(m.id)?'checked':''} ${active?'disabled':''}>${esc(m.name)}</label>`).join('');
+  const help=writer?(config.writerAvailable?
+    '<p>The first run downloads hash-checked tasks, documents and grading code. A run finishes four documents per model before moving on.</p>':
+    '<p>To run locally, install Xvfb, bubblewrap, LibreOffice Writer and requirements-osworld.txt on Linux, then restart Open Dive.</p>'):'';
   const leaderboard=results.map(m=>{
     const rate=m.passed/m.items.length*100;
     return `<button class="score" data-detail="${esc(m.id)}">
@@ -135,21 +169,22 @@ function render() {
     <button class="secondary" id="export" ${rows.length?'':'disabled'}>${icon('download')}Export JSON</button></div>
     <div class="card setup">
       <div class="switch">${tabs}</div>
-      <p>${suites[suite][2]}</p>
+      <p>${suites[suite][2]}</p>${help}
       <div class="choices">${choices||'<a href="#models" class="text-link">Add a compatible model →</a>'}</div>
       <div class="row run">
-        <button class="primary" id="run" ${total&&!stop?'':'disabled'}>${active?icon('stop')+'Stop run':icon('play')+'Run benchmark'}</button>
-        <span>${active?(stop?'Stopping after this case…':rows.length+' / '+total+' cases'):(chosen.size+' selected · '+total+' cases')}</span>
+        <button class="primary" id="run" ${total&&!stop&&(!writer||config.writerAvailable)?'':'disabled'}>${active?icon('stop')+'Stop run':icon('play')+'Run benchmark'}</button>
+        <span>${active?(stop?(writer?'Stopping after this model…':'Stopping after this case…'):rows.length+' / '+total+' cases'):(chosen.size+' selected · '+total+' cases')}</span>
         ${active?`<progress max="${total}" value="${rows.length}"></progress>`:''}
         ${available.length&&!active?`<button class="text-link" id="toggleAll">${chosen.size===available.length?'Clear selection':'Select all'}</button>`:''}
       </div>
     </div>
     <div class="result-title"><h2>${active?'Live results':ref?'Reference run':'Last run'}${!active&&report?.partial?' (partial)':''}</h2>
-      ${!active&&config.reference&&localStorage.getItem(storage())?`<select id="view" aria-label="Result set"><option value="reference" ${ref?'selected':''}>Reference run</option><option value="latest" ${!ref?'selected':''}>Last run</option></select>`:''}
+      ${!active&&reference&&localStorage.getItem(storage())?`<select id="view" aria-label="Result set"><option value="reference" ${ref?'selected':''}>Reference run</option><option value="latest" ${!ref?'selected':''}>Last run</option></select>`:''}
     </div>
-    <div class="card listing">${results.length?`<div class="score headings"><span>Model</span><span>Success rate</span><span>Passed</span><span>Median</span><span class="tail">P95</span></div>${leaderboard}`:`<p class="blank">${active?'Loading the model and running the first case…':'No results for this suite.'}</p>`}</div>
-    <p class="footnote">${report?esc(report.device)+' · '+new Date(report.created).toLocaleString()+' · ':''}Times sum inference calls per task, including failures. They exclude model loading. P95 is the 95th percentile. Select a row to inspect individual attempts.</p>`;
+    ${writer?writerReport():`<div class="card listing">${results.length?`<div class="score headings"><span>Model</span><span>Success rate</span><span>Passed</span><span>Median</span><span class="tail">P95</span></div>${leaderboard}`:`<p class="blank">${active?'Loading the model and running the first case…':'No results for this suite.'}</p>`}</div>
+    <p class="footnote">${report?esc(report.device)+' · '+new Date(report.created).toLocaleString()+' · ':''}Times sum inference calls per task, including failures. They exclude model loading. P95 is the 95th percentile. Select a row to inspect individual attempts.</p>`}`;
 
+  if(writer&&$('.writer-model'))$('.writer-model').open=true;
   for(const el of document.querySelectorAll('[data-suite]'))el.onclick=()=>{selectSuite(el.dataset.suite);render()};
   for(const el of document.querySelectorAll('.choices input'))el.onchange=()=>{
     if(el.checked)chosen.add(el.value);else chosen.delete(el.value);
@@ -160,8 +195,8 @@ function render() {
     render();
   };
   $('#run').onclick=()=>{if(active){stop=true;render()}else start()};
-  $('#export').onclick=()=>download('open-dive-'+suite+'.json',{...report,suites:{[suite]:config.suites[suite]},models:report.models.filter(m=>rows.some(r=>r.model===m.id)),partial:active||!!report.partial,results:rows});
-  if($('#view'))$('#view').onchange=e=>{report=e.target.value==='reference'?config.reference:JSON.parse(localStorage.getItem(storage()));render()};
+  $('#export').onclick=()=>writer?download('open-dive-writer.json',report):download('open-dive-'+suite+'.json',{...report,suites:{[suite]:config.suites[suite]},models:report.models.filter(m=>rows.some(r=>r.model===m.id)),partial:active||!!report.partial,results:rows});
+  if($('#view'))$('#view').onchange=e=>{report=e.target.value==='reference'?reference:JSON.parse(localStorage.getItem(storage()));render()};
   for(const el of document.querySelectorAll('[data-detail]'))el.onclick=()=>inspect(results.find(m=>m.id===el.dataset.detail));
 }
 
@@ -173,6 +208,13 @@ async function start() {
   render();
   try {
     for(const m of report.models){
+      if(suite==='writer'){
+        if(stop)return;
+        const next=await api('writer',{model:m.id});
+        report={...next,models:report.models,created:report.created,results:[...report.results,...next.results]};
+        render();
+        continue;
+      }
       for(let index=0;index<config.suites[suite];index++){
         if(stop)return;
         const item=await api('evaluate',{model:m.id,suite,index});

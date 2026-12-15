@@ -1,7 +1,7 @@
 import {$,api,appIcon,apps,close,download,esc,icon,logo,modal,toast} from './ui.js';
 import {landscape} from './scene.js';
 import {benchmarks} from './benchmarks.js';
-import {voice} from './voice.js';
+import {voice,liveVoice} from './voice.js';
 
 let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
 const wait = ms => new Promise(resolve=>setTimeout(resolve, ms));
@@ -10,8 +10,31 @@ const last = id=>localStorage.getItem('dive-'+id);
 const save = (id,value)=>localStorage.setItem('dive-'+id,value);
 const speed = ()=>Number(last('speed')||700);
 const currentModels = ()=>cfg.models.filter(m=>!computer||m.vision);
-const selected = ()=>currentModels().find(m=>m.id===last(computer?'vision':'model')) || currentModels()[0];
+const selected = ()=>currentModels().find(m=>m.id===last(computer?'vision':'model')) ||
+ (computer&&getModel('Qwen/Qwen3-VL-8B-Instruct')) || currentModels()[0];
 const recording = voice(text=>{ $('#prompt').value=text; $('#prompt').focus() });
+const live=liveVoice(()=>{
+ if(run&&!run.paused)setPaused(true);
+},text=>{
+ const command=text.toLowerCase().replace(/[.!?,]/g,'').trim();
+ if(command==='stop listening'){live.stop();return}
+ if(['stop','cancel','stop task'].includes(command)){stop();return}
+ if(['pause','hold on','pause task'].includes(command)){setPaused(true);return}
+ if(['resume','continue','resume task'].includes(command)){setPaused(false);return}
+ dispatchTask(text);
+});
+const controlMode=()=>$('#controlMode input:checked').value;
+$('#controlMode').onchange=()=>{
+ $('#modeHelp').textContent={
+   review:'Start in the desktop panel and switch to your app. Review a screenshot before each action.',
+   guide:'Follow the on-screen markers yourself. Press F7 after each step. Open Dive won’t click or type.',
+   auto:'Experimental. Allow up to 10 real inputs in one window. Use a disposable document. Move the mouse or type to take over.'
+ }[controlMode()];
+};
+window.addEventListener('pagehide',()=>{
+ live.stop();
+ if(run&&computer)api('stop',{},true).catch(()=>{});
+});
 document.querySelectorAll('i[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
 landscape($('#scene'));
 function clock(){
@@ -93,6 +116,7 @@ $('#log').onclick=()=>{
  if($('#download'))$('#download').onclick=()=>download('open-dive-activity.json',log);
 };
 function reset(){
+ live.stop();
  if(run)stop();
  state=structuredClone(cfg.state);stack=[];log=[];latency=count=0;
  $('#prompt').value='';$('#messages').replaceChildren();$('#welcome').hidden=false;
@@ -122,7 +146,8 @@ function busy(){
  $('#submit').innerHTML=icon(run?'stop':'up');
  $('#submit').classList.toggle('stop',!!run);
  $('#model').disabled=!!run;
- $('#pause').hidden=!run||computer;
+ $('#pause').hidden=!run;
+ $('#controlMode').disabled=!!run;
  $('#pause').title=run?.paused?'Resume':'Pause';
  $('#pause').innerHTML=icon(run?.paused?'play':'pause');
  status();
@@ -133,11 +158,18 @@ function stop(){
  run.pending?.remove();run=null;$('#pointer').hidden=true;
  message('Stopped.','muted');record('Stopped by user');busy();
 }
-$('#pause').onclick=()=>{
- if(run){run.paused=!run.paused;busy()}
-};
+async function setPaused(paused){
+ const token=run;
+ if(!token||token.paused===paused)return;
+ token.paused=paused;busy();
+ if(computer){
+   try{await api('control',{command:paused?'pause':'resume'})}
+   catch(e){if(run===token){token.paused=!paused;busy();toast(e.message)}}
+ }
+}
+$('#pause').onclick=()=>setPaused(!run?.paused);
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!$('#modal').open&&run)stop();
+ if(event.key==='Escape'&&!$('#modal').open){live.stop();stop()}
 });
 async function session(task){
  const token=run={paused:false};
@@ -146,7 +178,9 @@ async function session(task){
  busy();
  try{
    if(computer){
-      await api('desktop',{model:model.id,task});
+      await api('desktop',{model:model.id,task,mode:controlMode()});
+      token.started=true;
+      const initialMs=latency;
       if(run!==token){await api('stop');return}
       token.pending.textContent='Follow the desktop panel. Press Esc to stop.';
       let offset=0;
@@ -157,7 +191,8 @@ async function session(task){
            record(text);message(text);
            if(/^(Click at|Type |Key |Scroll )/.test(text))count++;
         }
-        offset=reply.events.length;status();
+        offset=reply.events.length;latency=initialMs+(reply.ms||0);
+        token.paused=reply.paused;busy();
         if(reply.done){message('Session ended.','muted');break}
         await wait(500);
       }
@@ -180,7 +215,7 @@ async function session(task){
      message(model.name+'  ·  '+(data.ms/1000).toFixed(2)+' s','muted');
    }
  }catch(e){
-   if(run===token){record(e.message);message(e.message,'error')}
+   if(run===token){record(e.message);message(e.message,'error');if(computer&&token.started)api('stop').catch(()=>{})}
  }finally{
    if(run===token){token.pending.remove();run=null;$('#pointer').hidden=true;busy()}
  }
@@ -188,9 +223,16 @@ async function session(task){
 function submit(){
  if(recording.active())return;
  const task=$('#prompt').value.replace(/\s*\n\s*/g,' ').trim();
- if(run)stop();
  if(!task)return $('#prompt').focus();
- $('#prompt').value='';session(task);
+ $('#prompt').value='';dispatchTask(task);
+}
+function dispatchTask(task){
+ if(run&&computer){
+    api('control',{command:'redirect',task}).then(()=>{message(task,'user');record(task)}).catch(e=>toast(e.message));
+    return;
+ }
+ if(run)stop();
+ session(task);
 }
 $('#composer').onsubmit=e=>{e.preventDefault();if(run)stop();else submit()};
 $('#prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}};
@@ -232,9 +274,10 @@ $('#model').onclick=()=>{
 function mode(next){
  if(next===computer)return;
  if(next&&(!cfg.native||!cfg.models.some(m=>m.vision))){
-   modal('Desktop setup',`<p>Computer control needs a Linux X11 session, Tk, Pillow, pynput and a local vision model. See the README for setup.</p><a class="text-link" data-dismiss href="#models">View models →</a>`);return;
+   modal('Desktop setup',`<p>Computer control needs Linux X11, Windows or macOS, Tk, Pillow, pynput and a local vision model. See the README for setup.</p><a class="text-link" data-dismiss href="#models">View models →</a>`);return;
  }
  if(run)stop();
+ live.stop();
  computer=next;
  $('#mode span').textContent=next?'My computer':'Sandbox desktop';
  $('#desktop').hidden=next;$('#native').hidden=!next;$('#reset').hidden=next;
@@ -243,13 +286,13 @@ function mode(next){
  if(log.length){const text=next?'Switched to my computer.':'Back in the sandbox.';record(text);message(text,'muted')}
 }
 $('#mode').onclick=()=>{
- modal('Choose a desktop',`<button class="option" id="sandboxMode">${icon('box')}<span>Sandbox desktop<small>Practice in five isolated apps.</small></span>${computer?'':icon('check')}</button><button class="option" id="hostMode">${icon('screen')}<span>My computer<small>Use a vision model on Linux X11. Approve each action in a native window.</small></span>${computer?icon('check'):''}</button>`);
+ modal('Choose a desktop',`<button class="option" id="sandboxMode">${icon('box')}<span>Sandbox desktop<small>Practice in five isolated apps.</small></span>${computer?'':icon('check')}</button><button class="option" id="hostMode">${icon('screen')}<span>My computer<small>Review each action, follow a guide or allow up to 10 inputs in one window.</small></span>${computer?icon('check'):''}</button>`);
  $('#sandboxMode').onclick=()=>{close();mode(false)};
  $('#hostMode').onclick=()=>{close();mode(true)};
 };
 $('#settings').onclick=()=>{
  modal('Settings',`<label class="option">Sandbox action delay<select id="speed">${[200,700,1600].map(n=>`<option value="${n}" ${speed()===n?'selected':''}>${n} ms</option>`).join('')}</select></label>
- <h3>Voice input</h3><p>${cfg.speech?'Whisper Tiny English is installed. Record up to 30 seconds locally and review the transcript before sending.':'Install Whisper Tiny English from your project directory.'}</p>
+ <h3>Voice input</h3><p>${cfg.speech?'Whisper Tiny English is installed. The mic button records up to 30 seconds for review. Live voice sends each phrase after a short silence. Say pause, resume, stop or stop listening.':'Install Whisper Tiny English from your project directory.'}</p>
  ${cfg.speech?'':'<code>hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en</code>'}
  <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest run for each benchmark suite are saved in this browser.</p>
  <h3>Controls</h3><p>Enter sends a task. Escape stops the current task. You can also use a sandbox app manually to take over.</p>`);
@@ -271,6 +314,7 @@ function modelsPage(){
 function route(){
  if(!cfg)return;
  const page=['models','benchmarks'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
+ if(page!=='workspace')live.stop();
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==page;
  for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash==='#'+page);
  document.title='Open Dive · '+page[0].toUpperCase()+page.slice(1);
@@ -285,6 +329,13 @@ async function connect(refresh=false){
    if(!currentModels().length)mode(false);
    selectModel(selected());
    $('#connection').textContent='Local server';$('.connection').classList.add('available');
+   $('#live').onclick=()=>{
+     if(!cfg.speech)return $('#settings').click();
+     if(recording.active())return toast('Finish dictation first.');
+     if(live.active())return live.stop();
+     modal('Live voice','<p>Listen continuously and send each spoken task after a short pause. Nearby voices can trigger tasks. Audio is processed locally.</p><p>Say “pause”, “resume”, “stop” or “stop listening”. Use End live to turn the microphone off.</p><button class="primary" id="listen">Start listening</button>');
+     $('#listen').onclick=()=>{close();live.start()};
+   };
    $('#mic').onclick=()=>cfg.speech?recording.toggle():$('#settings').click();
    route();
    if(refresh)toast('Local models refreshed.');

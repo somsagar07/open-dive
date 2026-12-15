@@ -10,7 +10,7 @@ import threading
 from urllib.parse import urlsplit
 import sys
 
-from . import benchmark, desktop, models, sandbox
+from . import benchmark, desktop, models, sandbox, writer_job
 
 WEB = Path(__file__).parent / "web"
 REPORT = models.ROOT / "benchmarks" / "local.json"
@@ -18,15 +18,30 @@ TOKEN = secrets.token_urlsafe(32)
 registry = {}
 
 
+def native_available():
+    modules = ["pynput", "PIL", "tkinter"]
+    if sys.platform.startswith("linux"):
+        if not os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"):
+            return False
+        modules.append("Xlib")
+    elif sys.platform == "darwin":
+        modules.extend(["Quartz", "AppKit"])
+    elif sys.platform != "win32":
+        return False
+    return all(importlib.util.find_spec(name) for name in modules)
+
+
 def config():
     global registry
     catalog = models.available()
     registry = {entry["id"]: entry for entry in catalog}
-    native = sys.platform.startswith("linux") and bool(os.getenv("DISPLAY")) and not os.getenv("WAYLAND_DISPLAY")
-    native = native and all(importlib.util.find_spec(name) for name in ("pynput", "PIL", "tkinter", "Xlib"))
-    return dict(models=catalog, suites=benchmark.SUITES, native=native, state=sandbox.empty(),
+    native = native_available()
+    writer = REPORT.with_name("osworld-writer.json")
+    return dict(writer=json.loads(writer.read_text(encoding="utf-8")) if writer.is_file() else None,
+                writerAvailable=writer_job.available(), models=catalog,
+                suites={**benchmark.SUITES, "writer": 4}, native=native, state=sandbox.empty(),
                 speech=(models.SPEECH / "model.safetensors").is_file() and bool(importlib.util.find_spec("transformers")),
-                reference=json.loads(REPORT.read_text()) if REPORT.is_file() else None)
+                reference=json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else None)
 
 
 def dispatch(path, data):
@@ -42,6 +57,9 @@ def dispatch(path, data):
         return desktop.status()
     if path == "/api/stop":
         return desktop.status(stop=True)
+    if path == "/api/control":
+        desktop.steer(data["command"], data.get("task"))
+        return {}
     model = data.get("model")
     if model not in registry:
         raise ValueError("Select an available model in Models.")
@@ -51,8 +69,14 @@ def dispatch(path, data):
     if path == "/api/desktop":
         if not registry[model]["vision"]:
             raise ValueError("Choose a vision model first.")
-        desktop.start(model, sandbox.clean(data["task"],800))
+        if not native_available():
+            raise ValueError("Desktop capture unavailable. Check display and dependencies.")
+        desktop.start(model, sandbox.clean(data["task"], 800), data.get("mode", "review"))
         return {}
+    if path == "/api/writer":
+        if not registry[model]["vision"]:
+            raise ValueError("Writer requires an installed vision model.")
+        return writer_job.evaluate(model)
     if path == "/api/evaluate":
         if data["suite"] in benchmark.VISUAL and not registry[model]["vision"]:
             raise ValueError("Only vision models can run this suite.")
@@ -92,7 +116,8 @@ class Handler(BaseHTTPRequestHandler):
         data = (WEB / name).read_bytes()
         if name == "index.html":
             data = data.replace(b"__TOKEN__", TOKEN.encode())
-        self.respond(200, data, mimetypes.guess_type(name)[0])
+        content_type = "text/javascript" if name.endswith(".js") else mimetypes.guess_type(name)[0]
+        self.respond(200, data, content_type)
 
     def do_POST(self):
         if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers["Host"]

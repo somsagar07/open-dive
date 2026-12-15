@@ -2,18 +2,18 @@
 
 A local, MIT-licensed computer assistant inspired by [OpenAI’s Skydive announcement](https://openai.com/index/meet-skydive/). Choose an open-weight model, speak or type a task, and compare models on repeatable tests.
 
-[Benchmark results for nine models](benchmarks/README.md) · [CSV summary](benchmarks/summary.csv) · [Raw results](benchmarks/local.json)
+[Real Writer results](benchmarks/writer.md) · [Benchmark results for nine models](benchmarks/README.md) · [CSV summary](benchmarks/summary.csv) · [Raw results](benchmarks/local.json)
 
 ![Open Dive workspace with a sandbox desktop and its agent](docs/workspace.png)
 
 ## Start here
 
-From this directory, run `./run.sh` and visit [Open Dive](http://127.0.0.1:8734). Use `./run.sh --port 9010` to choose a different port. The launcher prefers the project’s `.venv`. On Windows, run `python -m opendive serve`.
+From this directory, run `./run.sh` and visit [Open Dive](http://127.0.0.1:8734). Use `./run.sh --port 9010` to choose a different port. The launcher prefers the project’s `.venv`. On Windows, use `run.cmd` or `python -m opendive serve`.
 
 Try **Create a folder named Trip, then open Notes**. You can click any dock icon and use the apps manually. Click the microphone once to record and again to end recording. Review the transcript before sending. Use the model menu above the chat to switch models.
 
 - **Sandbox desktop** is a temporary virtual workspace. Files, Notes, Tasks, Calculator and Appearance share structured state. Folders and notes exist only inside this tab. Undo reverses the last change. Reloading clears the workspace.
-- **My computer** uses a vision model on a Linux X11 desktop. Select this mode from the desktop menu. Send a task, review it in the native window, click Start, then switch to the target window in four seconds. Each proposed action includes a screenshot preview. Check the target and approve one step or press Escape to stop. Begin with a disposable document.
+- **My computer** uses a local vision model on your desktop. Select it from the desktop menu, choose Review, Guide or Auto and send a task. Start in the native window, then switch to the target app within four seconds. Start with a disposable document.
 - **Benchmarks** lets you select models, run a suite, inspect individual failures and export JSON. The app keeps your last run for each suite separately from the supplied reference results. Open a visual task to replay the screens and click locations.
 
 The sandbox supports pause and resume, manual takeover and redirection with a new task. Escape stops pending steps. A model request already in progress can finish computing after you stop. Its sandbox response is discarded.
@@ -50,19 +50,43 @@ Install the Transformers dependencies above. Run the following command from the 
 hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en
 ```
 
-Chrome records up to 30 seconds at a time. Audio is decoded in the browser and transcribed by local English Whisper. The microphone requires a browser permission. Point `OPENDIVE_WHISPER` to another compatible local Whisper directory if desired.
+**Dictate** with the microphone button to review the text before sending. **Live voice** continuously listens after you click Start listening. It displays rolling partial transcripts and submits after about 0.7 seconds of silence. Say “pause”, “resume”, “stop” or “stop listening”. A new utterance pauses a running task while it is transcribed. A new desktop task still needs Start in the native panel. Nearby speech can trigger tasks. Use End live to close the microphone.
 
-### Desktop requirements and limits
+Each phrase is limited to about 30 seconds. The browser uses an AudioWorklet to send 16 kHz PCM to the loopback service. Local Whisper processes overlapping audio windows on the CPU while the vision model runs. Expect transcription delay on slower machines. The microphone requires a browser permission. Point `OPENDIVE_WHISPER` to another compatible local Whisper directory if desired.
 
-Real desktop control currently requires Linux X11, Tk, Pillow with XCB support, pynput, python-xlib and a vision-capable model. On Ubuntu, install `python3-tk` if your Python installation lacks Tk. The Python packages are in `requirements.txt`. Other desktop platforms can use the web sandbox.
+### Desktop modes and controls
 
-The desktop loop works one screenshot at a time. Each task is capped at ten approved actions. It supports single clicks, one-line typing, scrolling and a small set of navigation keys. It uses a global Escape listener while the native panel is open. Focus and screen-change checks can interrupt a session, including on animated pages. A mouse click, key or typed string can have real consequences. Avoid sensitive screens and review every proposal. Close the native panel or press Escape before leaving a session.
+![Open Dive showing the desktop mode selector](docs/guide.png)
 
-The panel captures the entire X11 display, which may span monitors. The model sees a resized copy. Screens and recordings are processed in memory. Open Dive does not write them to disk. Preferences and the latest browser benchmark are in local storage. A log export may contain task text. The service binds to loopback and checks Host, Origin and a per-process request token. Use it on a trusted single-user workstation. Keep the port private.
+| Mode | What happens |
+|---|---|
+| Review, the default | Inspect a screenshot and approve one action at a time. |
+| Guide | Follow markers and instructions over the target app. Do the step yourself, then press F7. The guide sends no simulated input. |
+| Auto, experimental | Allow up to ten actions in the original window. A preview appears briefly before each input. Mouse movement or typing between inputs pauses the session. |
+
+Press **F8** to pause or resume and **Esc** to end the session. Pause and Stop are also available in the browser. Press Enter with a new instruction to redirect. Redirecting clears the current plan and opens the native panel with the revised task. Pausing or stopping discards pending actions, even if inference finishes later. The panel also stops after 20 seconds without browser status checks.
+
+Open Dive samples the display roughly four times per second during inference, tracks focus and scene changes, and takes a fresh screenshot before acting. It checks for visible changes after each action. A separate call to the same vision model assesses completion. Malformed responses, stale scenes and rejected completions can trigger up to two retries. This visual check can miss a failure or claim success incorrectly. Verify the result yourself.
+
+Desktop actions include a click, one line of typing, scrolling, navigation keys and selected editing shortcuts. The focus and rectangle checks are best effort. Overlapping windows, animations, keyboard layouts, scaling, clicks or keystrokes can cause unexpected effects. **Keep sensitive apps closed. Use Review or Guide for real work.** Auto can make unintended edits or submit information. Stopping cannot undo a sent input.
+
+### Platform setup
+
+Install `requirements.txt` with a Tk-enabled Python and choose a vision model. The sandbox works without desktop permissions.
+
+- **Linux X11**, tested on a disposable Xvfb display. Use Pillow with XCB support and install `python3-tk` on Ubuntu if needed. Wayland sessions use the sandbox.
+- **Windows**, experimental. Use `py -m venv .venv`, `.venv\Scripts\python -m pip install -r requirements.txt` and `run.cmd`. Use a non-elevated target app on the primary monitor.
+- **macOS**, experimental. Use the virtual environment steps above. Enable Screen Recording, Accessibility and Input Monitoring for the launching terminal or Python process in Privacy & Security, then relaunch. Use the primary display. Function keys may need Fn.
+
+Windows and macOS have mocked platform tests. Hardware testing is pending on both.
+
+The panel captures the whole X11 display, which may span monitors, or the primary screen on Windows and macOS. The model sees a resized copy. Screens and recordings stay in memory. Preferences and the latest browser benchmark are in local storage. A log export may contain task text. The service binds to loopback and checks Host, Origin and a per-process request token. Use it on a trusted single-user workstation. Keep the port private.
 
 ## Benchmarks
 
-**58 tasks · 9 open-weight models · 450 measured attempts** on an NVIDIA GeForce RTX 4090. All models received 10 basic requests and 30 longer workflows. The five vision models also attempted 6 single-click tests and 12 interactive tasks.
+**Real applications** · Five vision models attempted four [OSWorld Writer tasks](benchmarks/writer.md) each in real LibreOffice. Only 2 of 20 saved documents passed. Compare controller outcomes with the independent document graders in **Benchmarks → Writer**. The Linux runner requires Xvfb, bubblewrap, LibreOffice Writer and `requirements-osworld.txt`.
+
+**Simulations** · 58 tasks · 9 open-weight models · 450 measured attempts on an NVIDIA GeForce RTX 4090. All models received 10 basic requests and 30 longer workflows. The five vision models also attempted 6 single-click tests and 12 interactive tasks.
 
 [Full results and methodology](benchmarks/README.md) · [Timing and failure counts](benchmarks/summary.csv) · [Recorded actions and checkpoint revisions](benchmarks/local.json)
 
@@ -86,6 +110,7 @@ Run a single suite or compare all installed models. The report command converts 
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m tests.verify
 .venv/bin/python -m tests.verify --xvfb /usr/bin/Xvfb
+.venv/bin/python -m tests.verify --writer-model HuggingFaceTB/SmolVLM2-500M-Video-Instruct
 ```
 
 Unit tests use Pillow for generated screen fixtures. Integration checks use a local Chrome installation. The optional Linux Xvfb checks direct all input to a disposable display. The voice check uses a prerecorded ALSA sample when installed. The live model check runs when Qwen3 1.7B is available. Screenshots from verification land in `.runs/`.

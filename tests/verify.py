@@ -1,5 +1,6 @@
 """Integration tests. All real pointer and keyboard events go to a new private Xvfb display."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -8,6 +9,7 @@ import threading
 import traceback
 import urllib.error
 import urllib.request
+import wave
 
 from opendive import server, models
 
@@ -16,7 +18,7 @@ def verify_input():
     assert os.environ["OPEN_DIVE_TEST_DISPLAY"]==os.environ["DISPLAY"]
     import tkinter as tk
     from PIL import ImageGrab
-    from opendive import overlay
+    from opendive import overlay, native, control
     root=tk.Tk()
     root.geometry("800x600+0+0")
     entry=tk.Entry(root,font=("Sans",24))
@@ -27,25 +29,26 @@ def verify_input():
     frame=ImageGrab.grab(xdisplay="")
     assert frame.size==(800,600)
     cancel=threading.Event()
-    overlay.perform(dict(action="click",x=250,y=233),frame.size,cancel)
+    native.perform(dict(action="click",x=250,y=233),frame.size,cancel)
     root.update()
     assert entry==root.focus_get(), "Click did not target entry"
-    overlay.perform(dict(action="type",text="Hello"),frame.size,cancel)
+    native.perform(dict(action="type",text="Hello"),frame.size,cancel)
     root.update()
     assert entry.get()=="Hello", entry.get()
-    overlay.perform(dict(action="key",key="backspace"),frame.size,cancel)
+    native.perform(dict(action="key",key="backspace"),frame.size,cancel)
     root.update()
     assert entry.get()=="Hell",entry.get()
     cancel.set()
-    overlay.perform(dict(action="type",text="ignored"),frame.size,cancel)
+    native.perform(dict(action="type",text="ignored"),frame.size,cancel)
     root.update()
     assert entry.get()=="Hell"
     root.configure(bg="#333333")
     root.update()
-    assert not overlay.unchanged(frame,ImageGrab.grab(xdisplay=""),dict(action="type"))
+    assert not control.unchanged(frame,ImageGrab.grab(xdisplay=""),dict(action="type"))
     root.destroy()
-    from tests.display_check import check_panel
+    from tests.display_check import check_panel, check_modes
     check_panel()
+    check_modes()
     from opendive import desktop
     import time
     desktop.start("fixture","Stop before capture")
@@ -78,7 +81,7 @@ def isolated(binary):
             xvfb.terminate()
 
 
-def browser(url, output):
+def browser(url, output, writer_model=None):
     from playwright.sync_api import sync_playwright
     try:
         urllib.request.urlopen(urllib.request.Request(url+"/api/config",data=b"{}"))
@@ -89,7 +92,13 @@ def browser(url, output):
         sample=Path("/usr/share/sounds/alsa/Front_Center.wav")
         options=["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]
         if sample.exists():
-            options.append("--use-file-for-fake-audio-capture="+str(sample))
+            output.mkdir(exist_ok=True, parents=True)
+            audio = output.absolute() / "sample.wav"
+            with wave.open(str(sample)) as src, wave.open(str(audio), "wb") as dst:
+                dst.setparams(src.getparams())
+                dst.writeframes(src.readframes(src.getnframes()))
+                dst.writeframes(bytes(src.getframerate() * src.getnchannels() * src.getsampwidth() * 2))
+            options.append("--use-file-for-fake-audio-capture="+str(audio))
         chrome=p.chromium.launch(channel="chrome",headless=True,args=options)
         try:
             page=chrome.new_page(viewport={"width":1440,"height":900})
@@ -110,6 +119,29 @@ def browser(url, output):
                 print("Voice sample transcript:",transcript,flush=True)
                 assert "center" in transcript.lower() or "centre" in transcript.lower()
                 page.locator("#prompt").fill("")
+                page.locator("#model").click()
+                page.locator("[data-select=rules]").click()
+                page.locator("#live").click()
+                page.locator("#listen").click()
+                page.locator("#transcript").wait_for()
+                page.locator(".bubble.user").first.wait_for(timeout=30000)
+                page.locator("#live").click()
+                assert page.locator("#transcript").is_hidden()
+                assert "cent" in page.locator(".bubble.user").first.inner_text().lower()
+                page.locator("#new").click()
+                page.locator("#confirm").click()
+                print("PASS live microphone, silence detection, final transcript and mic stop", flush=True)
+            if server.native_available() and any(m["vision"] for m in server.registry.values()):
+                page.locator("#mode").click()
+                page.locator("#hostMode").click()
+                page.locator("[value=auto]").check()
+                assert "10" in page.locator("#modeHelp").inner_text()
+                page.locator("[value=guide]").check()
+                assert "F7" in page.locator("#modeHelp").inner_text()
+                page.wait_for_timeout(450)
+                page.screenshot(path=str(output/"guide.png"))
+                page.locator("#mode").click()
+                page.locator("#sandboxMode").click()
             page.set_viewport_size({"width":390,"height":844})
             page.screenshot(path=str(output/"mobile.png"),full_page=True)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -117,6 +149,26 @@ def browser(url, output):
             page.locator("nav a").nth(2).click()
             page.wait_for_selector(".score")
             page.screenshot(path=str(output/"benchmarks.png"),full_page=True)
+            if page.locator('[data-suite=writer]').count():
+                page.locator('[data-suite=writer]').click()
+                assert page.locator(".writer-model").count() >= 1
+                assert page.locator(".writer-model").first.locator(".writer-case").count() == 4
+                page.screenshot(path=str(output/"writer.png"),full_page=True)
+                if writer_model:
+                    page.locator("#toggleAll").click()
+                    page.locator(".choices input").evaluate_all(
+                        "(inputs, model) => inputs.find(el => el.value===model).click()", writer_model)
+                    page.locator("#run").click()
+                    page.locator(".result-title h2", has_text="Last run").wait_for(timeout=300000)
+                    assert page.locator(".writer-model").count() == 1
+                    assert page.locator(".writer-case").count() == 4
+                    with page.expect_download() as writer_download:
+                        page.locator("#export").click()
+                    report = json.loads(writer_download.value.path().read_text(encoding="utf-8"))
+                    assert len(report["results"]) == 4 and not report["partial"]
+                    page.locator("#view").select_option("reference")
+                    assert page.locator(".writer-model").count() == 5
+                    print("PASS real Writer tasks, model selection, reference switch and export", flush=True)
             page.locator('[data-suite=workflows]').click()
             page.locator('[data-detail]').first.click()
             assert page.locator(".case").count()==30
@@ -192,7 +244,6 @@ def browser(url, output):
                     assert page.locator(".result-title h2").inner_text()=="Last run"
                     with page.expect_download() as dl:
                         page.locator('#export').click()
-                    import json
                     exported=json.loads(Path(dl.value.path()).read_text())
                     assert len(exported["results"])==10
                     assert len(exported["models"])==1
@@ -210,6 +261,7 @@ def main():
     args=argparse.ArgumentParser()
     args.add_argument("--xvfb",help="Path to Xvfb for isolated desktop tests")
     args.add_argument("--output",type=Path,default=Path(".runs"))
+    args.add_argument("--writer-model", help="Run four real Writer tasks with this installed vision model")
     args.add_argument("--serve",action="store_true",help="Keep serving after verification")
     flags=args.parse_args()
     failed=False
@@ -224,7 +276,7 @@ def main():
     threading.Thread(target=models.release_idle,daemon=True).start()
     url="http://127.0.0.1:"+str(http.server_port)
     try:
-        browser(url, flags.output)
+        browser(url, flags.output, flags.writer_model)
     except Exception:
         traceback.print_exc()
         failed=True

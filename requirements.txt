@@ -5,5 +5,7 @@ accelerate>=1.5
 torchvision
 Pillow>=10.1
 numpy>=1.26
-pynput>=1.8,<2; sys_platform == "linux"
+pynput>=1.8,<2
+pyobjc-framework-Quartz; sys_platform == "darwin"
+pyobjc-framework-Cocoa; sys_platform == "darwin"
 num2words>=0.5.14,<1
