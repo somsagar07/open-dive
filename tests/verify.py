@@ -117,6 +117,24 @@ def browser(url, output):
             page.locator("nav a").nth(2).click()
             page.wait_for_selector(".score")
             page.screenshot(path=str(output/"benchmarks.png"),full_page=True)
+            page.locator('[data-suite=workflows]').click()
+            page.locator('[data-detail]').first.click()
+            assert page.locator(".case").count()==30
+            page.locator(".case summary").last.click()
+            assert page.locator(".case-body").last.get_by_text("Request 3",exact=False).count()==1
+            page.locator("[data-dismiss]").click()
+            page.locator('[data-suite=interactive]').click()
+            page.locator('[data-detail="Qwen/Qwen3-VL-2B-Instruct"]').click()
+            assert page.locator(".case").count()==12
+            page.locator(".click-marker").first.wait_for()
+            page.locator('button[title="Next step"]').first.click()
+            page.locator('img[alt="Simulated screen before step 2"]').wait_for()
+            page.screenshot(path=str(output/"replay.png"))
+            page.locator("[data-dismiss]").click()
+            page.set_viewport_size({"width":390,"height":844})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=str(output/"mobile-benchmarks.png"),full_page=True)
+            page.set_viewport_size({"width":1280,"height":768})
             page.locator('[data-suite=vision]').click()
             page.locator('[data-detail]').first.click()
             assert page.locator(".case").count()==6
@@ -168,7 +186,17 @@ def browser(url, output):
                     page.locator('#run').click()
                     page.locator(".result-title h2",has_text="Last run").wait_for(timeout=90000)
                     assert '10 / 10' in page.locator('[data-detail]').first.inner_text()
-                    print("PASS real Qwen3 plan and 10-case browser benchmark",flush=True)
+                    page.locator('[data-suite=workflows]').click()
+                    assert page.locator(".result-title h2").inner_text()=="Reference run"
+                    page.locator('[data-suite=sandbox]').click()
+                    assert page.locator(".result-title h2").inner_text()=="Last run"
+                    with page.expect_download() as dl:
+                        page.locator('#export').click()
+                    import json
+                    exported=json.loads(Path(dl.value.path()).read_text())
+                    assert len(exported["results"])==10
+                    assert len(exported["models"])==1
+                    print("PASS real Qwen3 plan, browser benchmark, per-suite storage and export",flush=True)
             assert not errors,errors
         except Exception:
             print("Browser errors:",errors,flush=True)

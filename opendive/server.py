@@ -32,6 +32,8 @@ def config():
 def dispatch(path, data):
     if path == "/api/config":
         return config()
+    if path == "/api/preview":
+        return benchmark.preview(data["suite"], data["index"], data["history"])
     if path == "/api/voice":
         return dict(text=models.transcribe(data))
     if path == "/api/step":
@@ -52,7 +54,7 @@ def dispatch(path, data):
         desktop.start(model, sandbox.clean(data["task"],800))
         return {}
     if path == "/api/evaluate":
-        if data["suite"] == "vision" and not registry[model]["vision"]:
+        if data["suite"] in benchmark.VISUAL and not registry[model]["vision"]:
             raise ValueError("Only vision models can run this suite.")
         return benchmark.evaluate(model, data["suite"], data["index"])
     raise ValueError("Unknown operation.")
@@ -70,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'")
         self.end_headers()
         try:
             self.wfile.write(raw)

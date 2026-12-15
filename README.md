@@ -2,6 +2,8 @@
 
 A local, MIT-licensed computer assistant inspired by [OpenAI’s Skydive announcement](https://openai.com/index/meet-skydive/). Choose an open-weight model, speak or type a task, and compare models on repeatable tests.
 
+[Benchmark results for nine models](benchmarks/README.md) · [CSV summary](benchmarks/summary.csv) · [Raw results](benchmarks/local.json)
+
 ![Open Dive workspace with a sandbox desktop and its agent](docs/workspace.png)
 
 ## Start here
@@ -12,7 +14,7 @@ Try **Create a folder named Trip, then open Notes**. You can click any dock icon
 
 - **Sandbox desktop** is a temporary virtual workspace. Files, Notes, Tasks, Calculator and Appearance share structured state. Folders and notes exist only inside this tab. Undo reverses the last change. Reloading clears the workspace.
 - **My computer** uses a vision model on a Linux X11 desktop. Select this mode from the desktop menu. Send a task, review it in the native window, click Start, then switch to the target window in four seconds. Each proposed action includes a screenshot preview. Check the target and approve one step or press Escape to stop. Begin with a disposable document.
-- **Benchmarks** lets you select models, run a suite, inspect individual failures and export JSON. The supplied reference run is labeled separately from new measurements.
+- **Benchmarks** lets you select models, run a suite, inspect individual failures and export JSON. The app keeps your last run for each suite separately from the supplied reference results. Open a visual task to replay the screens and click locations.
 
 The sandbox supports pause and resume, manual takeover and redirection with a new task. Escape stops pending steps. A model request already in progress can finish computing after you stop. Its sandbox response is discarded.
 
@@ -38,7 +40,7 @@ python -m opendive models
 ./run.sh
 ```
 
-The loader discovers supported safetensors snapshots in the Hugging Face cache or in `.models/<repository-name>`. Its catalog includes Qwen3 0.6B and 1.7B, Qwen3-VL 2B and 4B, and [LLaVA OneVision 7B](https://huggingface.co/llava-hf/llava-onevision-qwen2-7b-ov-hf). See `opendive/models.py` to extend the catalog. Only one Transformers assistant is loaded at a time. It is released after about three idle minutes. Model weights have their own licenses.
+The loader discovers supported safetensors snapshots in the Hugging Face cache or in `.models/<repository-name>`. The catalog supports Qwen3 0.6B and 1.7B, SmolLM2 1.7B, Phi-4 Mini, Qwen3-VL 2B, 4B and 8B, SmolVLM2 500M and [LLaVA OneVision 7B](https://huggingface.co/llava-hf/llava-onevision-qwen2-7b-ov-hf). See `opendive/models.py` to extend the catalog. Only one Transformers assistant is loaded at a time. It is released after about three idle minutes. Model weights have their own licenses.
 
 ### Optional offline voice input
 
@@ -58,27 +60,23 @@ The desktop loop works one screenshot at a time. Each task is capped at ten appr
 
 The panel captures the entire X11 display, which may span monitors. The model sees a resized copy. Screens and recordings are processed in memory. Open Dive does not write them to disk. Preferences and the latest browser benchmark are in local storage. A log export may contain task text. The service binds to loopback and checks Host, Origin and a per-process request token. Use it on a trusted single-user workstation. Keep the port private.
 
-## Benchmark methodology
+## Benchmarks
 
-![Benchmark selection and results](docs/benchmarks.png)
+**58 tasks · 9 open-weight models · 450 measured attempts** on an NVIDIA GeForce RTX 4090. All models received 10 basic requests and 30 longer workflows. The five vision models also attempted 6 single-click tests and 12 interactive tasks.
 
-The [recorded GPU run](benchmarks/local.json) used Linux, an NVIDIA GeForce RTX 4090, PyTorch 2.11.0 and Transformers 5.5.0. Each applicable case ran once per model. Medians include input processing and generation. They exclude loading weights, rendering actions, speech and human review. First-generation overhead can affect these measurements.
+[Full results and methodology](benchmarks/README.md) · [Timing and failure counts](benchmarks/summary.csv) · [Recorded actions and checkpoint revisions](benchmarks/local.json)
 
-| Model | Sandbox | Median | Visual clicks | Median |
-| --- | ---: | ---: | ---: | ---: |
-| Qwen3 1.7B | 10/10 | 110 ms | — | — |
-| Qwen3 0.6B | 7/10 | 128 ms | — | — |
-| Qwen3-VL 2B | 9/10 | 117 ms | 6/6 | 197 ms |
-| LLaVA OneVision 7B | 10/10 | 233 ms | 0/6 | 899 ms |
+![Workflow results for all nine models](docs/benchmarks.png)
 
-**Sandbox tasks** supply the same instructions and structured state to every planner. Each plan is validated and applied to an independent state. Grading checks the complete final state, allowing equivalent calculator expressions. **Visual targeting** uses six generated file manager screenshots with different button placements. The predicted point must fall inside the requested button. The evaluator never sends real desktop input.
+Qwen3-VL 8B finished 19 of 30 longer workflows and 5 of 12 interactive tasks. Phi-4 Mini led the text-only models with 15 of 30 workflows. Qwen3-VL 2B hit every isolated target and completed none of the interactive tasks. These are synthetic benchmarks. The evaluator never operates your computer.
 
-The tests are small and synthetic. They measure these specific cases only. They do not measure full application workflows, continuous speech or performance on OSWorld. See `opendive/benchmark.py` for all cases, scoring and target geometry.
+Run a single suite or compare all installed models. The report command converts both CLI results and browser exports to CSV.
 
 ```bash
+.venv/bin/python -m opendive benchmark --suite workflows --model Qwen/Qwen3-1.7B --model microsoft/Phi-4-mini-instruct --out comparison.json
+.venv/bin/python -m opendive benchmark --suite interactive --out visual.json
 .venv/bin/python -m opendive benchmark --out results.json
-.venv/bin/python -m opendive benchmark --suite sandbox --model Qwen/Qwen3-0.6B --model Qwen/Qwen3-1.7B --out comparison.json
-.venv/bin/python -m opendive benchmark --suite vision --out visual.json
+.venv/bin/python -m opendive.report results.json > results.csv
 ```
 
 ## Development

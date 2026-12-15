@@ -16,8 +16,12 @@ SPEECH = Path(os.getenv("OPENDIVE_WHISPER", ROOT / ".models" / "whisper-tiny.en"
 CATALOG = [
     ("Qwen/Qwen3-1.7B", "Qwen3 1.7B", False),
     ("Qwen/Qwen3-0.6B", "Qwen3 0.6B", False),
+    ("HuggingFaceTB/SmolLM2-1.7B-Instruct", "SmolLM2 1.7B", False),
+    ("microsoft/Phi-4-mini-instruct", "Phi-4 Mini", False),
     ("Qwen/Qwen3-VL-2B-Instruct", "Qwen3 VL 2B", True),
     ("Qwen/Qwen3-VL-4B-Instruct", "Qwen3 VL 4B", True),
+    ("Qwen/Qwen3-VL-8B-Instruct", "Qwen3 VL 8B", True),
+    ("HuggingFaceTB/SmolVLM2-500M-Video-Instruct", "SmolVLM2 500M", True),
     ("llava-hf/llava-onevision-qwen2-7b-ov-hf", "LLaVA OneVision 7B", True),
 ]
 OLLAMA = "http://127.0.0.1:11434"
@@ -162,9 +166,9 @@ def generate(model, prompt, image=None, limit=192):
                 if image is not None:
                     content.insert(0, {"type": "image", "image": image})
             messages = [{"role": "user", "content": content}]
-            inputs = proc.apply_chat_template(messages, add_generation_prompt=True,
-                                               enable_thinking=False, tokenize=True,
-                                               return_dict=True, return_tensors="pt")
+            template_options = {"enable_thinking": False} if model.startswith("Qwen/Qwen3-") and not vision else {}
+            inputs = proc.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
+                                              return_dict=True, return_tensors="pt", **template_options)
             inputs = {k: v.to(net.device, dtype=net.dtype if v.is_floating_point() else v.dtype)
                       for k, v in inputs.items()}
             with torch.inference_mode():

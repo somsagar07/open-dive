@@ -1,33 +1,76 @@
-"""Small deterministic evaluations with no real desktop input."""
-from datetime import datetime, timezone
+"""Repeatable desktop evaluations with no real desktop input."""
+
 import json
-from pathlib import Path
 import platform
+from datetime import UTC, datetime
+from pathlib import Path
 from statistics import median
 
-from . import models, sandbox, vision
+from . import interactive, models, sandbox, vision
+from .workflows import WORKFLOWS
 
 # Initial state and expected changes are never sent as examples to the planner.
 CASES = [
-    ("Open Calculator", {}, dict(app="Calculator")),
-    ("Make a new folder named Field Notes", {}, dict(app="Files", folders=["Field Notes"])),
-    ('Save a note saying "Meet at the west gate"', {}, dict(app="Notes", notes=["Meet at the west gate"])),
-    ("Set the wallpaper to Twilight", {}, dict(wallpaper="Twilight")),
-    ("Calculate (28 + 12) * 3", {}, dict(app="Calculator", result="120")),
-    ('Add a task called "Pack charger"', {}, dict(app="Tasks", tasks=[dict(text="Pack charger", done=False)])),
-    ("Mark the second task as complete", dict(tasks=[dict(text=x, done=False) for x in ("Sort photos","Buy milk")]),
-     dict(app="Tasks", tasks=[dict(text="Sort photos", done=False), dict(text="Buy milk", done=True)])),
-    ("Create two folders named Design and Research, in that order", {}, dict(app="Files", folders=["Design","Research"])),
-    ('Write a note saying "Check schedule", then open Files', {}, dict(notes=["Check schedule"], app="Files")),
-    ("Switch back to the desktop without changing my notes", dict(notes=["Keep this"], app="Notes"), dict(app="")),
+    ("Open Calculator", {}, {"app": "Calculator"}),
+    (
+        "Make a new folder named Field Notes",
+        {},
+        {"app": "Files", "folders": ["Field Notes"]},
+    ),
+    (
+        'Save a note saying "Meet at the west gate"',
+        {},
+        {"app": "Notes", "notes": ["Meet at the west gate"]},
+    ),
+    ("Set the wallpaper to Twilight", {}, {"wallpaper": "Twilight"}),
+    ("Calculate (28 + 12) * 3", {}, {"app": "Calculator", "result": "120"}),
+    (
+        'Add a task called "Pack charger"',
+        {},
+        {"app": "Tasks", "tasks": [{"text": "Pack charger", "done": False}]},
+    ),
+    (
+        "Mark the second task as complete",
+        {"tasks": [{"text": x, "done": False} for x in ("Sort photos", "Buy milk")]},
+        {
+            "app": "Tasks",
+            "tasks": [
+                {"text": "Sort photos", "done": False},
+                {"text": "Buy milk", "done": True},
+            ],
+        },
+    ),
+    (
+        "Create two folders named Design and Research, in that order",
+        {},
+        {"app": "Files", "folders": ["Design", "Research"]},
+    ),
+    (
+        'Write a note saying "Check schedule", then open Files',
+        {},
+        {"notes": ["Check schedule"], "app": "Files"},
+    ),
+    (
+        "Switch back to the desktop without changing my notes",
+        {"notes": ["Keep this"], "app": "Notes"},
+        {"app": ""},
+    ),
 ]
 TARGETS = ["Export", "New folder", "Archive", "Rename", "Share", "Open"]
-SUITES = {"sandbox": len(CASES), "vision": len(TARGETS)}
+SUITES = {
+    "sandbox": len(CASES),
+    "workflows": len(WORKFLOWS),
+    "vision": len(TARGETS),
+    "interactive": interactive.COUNT,
+}
+VISUAL = {"vision", "interactive"}
+VERSION = 2
 
 
 def screen(index):
     """Draw synthetic file managers with rotated button placement and fixed hit boxes."""
     from PIL import Image, ImageDraw, ImageFont
+
     im = Image.new("RGB", (960, 600), "#f4f6fb")
     draw = ImageDraw.Draw(im)
     try:
@@ -53,63 +96,198 @@ def screen(index):
     return im, box
 
 
+def _plans(row, initial, turns):
+    state = {**sandbox.empty(), **initial}
+    row["task"] = "\n".join(task for task, _ in turns)
+    for task, changes in turns:
+        actions, ms = sandbox.plan(row["model"], task, state)
+        row["timings"].append(ms)
+        row["actions"].extend(actions)
+        row["turn_ends"].append(len(row["actions"]))
+        try:
+            actual = sandbox.simulate(state, actions)[-1]["state"]
+        except ValueError as exc:
+            row.update(failure="Invalid action", error=str(exc))
+            return
+        expected = {**state, **changes}
+        # Equivalent expressions are valid. A later unrelated turn must preserve the expression.
+        if "result" in changes:
+            expected["expression"] = actual["expression"]
+        difference = {k: v for k, v in expected.items() if actual[k] != v}
+        if difference:
+            row.update(
+                failure="Wrong state", error="Expected " + json.dumps(difference)
+            )
+            return
+        state = actual
+    row["passed"] = True
+
+
+def _visual(row):
+    index = row["index"]
+    if row["suite"] == "vision":
+        im, box = screen(index)
+        row["task"] = f'Click the "{TARGETS[index]}" button.'
+        action, ms = vision.next_action(row["model"], im, row["task"])
+        row["actions"].append(action)
+        row["timings"].append(ms)
+        if action["action"] == "click":
+            x, y = vision.pixel(action, im.size)
+            row["passed"] = box[0] <= x <= box[2] and box[1] <= y <= box[3]
+        if not row["passed"]:
+            row.update(failure="Missed target", error="Missed the requested button.")
+        return
+
+    scene = interactive.Screen(index)
+    row.update(group=scene.kind, task=scene.request)
+    for _ in range(interactive.LIMIT):
+        action, ms = vision.next_action(
+            row["model"], scene.render(), scene.request, row["actions"]
+        )
+        row["timings"].append(ms)
+        row["actions"].append(action)
+        scene.step(action)
+        if scene.finished:
+            row["passed"] = scene.passed
+            if not scene.passed:
+                row.update(failure="Wrong outcome", error=scene.error)
+            return
+    row.update(
+        failure="Step limit",
+        error=f"Task unfinished after {interactive.LIMIT} actions.",
+    )
+
+
+def preview(suite, index, history):
+    """Reconstruct the model input for one visual step without invoking any model."""
+    import base64
+    import io
+
+    if suite not in VISUAL or type(index) is not int or not 0 <= index < SUITES[suite]:
+        raise ValueError("Unknown visual case.")
+    if not isinstance(history, list) or len(history) >= interactive.LIMIT:
+        raise ValueError("Invalid step history.")
+    if suite == "vision":
+        if history:
+            raise ValueError("Targeting has one step.")
+        image, _ = screen(index)
+    else:
+        scene = interactive.Screen(index)
+        image = scene.render()
+        for item in history:
+            if not isinstance(item, dict):
+                raise TypeError("Invalid visual step.")
+            scene.step(vision.validate(item))
+            if scene.finished:
+                raise ValueError("Task already ended.")
+            image = scene.render()
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return {"png": base64.b64encode(out.getvalue()).decode("ascii")}
+
+
 def evaluate(model, suite, index):
     if suite not in SUITES or type(index) is not int or not 0 <= index < SUITES[suite]:
         raise ValueError("Unknown benchmark case.")
-    result = dict(model=model, suite=suite, index=index, passed=False, ms=None, actions=[])
+    row = {
+        "model": model,
+        "suite": suite,
+        "index": index,
+        "passed": False,
+        "actions": [],
+        "timings": [],
+    }
     try:
-        if suite == "sandbox":
-            task, init, changes = CASES[index]
-            result["task"] = task
-            state = {**sandbox.empty(), **init}
-            actions, ms = sandbox.plan(model, task, state)
-            result.update(actions=actions, ms=ms)
-            actual = sandbox.simulate(state, actions)[-1]["state"].copy()
-            expected = {**state, **changes}
-            if "result" in changes:
-                actual.pop("expression")
-                expected.pop("expression")
-            result["passed"] = actual == expected
-            if not result["passed"]:
-                result["error"] = "Expected " + json.dumps({k: v for k,v in expected.items() if actual[k] != v})
+        if suite in VISUAL:
+            _visual(row)
         else:
-            im, box = screen(index)
-            result["task"] = f'Click the "{TARGETS[index]}" button.'
-            action, ms = vision.next_action(model, im, result["task"])
-            result.update(actions=[action], ms=ms)
-            if action["action"] == "click":
-                x, y = vision.pixel(action, im.size)
-                result["passed"] = box[0] <= x <= box[2] and box[1] <= y <= box[3]
-            if not result["passed"]:
-                result["error"] = "Missed the requested button."
+            if suite == "sandbox":
+                request, initial, changes = CASES[index]
+                turns = [(request, changes)]
+            else:
+                row["group"], initial, turns = WORKFLOWS[index]
+            row["turn_ends"] = []
+            _plans(row, initial, turns)
     except ValueError as exc:
-        result.update(error=str(exc), reply=getattr(exc, "reply", ""))
-        if hasattr(exc, "elapsed"):
-            result["ms"] = exc.elapsed
-        if result["ms"] is None:
+        # Infrastructure errors must stop the run. Only graded model responses count as failures.
+        if not hasattr(exc, "elapsed"):
             raise
-    return result
+        row["timings"].append(exc.elapsed)
+        row.update(failure="Invalid response", error=str(exc), reply=exc.reply)
+    row["ms"] = round(sum(row["timings"]), 1)
+    return row
+
+
+def revision(repo):
+    """Expose the checkpoint hash without local paths or user identifiers."""
+    import re
+
+    path = models.snapshot(repo)
+    if not path:
+        return None
+    meta = path / ".cache/huggingface/download/config.json.metadata"
+    rev = meta.read_text().splitlines()[0] if meta.exists() else path.name
+    return rev if re.fullmatch("[0-9a-f]{40}", rev) else None
 
 
 def run(chosen, suites, output):
+    from importlib.metadata import PackageNotFoundError, version
+
     try:
         import torch
-        device = torch.cuda.get_device_name() if torch.cuda.is_available() else "CPU"
+
+        cuda = torch.cuda.is_available()
     except ImportError:
-        device = "Local host"
-    data = dict(created=datetime.now(timezone.utc).isoformat(), platform=platform.system(),
-                device=device,
-                models=chosen, version=1, results=[])
-    for model in chosen:
+        cuda = False
+    packages = {}
+    for package in ("torch", "transformers", "Pillow"):
+        try:
+            packages[package] = version(package)
+        except PackageNotFoundError:
+            pass
+    data = {
+        "created": datetime.now(UTC).isoformat(),
+        "platform": platform.system(),
+        "device": torch.cuda.get_device_name() if cuda else "Local host",
+        "packages": packages,
+        "models": [dict(m) for m in chosen],
+        "version": VERSION,
+        "suites": {s: SUITES[s] for s in suites},
+        "results": [],
+    }
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    for model in data["models"]:
+        hf = model["provider"] == "Transformers"
+        if hf:
+            model["revision"] = revision(model["id"])
+            models.unload()
+            if cuda:
+                torch.cuda.reset_peak_memory_stats()
+            models.generate(model["id"], 'Reply with {"ok": true}', limit=12)
         for suite in suites:
-            if suite == "vision" and not model["vision"]:
+            if suite in VISUAL and not model["vision"]:
                 continue
             rows = []
             for index in range(SUITES[suite]):
                 row = evaluate(model["id"], suite, index)
                 rows.append(row)
                 data["results"].append(row)
-                print(model["name"], suite, index+1, "PASS" if row["passed"] else "FAIL",
-                      row["ms"], row["actions"] or row.get("reply"), flush=True)
-                Path(output).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-            print(f'{sum(r["passed"] for r in rows)}/{len(rows)} · median {median(r["ms"] for r in rows)} ms')
+                if hf and cuda:
+                    model["peak_allocated_mib"] = round(
+                        torch.cuda.max_memory_allocated() / 2**20
+                    )
+                print(
+                    model["name"],
+                    suite,
+                    index + 1,
+                    row.get("failure", "PASS"),
+                    row["ms"],
+                    flush=True,
+                )
+                tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+                tmp.replace(path)
+            print(
+                f"{sum(r['passed'] for r in rows)}/{len(rows)} · median {median(r['ms'] for r in rows)} ms"
+            )

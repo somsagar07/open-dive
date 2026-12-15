@@ -22,7 +22,7 @@ def main():
         chosen = [m for m in available if m["id"] in names]
         if not chosen or set(names) != {m["id"] for m in chosen}:
             parser.error("Check local model IDs with python -m opendive models.")
-        if args.suite == "vision" and not all(m["vision"] for m in chosen):
+        if args.suite in benchmark.VISUAL and not all(m["vision"] for m in chosen):
             if args.model:
                 parser.error("Select vision-capable models for this suite.")
             chosen = [m for m in chosen if m["vision"]]

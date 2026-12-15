@@ -75,22 +75,39 @@ class EvaluationTests(unittest.TestCase):
     def test_reference_report(self):
         if not server.REPORT.exists():
             self.skipTest("No reference report")
-        data=json.loads(server.REPORT.read_text())
-        for model in data["models"]:
-            rows=[r for r in data["results"] if r["model"]==model["id"]]
-            self.assertEqual(len(rows),10+6*model["vision"])
-            for r in rows:
-                self.assertGreater(r["ms"],0)
-                if not r["actions"]:
-                    self.assertFalse(r["passed"])
-                    continue
-                if r["suite"]=="sandbox":
-                    with patch.object(sandbox,"plan",return_value=(r["actions"],r["ms"])):
-                        result=benchmark.evaluate(model["id"],r["suite"],r["index"])
+        data = json.loads(server.REPORT.read_text())
+        self.assertEqual(data["version"], benchmark.VERSION)
+        self.assertEqual(data["suites"], benchmark.SUITES)
+        expected = {
+            (model["id"], suite, index)
+            for model in data["models"]
+            for suite, count in benchmark.SUITES.items()
+            if suite not in benchmark.VISUAL or model["vision"]
+            for index in range(count)
+        }
+        self.assertEqual(len(expected), len(data["results"]))
+        for row in data["results"]:
+            key = row["model"], row["suite"], row["index"]
+            with self.subTest(key=key):
+                expected.remove(key)
+                self.assertGreater(row["ms"], 0)
+                # Feed saved responses through the actual parsers, simulators and scorers.
+                if row["suite"] in benchmark.VISUAL:
+                    replies = [json.dumps(a) for a in row["actions"]]
                 else:
-                    with patch.object(vision,"next_action",return_value=(r["actions"][0],r["ms"])):
-                        result=benchmark.evaluate(model["id"],r["suite"],r["index"])
-                self.assertEqual(result["passed"], r["passed"])
+                    start = 0
+                    replies = []
+                    for end in row["turn_ends"]:
+                        replies.append(json.dumps({"actions": row["actions"][start:end]}))
+                        start = end
+                if "reply" in row:
+                    replies.append(row["reply"])
+                calls = list(zip(replies, row["timings"], strict=True))
+                with patch("opendive.models.generate", side_effect=calls) as model:
+                    replay = benchmark.evaluate(*key)
+                    self.assertEqual(model.call_count, len(calls))
+                    self.assertEqual(replay, row)
+        self.assertFalse(expected)
 
 
 if __name__=="__main__":

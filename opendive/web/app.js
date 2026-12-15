@@ -251,7 +251,7 @@ $('#settings').onclick=()=>{
  modal('Settings',`<label class="option">Sandbox action delay<select id="speed">${[200,700,1600].map(n=>`<option value="${n}" ${speed()===n?'selected':''}>${n} ms</option>`).join('')}</select></label>
  <h3>Voice input</h3><p>${cfg.speech?'Whisper Tiny English is installed. Record up to 30 seconds locally and review the transcript before sending.':'Install Whisper Tiny English from your project directory.'}</p>
  ${cfg.speech?'':'<code>hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en</code>'}
- <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest benchmark run are saved in this browser.</p>
+ <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest run for each benchmark suite are saved in this browser.</p>
  <h3>Controls</h3><p>Enter sends a task. Escape stops the current task. You can also use a sandbox app manually to take over.</p>`);
  $('#speed').onchange=e=>save('speed',e.target.value);
 };
