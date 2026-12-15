@@ -6,6 +6,7 @@ from datetime import datetime
 from html import escape
 import json
 from shutil import copyfile
+from statistics import median
 from string import Template
 
 from opendive import capabilities as cap, report
@@ -72,6 +73,64 @@ def model_group(name, slug, items, names, table, icon):
         {"".join(parts)}</div></section>"""
 
 
+def click_results(rows, models, icon):
+    """Grade X11 events again and check every model ran each target both ways."""
+    by_detail = {d: defaultdict(list) for d in ("full", "fast")}
+    vision = {m["id"]: m for m in models if m["vision"]}
+    pending = {(m, i, d) for m in vision for i in range(1, 5) for d in by_detail}
+    for r in rows:
+        model, setting = r["model"], r["detail"]
+        pending.remove((model, int(r["case"]), setting))
+        if vision[model]["revision"] != r["revision"]:
+            raise ValueError("Native trial used a different checkpoint.")
+        a, b, c, d = map(int, r["target"].split())
+        status = r["result"]
+        if status in ("hit", "miss"):
+            inside = a <= int(r["x"]) <= c and b <= int(r["y"]) <= d
+            if inside != (status == "hit"):
+                raise ValueError("Recorded event did not match the grade.")
+        elif (
+            status not in ("paused", "no click", "invalid response", "stale screen")
+            or r["x"]
+            or r["y"]
+        ):
+            raise ValueError("Unexpected trial outcome.")
+        if not 0 < float(r["model_ms"]) < float(r["elapsed_ms"]):
+            raise ValueError("Invalid trial times.")
+        by_detail[setting][model].append(r)
+    if pending:
+        raise ValueError("Missing native click attempts.")
+    sections = []
+    for setting, groups in by_detail.items():
+        parts = []
+        for model, trials in groups.items():
+            hits = [float(r["elapsed_ms"]) for r in trials if r["result"] == "hit"]
+            elapsed = median(hits) if hits else 0
+            cases = []
+            for r in trials:
+                kind = r["result"]
+                event = (
+                    f"Click at ({r['x']}, {r['y']})" if r["x"] else "No click delivered"
+                )
+                cases.append(f"""<article class="result">
+                    {badge(kind == "hit")} {escape(r["task"])}<p>{escape(kind.capitalize())} · {short(float(r["elapsed_ms"]))} elapsed · {short(float(r["model_ms"]))} inference</p>
+                    <small>{event} · Target rectangle [{escape(r["target"])}]</small></article>""")
+            name = vision[model]["name"]
+            summary = f"""<details><summary><strong>{icon(name)}{escape(name)}</strong>
+                <span>{len(hits)} / {len(trials)}</span><span>{short(elapsed) if hits else "—"}</span>
+                <span aria-hidden="true">+</span></summary>{"".join(cases)}</details>"""
+            parts.append((-len(hits), elapsed, name, summary))
+        label = (
+            "Full detail · 1200 × 750"
+            if setting == "full"
+            else "Fast detail · 800 × 500"
+        )
+        sections.append(f"""<h3>{label}</h3><div class="panel">
+            <div class="labels"><span>Model</span><span>Hits</span><span>Median</span></div>
+            {"".join(p[-1] for p in sorted(parts))}</div>""")
+    return "".join(sections)
+
+
 def control_results(data):
     groups = defaultdict(list)
     for r in data["results"]:
@@ -93,8 +152,10 @@ def control_results(data):
 def publish(out, data, here, url, repo, slug, icon):
     folder = out / "capabilities"
     folder.mkdir(exist_ok=True)
-    for name in ("capabilities.json", "controls.json"):
+    for name in ("capabilities.json", "controls.json", "reaction.csv"):
         copyfile(data / name, folder / name)
+    with (data / "reaction.csv").open(encoding="utf-8", newline="") as f:
+        clicks = list(csv.DictReader(f))
     copyfile(here / "groups.js", folder / "groups.js")
     model, tools = (
         json.loads((data / name).read_text(encoding="utf-8"))
@@ -142,6 +203,9 @@ def publish(out, data, here, url, repo, slug, icon):
         repo=repo,
         models=len(names),
         attempts=len(model["results"]),
+        clicks=len(clicks),
+        click_date=datetime.fromisoformat(clicks[0]["date"]).strftime("%b %d, %Y"),
+        timings=click_results(clicks, model["models"], icon),
         checks=len(tools["results"]),
         passed=sum(r["passed"] for r in tools["results"]),
         links=links,

@@ -33,12 +33,13 @@
       <div><h1>Capability tests</h1><p>What can a local desktop assistant do?</p></div>
       <dl class="stats">
         <div><dt>Models</dt><dd>$models</dd></div>
-        <div><dt>Attempts</dt><dd>$attempts</dd></div>
-        <div><dt>Checks</dt><dd>$checks</dd></div>
+        <div><dt>Model trials</dt><dd>$attempts</dd></div>
+        <div><dt>Click trials</dt><dd>$clicks</dd></div>
+        <div><dt>App checks</dt><dd>$checks</dd></div>
       </dl>
     </div>
     <div class="controls">
-      <nav aria-label="Report type"><a href="#custom-instructions">Model results</a><a href="#controls">App controls</a></nav>
+      <nav aria-label="Report type"><a href="#custom-instructions">Models</a><a href="#clicks">Click timing</a><a href="#controls">App controls</a></nav>
       <a class="how" href="capabilities.csv" download>Download scores ↓</a>
     </div>
     <section id="model-results">
@@ -47,13 +48,20 @@
       $sections
       <p class="intro">$device · $date. Median time sums model inference per attempt. It excludes model loading, input delays and human review. A quick failure can look fast.</p>
     </section>
+    <section id="clicks">
+      <h2>From screen to click</h2>
+      <p class="intro">How long did it take for a click to reach the right button? A test app on a private Linux display showed four new screens at each detail setting. Each trial includes capture, inference, the 700 ms preview, safety checks and pointer movement. Action speed stayed on Balanced.</p>
+      <p class="intro">Medians count successful clicks only. A dash means no hits. Expand a model to see missed clicks, pauses and invalid responses. <a href="reaction.csv" download>Download all $clicks trials ↓</a></p>
+      $timings
+      <p class="intro">$device · $click_date. The timer starts with the controls drawn and stops on mouse release. Each model was warmed up. The test excludes app startup, manual setup, human review and completion checks.</p>
+    </section>
     <section id="controls">
       <h2>App controls</h2>
       <p class="intro">$passed of $checks checks passed. These tests used a disposable Linux display, headless Chrome, synthesized English speech and local Whisper. The shortcut checks cover key matching in software. They don’t verify physical Mac input.</p>
       <div class="panel control-report">$results</div>
     </section>
     <section class="about">
-      <div><h2>Reproduce the results</h2><p>Download the <a href="capabilities.csv" download>score table</a>, <a href="capabilities.json" download>model responses</a> or <a href="controls.json" download>control measurements</a>. The code and test instructions are public.</p></div>
+      <div><h2>Reproduce the results</h2><p>Download the <a href="capabilities.csv" download>score table</a>, <a href="capabilities.json" download>model responses</a>, <a href="reaction.csv" download>click timings</a> or <a href="controls.json" download>control measurements</a>. The code and test instructions are public.</p></div>
       <a class="github" href="$repo/blob/main/benchmarks/capabilities.md">How to run the tests ↗</a>
     </section>
   </main>

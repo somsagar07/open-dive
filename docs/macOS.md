@@ -2,7 +2,7 @@
 
 Download the build for your Mac running **macOS 14 Sonoma or later**. Check Apple menu → About This Mac. A chip starting with M uses the Apple Silicon build. An Intel processor uses the Intel build.
 
-[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.3.1-macos)
+[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.4.0-macos)
 
 ## Get started
 
@@ -16,26 +16,34 @@ The preview builds have local ad hoc signatures. They have not been notarized by
 
 ![Open Dive Mac setup with a local vision model picker and desktop permissions](mac-setup.png)
 
+## Quick Panel
+
+Choose **Open Dive → Quick Panel** in the menu bar for a small floating workspace. Drag it by the title bar or resize it from an edge. With a local vision model installed, try **Ask** and type “Circle the Save button.” Click Start and focus the target app. Hiding the panel stops its task and microphone. The panel and your browser keep separate preferences and histories.
+
+**Quick Panel Shortcut** is off by default. Choose **Control + Option + Space**, **Control + Option + D** or **Control + Option + J** to show or hide the panel while Open Dive is running. The global shortcut may need Accessibility and can overlap another app’s shortcut. Use the menu if a key combination doesn’t work. Inside the workspace, **⌘D** toggles Live voice. Confirm **Start listening** the first time.
+
 ## Permissions and controls
 
 | Access | Used for |
 |---|---|
-| [Screen Recording](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac) | Read the primary display in Review, Guide and Auto using ScreenCaptureKit. System audio is unused. |
-| Input Monitoring | Detect Esc, F7, F8 and manual takeover while the desktop panel is running. |
-| Accessibility | Post keyboard and mouse input for Review and Auto. Guide never sends input. |
-| Browser microphone | Dictation and Live voice. Audio goes to the local app for transcription. |
+| [Screen Recording](https://support.apple.com/guide/mac-help/control-access-to-screen-and-system-audio-recording-mchld6aa7d23/mac) | Read the primary display in Ask, Review, Guide and Auto using ScreenCaptureKit. System audio is unused. |
+| Input Monitoring | Detect Esc, F6, F7, F8 and manual takeover while the desktop panel is running. |
+| Accessibility | Post keyboard and mouse input for Review and Auto. Ask and Guide send no input. The [optional shortcut](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/MonitoringEvents/MonitoringEvents.html) listens for a key combination while other apps have focus. |
+| Microphone | Dictation and Live voice. The browser and the Quick Panel may ask separately. Audio goes to the local app for transcription. |
 
 The sandbox and synthetic benchmarks need no desktop permissions. In **Guide**, perform each step yourself and press **F7** to advance. In **Review**, inspect each step before approving it. **Auto** is experimental and can send up to ten inputs. Use a disposable document and keep sensitive windows closed. The screen and focus checks can miss mistakes.
 
 **F8** pauses or resumes. Use **Fn** with function keys if they normally control media. Press **Esc** or choose **Stop Desktop Session** from the Open Dive menu to end a task. Keep the whole target window on the primary display. A change of display or focus can interrupt a task.
 
+In Ask, **F7** compares the previous screen to a new one. **F6** switches from Ask or Guide to Review and requires a fresh Start. To [work across two windows](setup.md#desktop-modes-and-controls), start in Review or Auto and enable pairing in Settings. Choose two different apps. macOS may bring a different window of the same app forward, which can pause the task.
+
 ## Models and benchmarks
 
-The 0.3.1 preview includes 132 simulated tasks. You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
+The 0.4.0 preview includes 132 simulated tasks and [44 focused capability cases](https://somsagar07.github.io/open-dive/capabilities/). You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
 
 - The app includes [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with [Whisper Tiny English Q5_1](https://huggingface.co/ggerganov/whisper.cpp) for offline speech. The build verifies the model and runtime source hashes. The app sends audio to the bundled executable via an in-memory pipe.
 - The app uses local [Ollama](https://docs.ollama.com/macos) at `127.0.0.1:11434` for model inference. Built-in downloads include [Qwen3-VL](https://ollama.com/library/qwen3-vl) 2B, 4B and 8B. Disk and memory requirements vary. If performance is poor, try a smaller model.
-- **Benchmarks** runs Basics, Workflows, Targeting and Interactive on your Mac. The Writer tab displays the reference results. Rerunning the [Writer pilot](../benchmarks/writer.md) requires its isolated Linux environment.
+- **Benchmarks** runs Basics, Workflows, Targeting and Interactive on your Mac. Choose **Capabilities** to try one group of four cases at a time. The Writer tab displays the reference results. Rerunning the [Writer pilot](../benchmarks/writer.md) requires its isolated Linux environment.
 - The Mac app uses a loopback server, normally at `http://127.0.0.1:8734`. If that port is busy, the app picks a free port. Use **Open Workspace** in the menu bar to open the correct address. Browser preferences are specific to the port.
 
 ## Build the app
@@ -51,7 +59,7 @@ python -m unittest discover -s tests -v
 open "dist/Open Dive.app"
 ```
 
-The script downloads pinned dependencies, builds Whisper, bundles the web UI, Python runtime, native desktop helper and benchmark reports, signs the app locally and tests the extracted ZIP. Output is in `dist/`. The [build workflow](../.github/workflows/macos.yml) runs on Apple Silicon and Intel macOS hosts. The checks exercise the menu, server, desktop helper startup, synthetic image conversion, sandbox and real speech transcription without recording the runner's display or sending desktop input. A full desktop session still needs testing on a Mac with the permissions above.
+The script downloads pinned dependencies, builds Whisper, bundles the web UI, Python runtime, native desktop helper and benchmark reports, signs the app locally and tests the extracted ZIP. Output is in `dist/`. The [build workflow](../.github/workflows/macos.yml) runs on Apple Silicon and Intel macOS hosts. The checks exercise the menu, server, Quick Panel in WebKit, desktop helper startup, synthetic image conversion, sandbox and transcription of prerecorded speech without recording the runner's display or sending desktop input. The microphone, global shortcut and full desktop session still need testing on a Mac with the permissions above.
 
 ## Run the source edition
 

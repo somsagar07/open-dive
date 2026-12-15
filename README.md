@@ -26,13 +26,13 @@ The [leaderboard](https://somsagar07.github.io/open-dive/) lets you look through
 
 All nine models tried 80 text tasks. Five vision models also tried 52 screen tasks and four real LibreOffice Writer tasks. Only **2 of 20** Writer documents passed their checks. If you’re trying this on your own desktop, start with a disposable document and review each action.
 
-For a narrower question, try the [capability tests](https://somsagar07.github.io/open-dive/capabilities/). For example, Qwen3 VL 2B read the right number in all four examples but never got it into the other window. [See what the larger models did](https://somsagar07.github.io/open-dive/capabilities/#two-windows). These 268 development attempts and [39 app checks](https://somsagar07.github.io/open-dive/capabilities/#controls) are scored separately.
+For a narrower question, try the [capability tests](https://somsagar07.github.io/open-dive/capabilities/). Qwen3 VL 2B read the right number in all four examples but never got it into the other window. [See how the larger models did](https://somsagar07.github.io/open-dive/capabilities/#two-windows). The report covers 268 development attempts, [40 click trials](https://somsagar07.github.io/open-dive/capabilities/#clicks) and [39 app checks](https://somsagar07.github.io/open-dive/capabilities/#controls). We score each part separately.
 
 [How we scored the runs](benchmarks/README.md) · [Writer pilot](benchmarks/writer.md) · [Download the CSV](benchmarks/summary.csv)
 
 ## Try Open Dive
 
-**On macOS 14 or later**, download the preview for [Apple Silicon](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-arm64.zip) or [Intel](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-x86_64.zip). The menu bar app includes offline English voice input. The builds are ad hoc signed and haven’t been notarized by Apple. The [Mac guide](docs/macOS.md) walks through first launch, model downloads and permissions.
+**On macOS 14 or later**, download the preview for [Apple Silicon](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-arm64.zip) or [Intel](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-x86_64.zip). The menu bar app includes offline English voice input. The builds are ad hoc signed and haven’t been notarized by Apple. The [Mac guide](docs/macOS.md) walks through first launch, model downloads and permissions.
 
 **From source**, use Python 3.11–3.13. The sandbox has a small set of built-in commands you can try before downloading a model.
 

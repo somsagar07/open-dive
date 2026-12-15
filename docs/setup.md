@@ -7,10 +7,14 @@ From this directory, run `./run.sh` and visit [Open Dive](http://127.0.0.1:8734)
 Try **Create a folder named Trip, then open Notes**. You can click any dock icon and use the apps manually. Click the microphone once to record and again to end recording. Review the transcript before sending. Use the model menu above the chat to switch models.
 
 - **Sandbox desktop** is a temporary virtual workspace. Files, Notes, Tasks, Calculator and Appearance share structured state. Folders and notes exist only inside this tab. Undo reverses the last change. Reloading clears the workspace.
-- **My computer** uses a local vision model on your desktop. Select it from the desktop menu, choose Review, Guide or Auto and send a task. Start in the native window, then switch to the target app within four seconds. Start with a disposable document.
+- **My computer** uses a local vision model on your desktop. Select it from the desktop menu, choose Ask, Review, Guide or Auto and send a task. Click Start in the native window, then switch to the target app within four seconds. Start with a disposable document.
 - **Benchmarks** lets you select models, run a suite, inspect individual failures and export JSON. The app keeps your last run for each suite separately from the supplied reference results. Open a visual task to replay the screens and click locations.
 
 The sandbox supports pause and resume, manual takeover and redirection with a new task. Escape stops pending steps. A model request already in progress can finish computing after you stop. Its sandbox response is discarded.
+
+In **Settings → Custom instructions**, try “Use Notes for planning.” Open Dive stores up to 500 characters in this browser. Leave out secrets. A local model can use your last three requests in the current tab. The sandbox and real desktop have separate histories. **Clear remembered requests** clears this context and leaves your visible activity log intact. **New session** also clears the chat, log and sandbox. Your saved instructions remain until you edit them. Quick commands and benchmarks ignore personal instructions.
+
+To compare specific skills, open **Benchmarks → Capabilities**. Pick a group and a model, then click **Run 4 cases**. The [benchmark guide](../benchmarks/capabilities.md) covers the expected answers, timing and control checks.
 
 ## Local models
 
@@ -44,7 +48,9 @@ Install the Transformers dependencies above. Run the following command from the 
 hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en
 ```
 
-**Dictate** with the microphone button to review the text before sending. **Live voice** continuously listens after you click Start listening. It displays rolling partial transcripts and submits after about 0.7 seconds of silence. Say “pause”, “resume”, “stop” or “stop listening”. A new utterance pauses a running task while it is transcribed. A new desktop task still needs Start in the native panel. Nearby speech can trigger tasks. Use End live to close the microphone.
+**Dictate** with the microphone button to review the text before sending. **Live voice** continuously listens after you click Start listening. It displays rolling partial transcripts and submits after about 0.7 seconds of silence. Say “pause”, “resume”, “stop” or “stop listening”. A new utterance pauses sandbox actions, Review or Auto while it is transcribed. A new desktop task still needs Start in the native panel. Nearby speech can trigger tasks. Use End live to close the microphone.
+
+Press **⌘D** on Mac or **Ctrl+D** elsewhere while the workspace has focus to toggle Live voice. In an idle sandbox, say “Open Notes, then write a note saying pack the charger.” You may see Notes before you finish speaking. Only switches to the five sandbox apps can preview early. The preview is reversed before processing the finished request. Turn it off under **Settings → Preview spoken app switches**. Real desktop inputs always wait for the full instruction. Short phrases can be misheard, so keep the keyboard controls handy.
 
 Each phrase is limited to about 30 seconds. The browser uses an AudioWorklet to send 16 kHz PCM to the loopback service. Local Whisper processes overlapping audio windows on the CPU while the vision model runs. Expect transcription delay on slower machines. The microphone requires a browser permission. Point `OPENDIVE_WHISPER` to another compatible local Whisper directory if desired.
 
@@ -54,15 +60,26 @@ Each phrase is limited to about 30 seconds. The browser uses an AudioWorklet to 
 
 | Mode | What happens |
 |---|---|
+| Ask | Get a short on-screen answer or a drawing. No clicks or typing. |
 | Review, the default | Inspect a screenshot and approve one action at a time. |
 | Guide | Follow markers and instructions over the target app. Do the step yourself, then press F7. The guide sends no simulated input. |
-| Auto, experimental | Allow up to ten actions in the original window. A preview appears briefly before each input. Mouse movement or typing between inputs pauses the session. |
+| Auto, experimental | Allow up to ten actions. A preview appears briefly before input. Mouse movement or typing between inputs pauses the session. Some steps still require approval. |
+
+**Ask about a screen.** Try “Circle the Export button and explain what it does.” You can ask for a pointer, circle, underline, box, arrow or line. The mark is temporary. It sits over a copy of that part of the screen and doesn’t edit the document. Use **Clear marks**, click the × on the note, or say “Clear drawings.” Choose colors in Settings or say “Set marker color to blue” during the task. To go from Ask or Guide to Review, press **F6** or say “Do it for me.” Check the new request and click Start again. Each proposed input needs approval.
+
+**Watch for a change.** In Ask, start with “Watch” or “When”, for example “Watch the project board and tell me which count changed.” Keep that window focused. Open Dive waits up to a minute for a visible change and compares two screenshots. Press **F7** to compare now or check again after an answer. An unrelated change can trigger the comparison. It can miss brief changes between samples.
+
+**Use two windows.** In Settings, enable **Pair two windows in Review or Auto**. Try “Read the total in window A and type it in the focused field in window B.” Click Start and focus the first window. When prompted, click **Choose B in 4 seconds** and focus a different window. Open Dive returns to A. The pair lasts for that task. Use separate apps on a Mac because activating an app may raise a different window from the one you chose. A mismatch pauses the task. Dragging works within the active window.
+
+Auto asks you to review switches, drags, typing in paired windows, Enter and proposals flagged by keyword checks. Those checks can miss risky actions. Use Review for anything that matters.
 
 Press **F8** to pause or resume and **Esc** to end the session. Pause and Stop are also available in the browser. Press Enter with a new instruction to redirect. Redirecting clears the current plan and opens the native panel with the revised task. Pausing or stopping discards pending actions, even if inference finishes later. The panel also stops after 20 seconds without browser status checks.
 
-Open Dive samples the display roughly four times per second during inference, tracks focus and scene changes, and takes a fresh screenshot before acting. It checks for visible changes after each action. A separate call to the same vision model assesses completion. Malformed responses, stale scenes and rejected completions can trigger up to two retries. This visual check can miss a failure or claim success incorrectly. Verify the result yourself.
+**Action speed** changes preview length, pointer speed, typing and the delay after input. **Screen detail** changes what the model sees. Full fits a frame within 1400 × 900 and samples for changes about every 250 ms during inference. Fast fits it within 800 × 520 and checks about every 140 ms. Small text can become difficult to read. The local model receives selected screenshots, including a pair of frames for a comparison.
 
-Desktop actions include a click, one line of typing, scrolling, navigation keys and selected editing shortcuts. The focus and rectangle checks are best effort. Overlapping windows, animations, keyboard layouts, scaling, clicks or keystrokes can cause unexpected effects. **Keep sensitive apps closed. Use Review or Guide for real work.** Auto can make unintended edits or submit information. Stopping cannot undo a sent input.
+Open Dive tracks focus, takes a fresh screenshot before acting and checks for visible changes after each action. A separate call to the same vision model assesses completion. Malformed responses, stale scenes and rejected completions can trigger up to two retries. This visual check can miss a failure or claim success incorrectly. Verify the result yourself.
+
+Desktop actions include a click, a drag, a paired window switch, one line of typing, scrolling, navigation keys and selected editing shortcuts. The focus and rectangle checks are best effort. Overlapping windows, animations, keyboard layouts, scaling, clicks or keystrokes can cause unexpected effects. **Keep sensitive apps closed. Use Review or Guide for real work.** Auto can make unintended edits or submit information. Stopping cannot undo a sent input.
 
 ### Platform setup
 

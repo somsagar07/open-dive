@@ -119,14 +119,22 @@ def verify(url, capture):
         assert plain.goto(capurl).ok
         assert plain.locator(".group-results").count() == 11
         assert plain.locator(".group-results article").count() == 268
+        assert plain.locator("#clicks article").count() == 40
         assert plain.locator(".control-report article").count() == 39
-        for filename in ("capabilities.json", "controls.json"):
+        for filename in ("capabilities.json", "controls.json", "reaction.csv"):
             resp = page.request.get(urljoin(capurl, filename))
             assert resp.ok and resp.body() == (DATA / filename).read_bytes()
         page.goto(capurl)
         page.locator('#groups a[href="#two-windows"]').click()
         page.locator("#two-windows details summary").first.click()
         assert page.locator("#two-windows details[open] article").count() == 4
+        page.locator('nav a[href="#clicks"]').click()
+        assert page.locator("#clicks").is_visible()
+        page.locator("#clicks details summary").first.click()
+        assert page.locator("#clicks details[open] article").count() == 4
+        for width in (320, 390, 1280):
+            page.set_viewport_size({"width": width, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.locator('nav a[href="#controls"]').click()
         assert page.locator("#controls").is_visible()
         for width in (320, 390, 1280):
@@ -164,7 +172,7 @@ def verify(url, capture):
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 39 control checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 
