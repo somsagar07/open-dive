@@ -10,13 +10,14 @@ analysis = Analysis(
     datas=[
         (str(root / "opendive" / "web"), "opendive/web"),
         (str(root / "benchmarks" / "local.json"), "benchmarks"),
+        (str(root / "benchmarks" / "capabilities.json"), "benchmarks"),
         (str(root / "benchmarks" / "osworld-writer.json"), "benchmarks"),
         (str(resources / "tiny.en.bin"), "voice"),
         (str(resources / "Licenses"), "Licenses"),
     ],
     hiddenimports=[
         "pynput._util.darwin", "pynput.keyboard._darwin", "pynput.mouse._darwin",
-        "Quartz", "AppKit", "HIServices", "ScreenCaptureKit", "PyObjCTools.AppHelper",
+        "Quartz", "AppKit", "HIServices", "ScreenCaptureKit", "WebKit", "PyObjCTools.AppHelper",
     ],
     excludes=["torch", "torchvision", "transformers", "numpy", "Xlib", "pynput._util.xorg"],
 )
@@ -30,8 +31,9 @@ app = BUNDLE(
     bundle_identifier="com.github.somsagar07.opendive",
     info_plist={
         "CFBundleDisplayName": "Open Dive",
-        "CFBundleShortVersionString": "0.3.1",
-        "CFBundleVersion": "4",
+        "CFBundleShortVersionString": "0.4.0",
+        "CFBundleVersion": "5",
+        "NSMicrophoneUsageDescription": "Transcribe your voice locally when you start listening in the command panel.",
         "LSMinimumSystemVersion": "14.0",
         "LSUIElement": True,
         "NSHighResolutionCapable": True,

@@ -1,4 +1,5 @@
 import {$,api,esc,icon,logo,modal,download,toast} from './ui.js';
+import {capabilityView} from './capabilities.js';
 
 const suites = {
   sandbox: ['Basics', 'box', 'Run individual requests across five apps. Grading checks the entire workspace after the plan runs.'],
@@ -166,7 +167,8 @@ function render() {
       <span class="tail">${ms(m.p95)}</span>${icon('right')}</button>`;
   }).join('');
   $('#benchmarks').innerHTML=`<div class="title"><div><h1>Benchmarks</h1><p>Compare accuracy and response time across local models.</p></div>
-    <button class="secondary" id="export" ${rows.length?'':'disabled'}>${icon('download')}Export JSON</button></div>
+    <div class="bench-links"><button class="secondary" id="capabilities" ${active?'disabled':''}>${icon('activity')}Capabilities</button>
+    <button class="secondary" id="export" ${rows.length?'':'disabled'}>${icon('download')}Export JSON</button></div></div>
     <div class="card setup">
       <div class="switch">${tabs}</div>
       <p>${suites[suite][2]}</p>${help}
@@ -184,6 +186,7 @@ function render() {
     ${writer?writerReport():`<div class="card listing">${results.length?`<div class="score headings"><span>Model</span><span>Success rate</span><span>Passed</span><span>Median</span><span class="tail">P95</span></div>${leaderboard}`:`<p class="blank">${active?'Loading the model and running the first case…':'No results for this suite.'}</p>`}</div>
     <p class="footnote">${report?esc(report.device)+' · '+new Date(report.created).toLocaleString()+' · ':''}Times sum inference calls per task, including failures. They exclude model loading. P95 is the 95th percentile. Select a row to inspect individual attempts.</p>`}`;
 
+  $('#capabilities').onclick=()=>capabilityView(config,render);
   if(writer&&$('.writer-model'))$('.writer-model').open=true;
   for(const el of document.querySelectorAll('[data-suite]'))el.onclick=()=>{selectSuite(el.dataset.suite);render()};
   for(const el of document.querySelectorAll('.choices input'))el.onchange=()=>{

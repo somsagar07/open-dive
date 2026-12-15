@@ -346,3 +346,57 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 @media(max-width:640px){
  .writer-model summary strong,.writer-model summary span,.writer-case{font-size:12px;gap:6px}
 }
+
+/* Desktop guidance and the compact Mac panel */
+.assist-settings {font-size:14px}
+.assist-settings label {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:13px 0 8px}
+.assist-settings label.opt {justify-content:flex-start;line-height:1.4}
+.assist-settings input[type=checkbox] {accent-color:var(--accent);width:16px;height:16px;flex:none}
+.assist-settings p {font-size:13px}
+.assist-settings textarea,.assist-settings select {border:1px solid var(--line);padding:9px;background:#fafbff;border-radius:8px}
+.assist-settings textarea:focus {outline:2px solid var(--accent)}
+#colorPreview {border-left:5px solid;border-radius:7px;padding:12px;margin-top:12px}
+#annotationTools {display:flex;gap:5px;justify-content:center;margin:8px auto 12px}
+#annotationTools button {color:white;font-size:12px;padding:7px;background:#ffffff29;border-radius:8px}
+#early {padding:5px 8px;background:#eeecff;color:#4237bc;font-size:12px;border-radius:8px}
+#native:has(#annotationTools:not([hidden])) > i,#native:has(#annotationTools:not([hidden])) > small {display:none}
+.quick header nav,.quick .connection,.quick #welcome img,.quick #expand,.quick #scene,.quick #native>i,.quick #native h2,.quick #native small,.quick #native p,.quick #suggestions,.quick .statusbar,.quick .tools .sep {display:none}
+.quick .bar {height:46px;padding:0 12px;width:100%}
+.quick .brand {font-size:18px;gap:6px}
+.quick .brand img {width:24px}
+.quick main {margin:0;width:100%;padding:8px}
+.quick #workspace {height:calc(100dvh - 65px);display:flex;flex-direction:column;gap:7px}
+.quick #workspace[hidden] {display:none}
+.quick #screen {height:142px;aspect-ratio:auto;margin:0 6px}
+.quick #screen.native {height:auto;flex:none;min-height:49px}
+.quick #screen.native:has(#annotationTools:not([hidden])) {min-height:103px}
+.quick #screen.native fieldset {margin:0 auto}
+.quick #native {width:96%;max-width:none}
+.quick .monitor {flex:none;height:auto;padding-bottom:6px}
+.quick .agent {flex:1;min-height:0}
+.quick .panel-head {height:40px;min-height:40px}
+.quick #thread {min-height:32px}
+.quick #welcome {margin:auto;padding:4px 0}
+.quick #welcome h1 {font-size:18px}
+.quick #welcome p {font-size:13px}
+.quick .monitor .sep {display:none}
+.bench-links,.cap-options {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cap-options {align-items:end;margin-bottom:12px}
+.cap-options label {display:grid;gap:7px;font-size:13px;color:var(--muted);min-width:0;flex:1 1 190px}
+.cap-options select {min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}
+.cap-heading {margin:26px 0 14px}
+.cap-score {border-bottom:1px solid var(--line)}
+.cap-score:last-child {border:none}
+.cap-score summary {display:grid;grid-template-columns:minmax(100px,2fr) .5fr 1fr 22px;align-items:center;padding:16px 0;gap:10px;cursor:pointer;font-size:14px}
+.cap-score strong {display:flex;align-items:center;gap:10px}
+.cap-score b {color:var(--accent)}
+.cap-row {background:#f6f7fc;border-radius:12px;padding:15px;margin-bottom:10px;overflow-wrap:anywhere}
+.cap-row code {white-space:pre-wrap;overflow-wrap:anywhere}
+.cap-row small {display:block;margin-top:6px;color:var(--muted)}
+.cap-row p {margin:10px 0}
+@media(max-width:700px) {
+ .title:has(.bench-links) {flex-wrap:wrap;gap:12px}
+ .bench-links button {font-size:12px;padding:9px}
+ .cap-score summary {font-size:12px;grid-template-columns:minmax(90px,2fr) 36px 70px 16px;gap:4px}
+ .cap-score .model-icon {display:none}
+}

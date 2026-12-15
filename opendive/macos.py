@@ -25,7 +25,7 @@ def permissions():
 def check(mode):
     grants = permissions()
     missing = [title for name, (title, _) in PANES.items()
-               if not grants[name] and (name != "accessibility" or mode != "guide")]
+               if not grants[name] and (name != "accessibility" or mode not in ("guide", "ask"))]
     if missing:
         raise ValueError("Open Settings → Mac setup and enable " + ", ".join(missing) + ". Then relaunch.")
 

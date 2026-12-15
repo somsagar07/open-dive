@@ -3,6 +3,7 @@ import {landscape} from './scene.js';
 import {benchmarks} from './benchmarks.js';
 import {voice,liveVoice} from './voice.js';
 import {macSetup} from './mac.js';
+import {bindSettings,firstClause,forget,isStyle,options,remember,settingsHTML,spokenApps} from './assistance.js';
 
 let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
 const wait = ms => new Promise(resolve=>setTimeout(resolve, ms));
@@ -14,26 +15,52 @@ const currentModels = ()=>cfg.models.filter(m=>!computer||m.vision);
 const selected = ()=>currentModels().find(m=>m.id===last(computer?'vision':'model')) ||
  (computer&&getModel('Qwen/Qwen3-VL-8B-Instruct')) || currentModels()[0];
 const recording = voice(text=>{ $('#prompt').value=text; $('#prompt').focus() });
+let previewState=null;
+function endPreview(){
+ if(!previewState)return;
+ state=previewState;previewState=null;$('#early').hidden=true;drawWindow();
+}
+function previewSpeech(text){
+ if(computer||run||!state)return;
+ const clause=firstClause(text);
+ if(!clause)return endPreview();
+ const app=Object.keys(apps).find(k=>clause.toLowerCase().endsWith(' '+k.toLowerCase()));
+ if(!app)return;
+ if(!previewState)previewState=state;
+ state={...previewState,app};drawWindow();$('#early').hidden=false;
+}
+function panelControl(command,task){
+ return api('control',{command,task}).catch(e=>toast(e.message));
+}
 const live=liveVoice(()=>{
- if(run&&!run.paused)setPaused(true);
+ endPreview();
+ if(run&&!run.paused&&(!computer||!['ask','guide'].includes(controlMode())))setPaused(true);
 },text=>{
+ endPreview();
  const command=text.toLowerCase().replace(/[.!?,]/g,'').trim();
  if(command==='stop listening'){live.stop();return}
  if(['stop','cancel','stop task'].includes(command)){stop();return}
  if(['pause','hold on','pause task'].includes(command)){setPaused(true);return}
  if(['resume','continue','resume task'].includes(command)){setPaused(false);return}
- dispatchTask(text);
-});
+ dispatchTask(computer?text:spokenApps(text));
+},previewSpeech,endPreview);
 const controlMode=()=>$('#controlMode input:checked').value;
 $('#controlMode').onchange=()=>{
  $('#modeHelp').textContent={
    review:'Start in the desktop panel and switch to your app. Review a screenshot before each action.',
    guide:'Follow the on-screen markers yourself. Press F7 after each step. Open Dive won’t click or type.',
-   auto:'Experimental. Allow up to 10 real inputs in one window. Use a disposable document. Move the mouse or type to take over.'
+   ask:'Ask about the screen or say “Circle the Save button”. Start with “Watch” to compare a change. F7 compares again. F6 opens Review.',
+   auto:'Experimental. Allow up to 10 inputs. Dragging, window switches and flagged actions require review. Move the mouse or type to take over.'
  }[controlMode()];
+ suggestions();
+};
+$('#annotationTools').onclick=e=>{
+ const cmd=e.target.closest('button')?.dataset.command;
+ if(cmd&&run&&computer)panelControl(cmd);
 };
 window.addEventListener('pagehide',()=>{
  live.stop();
+ recording.cancel();
  if(run&&computer)api('stop',{},true).catch(()=>{});
 });
 document.querySelectorAll('i[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
@@ -108,6 +135,7 @@ function apply(frame){
  state=frame.state;count++;record(frame.message);drawWindow();status();
 }
 async function manual(action){
+ endPreview();
  if(run)stop();
  try{apply(await api('step',{state,action}))}catch(e){toast(e.message);drawWindow()}
 }
@@ -118,6 +146,7 @@ $('#log').onclick=()=>{
 };
 function reset(){
  live.stop();
+ forget();
  if(run)stop();
  state=structuredClone(cfg.state);stack=[];log=[];latency=count=0;
  $('#prompt').value='';$('#messages').replaceChildren();$('#welcome').hidden=false;
@@ -141,6 +170,8 @@ function message(text,kind='assistant'){
  return item;
 }
 function busy(){
+ $('#annotationTools').hidden=!(computer&&run&&['guide','ask'].includes(controlMode()));
+ $('[data-command=refresh]').hidden=controlMode()!=='ask';
  $('#prompt').placeholder=run?'Send a new task to redirect…':'Describe a task…';
  $('#hint').textContent=run&&$('#prompt').value?'Enter to redirect':'Voice input';
  $('#submit').title=run?'Stop task':'Run task';
@@ -170,8 +201,14 @@ async function setPaused(paused){
 }
 $('#pause').onclick=()=>setPaused(!run?.paused);
 document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!$('#modal').open){live.stop();stop()}
+ if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='d'&&!event.repeat&&!$('#workspace').hidden){
+   event.preventDefault();
+   if(!$('#modal').open)$('#live').click();
+ }
+ if(event.key==='Escape'&&!$('#modal').open){live.stop();recording.cancel();stop()}
 });
+window.addEventListener('open-dive-hide',()=>{live.stop();recording.cancel();stop()});
+window.addEventListener('open-dive-focus',()=>$('#prompt').focus());
 async function session(task){
  const token=run={paused:false};
  message(task,'user');record(model.name+' · '+task);
@@ -179,7 +216,8 @@ async function session(task){
  busy();
  try{
    if(computer){
-      await api('desktop',{model:model.id,task,mode:controlMode()});
+      await api('desktop',{model:model.id,task,mode:controlMode(),options:options(true)});
+      remember(task,true);
       token.started=true;
       const initialMs=latency;
       if(run!==token){await api('stop');return}
@@ -198,8 +236,9 @@ async function session(task){
         await wait(500);
       }
    }else{
-     const data=await api('plan',{model:model.id,task,state});
+     const data=await api('plan',{model:model.id,task,state,options:options(false)});
      if(run!==token)return;
+     remember(task,false);
      latency+=data.ms;
      token.pending.remove();
      for(const frame of data.frames){
@@ -228,8 +267,15 @@ function submit(){
  $('#prompt').value='';dispatchTask(task);
 }
 function dispatchTask(task){
+ endPreview();
  if(run&&computer){
-    api('control',{command:'redirect',task}).then(()=>{message(task,'user');record(task)}).catch(e=>toast(e.message));
+    const command=task.toLowerCase().trim().replace(/[.!?]+$/,'');
+    if(isStyle(task)){panelControl('style',task);return}
+    if(['compare again','refresh screen'].includes(command)){panelControl('refresh');return}
+    if(['do it for me','do it for me now','take over','switch to review'].includes(command)){
+       panelControl('review');return;
+    }
+    api('control',{command:'redirect',task}).then(()=>{remember(task,true);message(task,'user');record(task)}).catch(e=>toast(e.message));
     return;
  }
  if(run)stop();
@@ -242,7 +288,11 @@ $('#prompt').oninput=()=>{
  else $('#hint').textContent='Voice input';
 };
 function suggestions(){
- const options=computer?[
+ const options=computer&&controlMode()==='ask'?[
+  ['note','Explain this screen','What is visible in this window?'],
+  ['task','Point out a control','Circle the Save button and explain what it does.'],
+  ['screen','Watch for changes','Watch this screen and explain what changed.']
+ ]:computer?[
   ['note','Type a short greeting','Type Hello from Open Dive in the focused text field'],
   ['task','Move to the next field','Press Tab once to move to the next field'],
   ['screen','Scroll down the page','Scroll down one step']
@@ -293,17 +343,23 @@ function mode(next){
  if(log.length){const text=next?'Switched to my computer.':'Back in the sandbox.';record(text);message(text,'muted')}
 }
 $('#mode').onclick=()=>{
- modal('Choose a desktop',`<button class="option" id="sandboxMode">${icon('box')}<span>Sandbox desktop<small>Practice in five isolated apps.</small></span>${computer?'':icon('check')}</button><button class="option" id="hostMode">${icon('screen')}<span>My computer<small>Review each action, follow a guide or allow up to 10 inputs in one window.</small></span>${computer?icon('check'):''}</button>`);
+ modal('Choose a desktop',`<button class="option" id="sandboxMode">${icon('box')}<span>Sandbox desktop<small>Practice in five isolated apps.</small></span>${computer?'':icon('check')}</button><button class="option" id="hostMode">${icon('screen')}<span>My computer<small>Ask about the screen, follow a guide or review real inputs.</small></span>${computer?icon('check'):''}</button>`);
  $('#sandboxMode').onclick=()=>{close();mode(false)};
  $('#hostMode').onclick=()=>{close();mode(true)};
 };
 $('#settings').onclick=()=>{
  modal('Settings',`<label class="option">Sandbox action delay<select id="speed">${[200,700,1600].map(n=>`<option value="${n}" ${speed()===n?'selected':''}>${n} ms</option>`).join('')}</select></label>
+ ${settingsHTML()}
  <h3>Voice input</h3><p>${cfg.speech?'Whisper Tiny English is installed. The mic button records up to 30 seconds for review. Live voice sends each phrase after a short silence. Say pause, resume, stop or stop listening.':'Install Whisper Tiny English from your project directory.'}</p>
  ${cfg.speech?'':'<code>hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en</code>'}
  <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest run for each benchmark suite are saved in this browser.</p>
  <h3>Controls</h3><p>Enter sends a task. Escape stops the current task. You can also use a sandbox app manually to take over.</p>`);
  $('#speed').onchange=e=>save('speed',e.target.value);
+ bindSettings(()=>{
+    forget();
+    if(run&&computer)panelControl('forget');
+    toast('Remembered requests cleared. Your activity log is unchanged.');
+ });
  if(cfg.macOS){
    const b=document.createElement('button');
    b.className='option';b.id='mac-setup';
@@ -334,6 +390,10 @@ function modelsPage(){
 }
 function route(){
  if(!cfg)return;
+ const quick=location.hash==='#quick';
+ document.body.classList.toggle('quick',quick);
+ if(quick&&!computer&&cfg.native&&cfg.models.some(m=>m.vision))mode(true);
+ if(quick)$('#prompt').focus();
  const mac=cfg.macOS&&location.hash==='#mac-setup';
  if(mac)history.replaceState(null,'','#workspace');
  const page=['models','benchmarks'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
@@ -346,6 +406,7 @@ function route(){
  if(mac)setupMac();
 }
 window.onhashchange=route;
+let voiceConsent=false;
 async function connect(refresh=false){
  try{
    cfg=await api('config');
@@ -357,8 +418,9 @@ async function connect(refresh=false){
      if(!cfg.speech)return $('#settings').click();
      if(recording.active())return toast('Finish dictation first.');
      if(live.active())return live.stop();
+     if(voiceConsent)return live.start();
      modal('Live voice','<p>Listen continuously and send each spoken task after a short pause. Nearby voices can trigger tasks. Audio is processed locally.</p><p>Say “pause”, “resume”, “stop” or “stop listening”. Use End live to turn the microphone off.</p><button class="primary" id="listen">Start listening</button>');
-     $('#listen').onclick=()=>{close();live.start()};
+     $('#listen').onclick=()=>{voiceConsent=true;close();live.start()};
    };
    $('#mic').onclick=()=>cfg.speech?recording.toggle():$('#settings').click();
    route();

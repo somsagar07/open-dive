@@ -184,12 +184,13 @@ def quick_commands(task):
     return out
 
 
-def plan(model, task, state):
+def plan(model, task, state, options=None):
+    from .assistance import context
     check_state(state)
     task = clean(task, 800)
     if model == "rules":
         return quick_commands(task), 0
-    prompt = PROMPT + "Workspace data: " + json.dumps(state, ensure_ascii=False) + "\nRequest: " + task + "\nJSON:"
+    prompt = PROMPT + context(options) + "Workspace data: " + json.dumps(state, ensure_ascii=False) + "\nRequest: " + task + "\nJSON:"
     raw, ms = models.generate(model, prompt)
     try:
         actions = parse_json(raw).get("actions")

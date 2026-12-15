@@ -1,20 +1,23 @@
 """Primary display capture, foreground window bounds and constrained input."""
+
 import sys
 
 from PIL import ImageGrab
 
-from . import control, vision
+from . import assistance, control, vision
 
 
 def prepare(mode="review"):
     if sys.platform == "win32":
         import ctypes
+
         try:
             ctypes.windll.user32.SetProcessDpiAwarenessContext(-4)
         except AttributeError:
             ctypes.windll.user32.SetProcessDPIAware()
     elif sys.platform == "darwin":
         from . import macos
+
         macos.check(mode)
 
 
@@ -22,16 +25,23 @@ class Screen:
     def __init__(self, root=None):
         if sys.platform.startswith("linux"):
             from Xlib import display
+
             self.display = display.Display()
         elif sys.platform == "win32":
             import ctypes
             from ctypes import wintypes
+
             self.user = ctypes.windll.user32
             self.user.GetForegroundWindow.restype = wintypes.HWND
-            self.user.GetWindowRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
+            self.user.SetForegroundWindow.argtypes = (wintypes.HWND,)
+            self.user.GetWindowRect.argtypes = (
+                wintypes.HWND,
+                ctypes.POINTER(wintypes.RECT),
+            )
             self.size = (self.user.GetSystemMetrics(0), self.user.GetSystemMetrics(1))
         elif sys.platform == "darwin":
             from .macos import Display
+
             self.mac = Display()
             self.size = self.mac.size
         else:
@@ -68,6 +78,7 @@ class Screen:
         if sys.platform == "win32":
             import ctypes
             from ctypes import wintypes
+
             hwnd = self.user.GetForegroundWindow()
             r = wintypes.RECT()
             if hwnd and self.user.GetWindowRect(hwnd, ctypes.byref(r)):
@@ -80,10 +91,39 @@ class Screen:
         if hasattr(self, "mac"):
             self.mac.restore()
 
+    def remember(self, window):
+        """Store a local owner handle, never expose native identifiers to the model."""
+        if hasattr(self, "mac"):
+            return self.mac.owner
+        if hasattr(self, "display"):
+            return self.display.create_resource_object("window", window[0])
+        return window[0]
+
+    def activate(self, handle):
+        if hasattr(self, "mac"):
+            handle.activateWithOptions_(0)
+        elif hasattr(self, "display"):
+            from Xlib import X
+
+            handle.configure(stack_mode=X.Above)
+            handle.set_input_focus(X.RevertToParent, X.CurrentTime)
+            self.display.sync()
+        else:
+            self.user.SetForegroundWindow(handle)
+
 
 def within(window, action, size, pointer=None):
     if not window:
         return False
+    if action["action"] == "drag":
+        return all(
+            within(
+                window,
+                dict(action="click", x=action[prefix + "x"], y=action[prefix + "y"]),
+                size,
+            )
+            for prefix in ("", "end_")
+        )
     if action["action"] == "click":
         x, y = vision.pixel(action, size)
     elif action["action"] == "scroll":
@@ -94,27 +134,52 @@ def within(window, action, size, pointer=None):
     return left <= x < right and top <= y < bottom
 
 
-def perform(action, size, stop, focused=lambda: True):
+def perform(action, size, stop, focused=lambda: True, pace="balanced"):
     from pynput import keyboard, mouse
+
     action = control.validate(action)
+    _, movement, interval, _ = assistance.PACE[pace]
     keys = keyboard.Controller()
     if stop.is_set() or not focused():
         return
-    if action["action"] == "click":
+    if action["action"] in ("click", "drag"):
         pointer = mouse.Controller()
-        pointer.position = vision.pixel(action, size)
-        if not stop.wait(.08) and focused():
+
+        def move(to):
+            x, y = pointer.position
+            steps = max(3, movement // 15)
+            for i in range(1, steps + 1):
+                if stop.wait(movement / steps / 1000) or not focused():
+                    return False
+                pointer.position = (
+                    round(x + (to[0] - x) * i / steps),
+                    round(y + (to[1] - y) * i / steps),
+                )
+            return not stop.is_set() and focused()
+
+        if not move(vision.pixel(action, size)):
+            return
+        if action["action"] == "click":
             pointer.click(mouse.Button.left)
+        else:
+            end = vision.pixel(dict(x=action["end_x"], y=action["end_y"]), size)
+            pointer.press(mouse.Button.left)
+            try:
+                move(end)
+            finally:
+                pointer.release(mouse.Button.left)
     elif action["action"] == "type":
         for ch in action["text"]:
-            if stop.is_set() or not focused():
+            if stop.wait(interval / 1000) or not focused():
                 return
             keys.type(ch)
     elif action["action"] == "key":
         name = action["key"]
         if name in control.SHORTCUTS:
             key = control.SHORTCUTS[name]
-            modifier = keyboard.Key.cmd if sys.platform == "darwin" else keyboard.Key.ctrl
+            modifier = (
+                keyboard.Key.cmd if sys.platform == "darwin" else keyboard.Key.ctrl
+            )
             with keys.pressed(modifier):
                 keys.tap(getattr(keyboard.Key, key) if len(key) > 1 else key)
         else:

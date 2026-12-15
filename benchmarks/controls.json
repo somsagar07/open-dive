@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "created": "2026-12-15T07:46:33.038734+00:00",
+  "platform": "Linux · Xvfb, Chrome, eSpeak NG and Whisper Tiny English",
+  "results": [
+    {
+      "group": "Review",
+      "trial": "Approve a single edit",
+      "passed": true,
+      "detail": "The test field stayed empty until approval. Escape cancelled the next edit."
+    },
+    {
+      "group": "Guide",
+      "trial": "Point without typing",
+      "passed": true,
+      "detail": "F7 advanced a marker without injecting an input."
+    },
+    {
+      "group": "Auto",
+      "trial": "Reject invalid output",
+      "passed": true,
+      "detail": "A scripted retry, typed edit and independent completion check finished."
+    },
+    {
+      "group": "Takeover",
+      "trial": "Move the mouse during preview",
+      "passed": true,
+      "detail": "An actual pointer movement paused an automated edit."
+    },
+    {
+      "group": "Steering",
+      "trial": "Redirect a paused request",
+      "passed": true,
+      "detail": "The previous epoch's response was discarded after redirect."
+    },
+    {
+      "group": "Action speed",
+      "trial": "deliberate",
+      "passed": true,
+      "detail": "Nine real keystrokes into a disposable text field.",
+      "elapsed_ms": 595.1
+    },
+    {
+      "group": "Action speed",
+      "trial": "balanced",
+      "passed": true,
+      "detail": "Nine real keystrokes into a disposable text field.",
+      "elapsed_ms": 185.4
+    },
+    {
+      "group": "Action speed",
+      "trial": "fast",
+      "passed": true,
+      "detail": "Nine real keystrokes into a disposable text field.",
+      "elapsed_ms": 41.2
+    },
+    {
+      "group": "Drag and drop",
+      "trial": "Press, move and release",
+      "passed": true,
+      "detail": "Button events at [(168, 240, 'down'), (639, 389, 'up')].",
+      "elapsed_ms": 327.8
+    },
+    {
+      "group": "Two windows",
+      "trial": "Focus A",
+      "passed": true,
+      "detail": "Focus returned to the registered window ID.",
+      "elapsed_ms": 0.3
+    },
+    {
+      "group": "Two windows",
+      "trial": "Focus B",
+      "passed": true,
+      "detail": "Focus returned to the registered window ID.",
+      "elapsed_ms": 0.2
+    },
+    {
+      "group": "Screen monitoring",
+      "trial": "Discard a stale target",
+      "passed": true,
+      "detail": "The display changed after a proposal was prepared.",
+      "elapsed_ms": 3.7
+    },
+    {
+      "group": "Window bounds",
+      "trial": "Reject a drag ending outside the paired window",
+      "passed": true,
+      "detail": "Both endpoints must be inside the active rectangle."
+    },
+    {
+      "group": "Manual review",
+      "trial": "Flag risky proposal 1",
+      "passed": true,
+      "detail": "Checked request and hint without executing a real transaction."
+    },
+    {
+      "group": "Manual review",
+      "trial": "Flag risky proposal 2",
+      "passed": true,
+      "detail": "Checked request and hint without executing a real transaction."
+    },
+    {
+      "group": "Manual review",
+      "trial": "Flag risky proposal 3",
+      "passed": true,
+      "detail": "Checked request and hint without executing a real transaction."
+    },
+    {
+      "group": "Stop",
+      "trial": "Cancel before clicking",
+      "passed": true,
+      "detail": "Pointer did not move after cancellation."
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "circle",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 10.5
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "box",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 7.9
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "arrow",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 7.0
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "underline",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 9.1
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "pointer",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 6.9
+    },
+    {
+      "group": "On-screen drawing",
+      "trial": "line",
+      "passed": true,
+      "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
+      "elapsed_ms": 7.1
+    },
+    {
+      "group": "Guide to action",
+      "trial": "Switch from Ask to Review",
+      "passed": true,
+      "detail": "No input was sent before native Start."
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Open notes",
+      "passed": true,
+      "detail": "Whisper heard “Open notes.” from eSpeak NG.",
+      "elapsed_ms": 107.5
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Open calculator",
+      "passed": false,
+      "detail": "Whisper heard “Open Cal Curator” from eSpeak NG.",
+      "elapsed_ms": 122.4
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Pause",
+      "passed": true,
+      "detail": "Whisper heard “Pause.” from eSpeak NG.",
+      "elapsed_ms": 113.0
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Resume",
+      "passed": false,
+      "detail": "Whisper heard “Rizzoom.” from eSpeak NG.",
+      "elapsed_ms": 111.8
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Stop",
+      "passed": true,
+      "detail": "Whisper heard “Stop!” from eSpeak NG.",
+      "elapsed_ms": 105.9
+    },
+    {
+      "group": "Offline speech",
+      "trial": "Stop listening",
+      "passed": true,
+      "detail": "Whisper heard “Stop listening.” from eSpeak NG.",
+      "elapsed_ms": 110.1
+    },
+    {
+      "group": "Shortcut matching",
+      "trial": "Control + Option + Space",
+      "passed": true,
+      "detail": "Checked modifiers, disabled state and key repeat in software. No physical Mac shortcut."
+    },
+    {
+      "group": "Shortcut matching",
+      "trial": "Control + Option + D",
+      "passed": true,
+      "detail": "Checked modifiers, disabled state and key repeat in software. No physical Mac shortcut."
+    },
+    {
+      "group": "Shortcut matching",
+      "trial": "Control + Option + J",
+      "passed": true,
+      "detail": "Checked modifiers, disabled state and key repeat in software. No physical Mac shortcut."
+    },
+    {
+      "group": "Quick panel",
+      "trial": "Compact workspace",
+      "passed": true,
+      "detail": "Loaded the 440 × 560 command UI in Chrome."
+    },
+    {
+      "group": "Preferences",
+      "trial": "Reload browser settings",
+      "passed": true,
+      "detail": "Instructions, desktop speed and pairing survived a reload."
+    },
+    {
+      "group": "Voice and typing",
+      "trial": "Switch voice on and off",
+      "passed": true,
+      "detail": "Used Ctrl+D twice with a simulated microphone."
+    },
+    {
+      "group": "Speech preview",
+      "trial": "Open Notes before the end of speech",
+      "passed": true,
+      "detail": "Notes appeared 5657 ms before final transcription."
+    },
+    {
+      "group": "Forget",
+      "trial": "Clear recent request history",
+      "passed": true,
+      "detail": "The next sandbox plan received no previous requests."
+    },
+    {
+      "group": "Voice and typing",
+      "trial": "Type after speaking",
+      "passed": true,
+      "detail": "A typed instruction changed the sandbox after voice input."
+    }
+  ]
+}

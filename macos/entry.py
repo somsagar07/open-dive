@@ -11,9 +11,10 @@ from opendive import desktop, models, server
 def panel_probe():
     # Used in build checks. No listeners, permissions, screenshots or input.
     from opendive import overlay
+    from PIL import Image
     root = overlay.tk.Tk()
     root.withdraw()
-    image = overlay.ImageTk.PhotoImage(overlay.Image.new("RGB", (20, 20)))
+    image = overlay.ImageTk.PhotoImage(Image.new("RGB", (20, 20)))
     root.update()
     assert image.width() == 20 and overlay.keyboard.Key.f8 and overlay.mouse.Button.left
     root.destroy()
@@ -63,6 +64,7 @@ def self_test(url, wave_path):
     cfg = post("config", {})
     assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
     assert cfg["reference"] and cfg["writer"]
+    assert cfg["capabilities"] and cfg["groups"]
     assert post("mac/model", {})["state"] == "idle"
     from opendive import benchmark
     reference = cfg["reference"]
@@ -82,7 +84,8 @@ def self_test(url, wave_path):
 
 def run(probe=None):
     import AppKit as kit
-    from Foundation import NSObject, NSURL
+    from Foundation import NSObject, NSURL, NSUserDefaults
+    from opendive import quick
 
     app = kit.NSApplication.sharedApplication()
     app.setActivationPolicy_(kit.NSApplicationActivationPolicyAccessory)
@@ -98,6 +101,19 @@ def run(probe=None):
         kit.NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(url + "/" + path))
 
     class MenuActions(NSObject):
+        def panel_(self, sender):
+            command.toggle()
+
+        def shortcut_(self, sender):
+            choice=sender.tag()
+            command.monitor(choice)
+            defaults.setInteger_forKey_(choice,"OpenDiveShortcut")
+            for idx,item in enumerate(shortcut_items):
+                item.setState_(int(idx==choice))
+
+        def windowWillClose_(self, notification):
+            command.signal("hide")
+
         def workspace_(self, sender):
             show()
 
@@ -120,13 +136,30 @@ def run(probe=None):
 
     actions = MenuActions.alloc().init()
     app.setDelegate_(actions)
+    command = quick.CommandPanel(url,actions)
+    defaults = NSUserDefaults.standardUserDefaults()
     item = kit.NSStatusBar.systemStatusBar().statusItemWithLength_(kit.NSVariableStatusItemLength)
     item.button().setTitle_("Open Dive")
     menu = kit.NSMenu.alloc().init()
-    for label, action in (("Open Workspace", "workspace:"), ("Models", "models:"), ("Mac Setup…", "setup:"),
+    for label, action in (("Quick Panel", "panel:"), ("Open Workspace", "workspace:"), ("Models", "models:"), ("Mac Setup…", "setup:"),
                           ("Stop Desktop Session", "stop:"), ("Quit Open Dive", "quit:")):
         entry = menu.addItemWithTitle_action_keyEquivalent_(label, action, "")
         entry.setTarget_(actions)
+    shortcut_menu=kit.NSMenu.alloc().init()
+    shortcut_items=[]
+    shortcut_entry=kit.NSMenuItem.alloc().initWithTitle_action_keyEquivalent_("Quick Panel Shortcut", None, "")
+    shortcut_entry.setSubmenu_(shortcut_menu)
+    menu.insertItem_atIndex_(shortcut_entry,1)
+    choice=0 if probe else defaults.integerForKey_("OpenDiveShortcut")
+    if not 0<=choice<len(quick.SHORTCUTS):
+        choice=0
+    for index,(title,_) in enumerate(quick.SHORTCUTS):
+        option=shortcut_menu.addItemWithTitle_action_keyEquivalent_(title,"shortcut:","")
+        option.setTarget_(actions)
+        option.setTag_(index)
+        option.setState_(int(index==choice))
+        shortcut_items.append(option)
+    command.monitor(choice)
     item.setMenu_(menu)
     threading.Thread(target=http.serve_forever, daemon=True).start()
     threading.Thread(target=models.release_idle, daemon=True).start()
@@ -134,10 +167,12 @@ def run(probe=None):
         if probe:
             app.finishLaunching()
             self_test(url, probe)
+            command.verify()
         else:
             show()
             app.run()
     finally:
+        command.monitor(0)
         desktop.status(stop=True)
         http.shutdown()
         http.server_close()

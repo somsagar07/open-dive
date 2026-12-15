@@ -151,6 +151,14 @@ def browser(url, output, writer_model=None):
             page.set_viewport_size({"width":1280,"height":768})
             page.locator("nav a").nth(2).click()
             page.wait_for_selector(".score")
+            page.locator("#capabilities").click()
+            assert page.locator("#cap-group option").count()==11
+            page.locator("#cap-group").select_option("7")
+            assert page.locator("#cap-reference .cap-score").count()==5
+            page.locator("#cap-reference summary").first.click()
+            assert page.locator("#cap-reference details[open] .cap-row").count()==4
+            page.screenshot(path=str(output/"capabilities.png"),full_page=True)
+            page.locator("#back-suites").click()
             page.screenshot(path=str(output/"benchmarks.png"),full_page=True)
             if page.locator('[data-suite=writer]').count():
                 page.locator('[data-suite=writer]').click()
@@ -252,6 +260,16 @@ def browser(url, output, writer_model=None):
                     passed = sum(row["passed"] for row in exported["results"])
                     assert passed > 0 and f'{passed} / {len(exported["results"])}' in score
                     assert len(exported["models"])==1
+                    page.locator("#capabilities").click()
+                    page.locator("#cap-model").select_option("Qwen/Qwen3-1.7B")
+                    page.locator("#cap-run").click()
+                    page.locator("#cap-progress",has_text="4 of 4 completed").wait_for(timeout=90000)
+                    with page.expect_download() as cap_download:
+                        page.locator("#cap-export").click()
+                    comparison=json.loads(cap_download.value.path().read_text())
+                    assert len(comparison["results"])==4
+                    assert all(row["group"]=="Custom instructions" for row in comparison["results"])
+                    print("PASS capability comparison with a real local model and JSON export",flush=True)
                     print("PASS real Qwen3 plan, browser benchmark, per-suite storage and export",flush=True)
             assert not errors,errors
         except Exception:

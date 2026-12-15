@@ -1,14 +1,16 @@
 import {$,api,icon,toast} from './ui.js';
 
 export function voice(onText){
- let recorder,ctx,stream,timer,working=false;
+ let recorder,ctx,stream,timer,working=false,generation=0;
  const mic=$('#mic'),hint=$('#hint');
  async function toggle(){
     if(working)return;
     if(recorder?.state==='recording'){recorder.stop();return}
     working=true;
+    const id=++generation;
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(id!==generation){stream.getTracks().forEach(t=>t.stop());return}
       ctx=new AudioContext({sampleRate:16000});
       recorder=new MediaRecorder(stream);
       const chunks=[];
@@ -18,13 +20,14 @@ export function voice(onText){
         working=true;
         stream.getTracks().forEach(track=>track.stop());
         mic.classList.remove('recording');mic.innerHTML=icon('mic');
+        if(id!==generation){await ctx.close();working=false;hint.textContent='Voice input';return}
         hint.textContent='Transcribing…';
         try{
           const data=await new Blob(chunks).arrayBuffer();
           const samples=(await ctx.decodeAudioData(data)).getChannelData(0);
           const audio=Int16Array.from(samples.subarray(0,480000),x=>Math.min(1,Math.max(x,-1))*32767);
           const result=await api('voice',audio);
-          if(result.text)onText(result.text);else toast('No speech detected.');
+          if(id===generation){if(result.text)onText(result.text);else toast('No speech detected.')}
         }catch(e){toast(e.message)}
         finally{
           await ctx.close();working=false;hint.textContent='Voice input';mic.title='Dictate a task';
@@ -39,16 +42,21 @@ export function voice(onText){
       toast('Microphone unavailable. Check your browser’s audio permissions.');
     }finally{working=false}
  }
- return {toggle,active:()=>working||recorder?.state==='recording'};
+ return {toggle,active:()=>working||recorder?.state==='recording',cancel(){
+   generation++;
+   if(recorder?.state==='recording')recorder.stop();
+   stream?.getTracks().forEach(t=>t.stop());
+ }};
 }
 
-// Local, rolling Whisper windows. A partial transcript can never submit a task.
-export function liveVoice(onStart,onFinal){
+// Partial transcripts can preview a reversible sandbox app switch only.
+export function liveVoice(onStart,onFinal,onPartial=()=>{},onCancel=()=>{}){
  const button=$('#live'), preview=$('#transcript'), mic=$('#mic');
  let current=null;
  function stop(){
    const session=current;
    current=null;
+   onCancel();
    session?.stream?.getTracks().forEach(track=>track.stop());
    session?.ctx?.close();
    button.setAttribute('aria-pressed','false');
@@ -92,10 +100,10 @@ export function liveVoice(onStart,onFinal){
          if(current!==session||id!==sequence||(!final&&!speaking))return;
          if(final){
            listen();
-           if(text.trim())onFinal(text.trim());
-         }else if(text)preview.textContent=text+' …';
+           if(text.trim())onFinal(text.trim());else onCancel();
+         }else if(text){preview.textContent=text+' …';onPartial(text.trim())}
        }catch(e){
-         if(final&&current===session&&sequence===id){listen();toast(e.message)}
+         if(final&&current===session&&sequence===id){onCancel();listen();toast(e.message)}
        }finally{if(!final)partial=false}
      }
      node.port.onmessage=({data})=>{
@@ -113,7 +121,7 @@ export function liveVoice(onStart,onFinal){
        }
        silence=loud?0:silence+1;
        if(silence>=17||frames.length>=740)transcribe(true);
-       else if(!partial&&frames.length%32===0)transcribe(false);
+       else if(!partial&&frames.length%24===0)transcribe(false);
      };
      stream.getAudioTracks()[0].onended=()=>{if(current===session)stop()};
    }catch(e){

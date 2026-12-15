@@ -10,7 +10,7 @@ import threading
 from urllib.parse import urlsplit
 import sys
 
-from . import benchmark, desktop, models, sandbox, writer_job
+from . import assistance, benchmark, capabilities, desktop, models, sandbox, writer_job
 
 WEB = Path(__file__).parent / "web"
 REPORT = models.ROOT / "benchmarks" / "local.json"
@@ -37,7 +37,10 @@ def config():
     registry = {entry["id"]: entry for entry in catalog}
     native = native_available()
     writer = REPORT.with_name("osworld-writer.json")
+    cap = REPORT.with_name("capabilities.json")
     return dict(macOS=sys.platform == "darwin", packaged=bool(getattr(sys, "frozen", False)),
+                capabilities=json.loads(cap.read_text(encoding="utf-8")) if cap.is_file() else None,
+                groups=capabilities.GROUPS, textGroups=capabilities.TEXT,
                 writer=json.loads(writer.read_text(encoding="utf-8")) if writer.is_file() else None,
                 writerAvailable=writer_job.available(), models=catalog,
                 suites={**benchmark.SUITES, "writer": 4}, native=native, state=sandbox.empty(),
@@ -80,7 +83,7 @@ def dispatch(path, data):
     if model not in registry:
         raise ValueError("Select an available model in Models.")
     if path == "/api/plan":
-        actions, ms = sandbox.plan(model, data["task"], data["state"])
+        actions, ms = sandbox.plan(model, data["task"], data["state"], assistance.settings(data.get("options")))
         return dict(frames=sandbox.simulate(data["state"], actions), ms=ms)
     if path == "/api/desktop":
         if not registry[model]["vision"]:
@@ -90,13 +93,18 @@ def dispatch(path, data):
         if sys.platform == "darwin":
             from . import macos
             macos.check(data.get("mode", "review"))
-        desktop.start(model, sandbox.clean(data["task"], 800), data.get("mode", "review"))
+        desktop.start(model, sandbox.clean(data["task"], 800), data.get("mode", "review"),data.get("options"))
         return {}
     if path == "/api/writer":
         if not registry[model]["vision"]:
             raise ValueError("Writer requires an installed vision model.")
         return writer_job.evaluate(model)
     if path == "/api/evaluate":
+        if data["suite"]=="capabilities":
+            index=data["index"]
+            if type(index) is not int or (index>=capabilities.TEXT*4 and not registry[model]["vision"]):
+                raise ValueError("This group requires a vision model.")
+            return capabilities.evaluate(model,index)
         if data["suite"] in benchmark.VISUAL and not registry[model]["vision"]:
             raise ValueError("Only vision models can run this suite.")
         return benchmark.evaluate(model, data["suite"], data["index"])

@@ -1,4 +1,5 @@
 """Native session bridge. Keep control messages responsive during inference."""
+
 import base64
 import io
 import json
@@ -8,16 +9,17 @@ import sys
 import threading
 import time
 
-from . import sandbox
+from . import assistance, sandbox
 
 _guard = threading.Lock()
 _current = None
-MODES = ("review", "guide", "auto")
+MODES = ("review", "guide", "auto", "ask")
 
 
 class Session:
-    def __init__(self, model, task, mode):
+    def __init__(self, model, task, mode, options=None):
         self.model, self.task, self.mode = model, task, mode
+        self.options = assistance.settings(options)
         self.messages = []
         self.stopped = threading.Event()
         self.finished = self.paused = False
@@ -39,15 +41,36 @@ class Session:
     def infer(self):
         from PIL import Image
         from . import control
+
         while not self.stopped.is_set():
             try:
-                msg = self.frames.get(timeout=.5)
+                msg = self.frames.get(timeout=0.5)
             except queue.Empty:
                 continue
             try:
-                frame = Image.open(io.BytesIO(base64.b64decode(msg.pop("image"))))
-                result = control.predict(self.model, frame, msg["task"], msg["history"],
-                                         msg["feedback"], msg["verify"])
+
+                def decode(key):
+                    return Image.open(
+                        io.BytesIO(base64.b64decode(msg.pop(key)))
+                    ).convert("RGB")
+
+                frame = decode("image")
+                options = assistance.settings(msg.get("options", self.options))
+                if msg.get("ask"):
+                    previous = decode("previous") if msg.get("previous") else None
+                    result = assistance.answer(
+                        self.model, frame, msg["task"], options, previous
+                    )
+                else:
+                    result = control.predict(
+                        self.model,
+                        frame,
+                        msg["task"],
+                        msg["history"],
+                        msg["feedback"],
+                        msg["verify"],
+                        context=dict(settings=options, active=msg.get("active")),
+                    )
                 self.ms += result["ms"]
             except Exception as exc:
                 result = {"error": str(exc)[:240]}
@@ -66,10 +89,26 @@ class Session:
 
     def run(self):
         try:
-            args = ["--desktop-panel"] if getattr(sys, "frozen", False) else ["-m", "opendive.overlay"]
-            self.process = subprocess.Popen([sys.executable, *args],
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf8")
-            self.send({"task": self.task, "model": self.model, "mode": self.mode})
+            args = (
+                ["--desktop-panel"]
+                if getattr(sys, "frozen", False)
+                else ["-m", "opendive.overlay"]
+            )
+            self.process = subprocess.Popen(
+                [sys.executable, *args],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+                encoding="utf8",
+            )
+            self.send(
+                {
+                    "task": self.task,
+                    "model": self.model,
+                    "mode": self.mode,
+                    "options": self.options,
+                }
+            )
             if self.stopped.is_set():
                 self.stop()
             threading.Thread(target=self.infer, daemon=True).start()
@@ -89,7 +128,9 @@ class Session:
                 if "paused" in msg:
                     self.paused = msg["paused"]
             if self.process.wait() and not self.stopped.is_set():
-                self.messages.append("Could not run the native panel. Check display permissions and dependencies.")
+                self.messages.append(
+                    "Could not run the native panel. Check display permissions and dependencies."
+                )
         except Exception as exc:
             self.messages.append("Session ended. " + str(exc)[:250])
         finally:
@@ -105,19 +146,28 @@ class Session:
             self.finished = True
 
 
-def start(model, task, mode="review"):
+def start(model, task, mode="review", options=None):
     global _current
     if mode not in MODES:
-        raise ValueError("Choose Review, Guide or Auto.")
+        raise ValueError("Choose Review, Guide, Ask or Auto.")
     with _guard:
         if _current and not _current.finished:
             raise ValueError("A desktop session is already active.")
-        _current = Session(model, task, mode)
+        _current = Session(model, task, mode, options)
         threading.Thread(target=_current.run, daemon=True).start()
 
 
 def steer(command, task=None):
-    if command not in ("pause", "resume", "redirect"):
+    if command not in (
+        "pause",
+        "resume",
+        "redirect",
+        "clear",
+        "refresh",
+        "forget",
+        "review",
+        "style",
+    ):
         raise ValueError("Unknown desktop control.")
     with _guard:
         if not _current or _current.stopped.is_set() or not _current.process:
@@ -125,6 +175,10 @@ def steer(command, task=None):
         msg = {"command": command}
         if command == "redirect":
             msg["task"] = sandbox.clean(task, 800)
+        if command == "style":
+            msg["style"] = assistance.style_command(sandbox.clean(task, 100))
+            if not msg["style"]:
+                raise ValueError("Unknown annotation command.")
         _current.send(msg)
 
 
@@ -135,5 +189,10 @@ def status(stop=False):
         if stop:
             _current.stop()
         _current.last_seen = time.monotonic()
-        return dict(done=_current.finished or _current.stopped.is_set(), events=_current.messages[:],
-                    paused=_current.paused, ms=_current.ms, mode=_current.mode)
+        return dict(
+            done=_current.finished or _current.stopped.is_set(),
+            events=_current.messages[:],
+            paused=_current.paused,
+            ms=_current.ms,
+            mode=_current.mode,
+        )

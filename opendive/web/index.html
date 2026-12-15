@@ -47,9 +47,15 @@
         <fieldset id="controlMode" aria-label="Desktop control">
           <label><input name="control" type="radio" value="review" checked>Review</label>
           <label><input name="control" type="radio" value="guide">Guide</label>
+          <label><input name="control" type="radio" value="ask">Ask</label>
           <label><input name="control" type="radio" value="auto">Auto</label>
         </fieldset>
         <p id="modeHelp">Start in the desktop panel and switch to your app. Review a screenshot before each action.</p>
+        <div id="annotationTools" hidden>
+          <button data-command="clear">Clear marks</button>
+          <button data-command="refresh">Compare</button>
+          <button data-command="review">Review inputs</button>
+        </div>
         <small>F8 pauses or resumes · Esc stops anywhere</small>
       </div>
     </div>
@@ -75,6 +81,7 @@
     </div>
     <form id="composer">
       <div id="transcript" role="status" hidden></div>
+      <div id="early" hidden>Previewing an app while you speak</div>
       <textarea rows="2" id="prompt" aria-label="Task" maxlength="800" placeholder="Describe a task…"></textarea>
       <div class="row">
         <button class="icon" type="button" id="mic" title="Dictate a task"><i data-icon="mic"></i></button>
