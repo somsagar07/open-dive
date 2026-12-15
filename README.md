@@ -2,15 +2,21 @@
 
 **[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
 
-Open Dive is an open-source AI desktop assistant. The goal is to make computer use cheaper by running open models on hardware you already have. You can talk to it, type a request, or switch models and try the same thing again. You don’t need a subscription or a paid API key.
+We’re building Open Dive as a lower-cost, open-source alternative to paid AI desktop assistants. The models run on your computer. You can speak or type a request, watch the steps, then switch models and try the same thing again. There’s no subscription or paid API key.
 
-Here’s a good first experiment. Ask it to **Create a folder called Trip, then add a task called Pack charger, then open Notes**. You can watch each step in a temporary desktop, take over halfway through, or undo a mistake. Everything in that sandbox disappears when you reload the tab.
+Try this in the sandbox, even before you download a model.
+
+> Create a folder called Trip, then add a task called Pack charger, then open Notes
+
+You can take over halfway through or undo a mistake. Everything in that temporary desktop disappears when you reload the tab.
 
 ![Open Dive running a local model in a temporary desktop with a chat panel](docs/workspace.png)
 
 ## Which model should I try?
 
-That depends on what you want it to do. Qwen3-VL 8B picked the right time for [a Monday meeting](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/13), then clicked Book without picking a day. On [the Tuesday request](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/14), it got all three clicks right.
+For text tasks, [Phi-4 Mini](https://somsagar07.github.io/open-dive/models/phi-4-mini/) finished 21 of 60 workflows using 7.23 GiB of peak GPU memory in our run. If memory is tight, [Qwen3 1.7B](https://somsagar07.github.io/open-dive/models/qwen3-1-7b/) used 4.07 GiB and finished 12.
+
+For screen tasks, [Qwen3-VL 8B](https://somsagar07.github.io/open-dive/models/qwen3-vl-8b/) finished half the interactive tests. The misses are worth watching. It picked the right time for [a Monday meeting](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/13), then clicked Book without picking a day. On [the Tuesday request](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/14), it got all three clicks right.
 
 The [leaderboard](https://somsagar07.github.io/open-dive/) lets you look through **1,000 attempts across 136 tasks and nine models**. Open any model to see where it got stuck. You can filter for failures, replay the simulated screens and share a link to a single attempt.
 

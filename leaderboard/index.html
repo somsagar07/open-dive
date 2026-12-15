@@ -61,6 +61,11 @@
     <noscript><p>All five score tables are below. Turn on JavaScript for sorting, task details and replays.</p></noscript>
     $tables
     <div class="meta"><span>$device <i>·</i> $date</span><span class="hint">Select a model to see each attempt <b>→</b></span></div>
+    <section class="profiles">
+      <h2>Results by model</h2>
+      <p>Compare task groups, common mistakes and GPU memory use for one model at a time.</p>
+      <div>$profiles</div>
+    </section>
     <section id="scoring">
       <h2>How scoring works</h2>
       <div class="notes">
@@ -90,7 +95,7 @@
         <option value="fail">Failed</option>
       </select>
     </div>
-    <div class="detail-meta"><span id="matches" role="status"></span><button id="share">Copy link</button></div>
+    <div class="detail-meta"><span id="matches" role="status"></span><a id="profile-link">Full report</a><button id="share">Copy link</button></div>
     <div id="cases"></div>
   </dialog>
 </body>

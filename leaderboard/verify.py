@@ -4,10 +4,11 @@ import argparse
 import json
 from pathlib import Path
 from urllib.parse import urljoin
+from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
-from .build import DATA, HERE, SUITES
+from .build import DATA, HERE, SUITES, URL, slug
 
 
 def verify(url, capture):
@@ -102,10 +103,46 @@ def verify(url, capture):
         plain = browser.new_page(java_script_enabled=False)
         assert plain.goto(url).ok
         assert plain.locator("tbody tr:visible").count() == 2 * models + 3 * vision
+        assert plain.locator(".profiles a").count() == models
+        sitemap = page.request.get(urljoin(url, "sitemap.xml"))
+        assert sitemap.ok
+        indexed = {
+            e.text
+            for e in ElementTree.fromstring(sitemap.body()).findall("./{*}url/{*}loc")
+        }
+        assert len(indexed) == models + 1 and URL in indexed
+        for model in local["models"]:
+            path = f"models/{slug(model['name'])}/"
+            assert plain.goto(urljoin(url, path)).ok
+            assert (
+                plain.locator('link[rel="canonical"]').get_attribute("href")
+                == URL + path
+            )
+            assert URL + path in indexed
+            assert plain.locator(".suite-report").count() == (
+                5 if model["vision"] else 2
+            )
+            assert (
+                plain.locator(".stats dd").last.inner_text()
+                == f"{model['peak_allocated_mib'] / 1024:.2f} GiB"
+            )
+            for width in (320, 390, 1220):
+                plain.set_viewport_size({"width": width, "height": 844})
+                assert plain.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
+                    [...document.querySelectorAll('.panel')].every(p=>p.scrollWidth<=p.clientWidth+1)"""), (
+                    path,
+                    width,
+                )
+        page.goto(urljoin(url, "models/qwen3-vl-8b/"))
+        page.locator(".suite-report li a").first.click()
+        page.wait_for_selector("#cases details[open]")
+        assert (
+            page.locator("#profile-link").get_attribute("href") == "models/qwen3-vl-8b/"
+        )
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · 5 suites, {total} attempts, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 

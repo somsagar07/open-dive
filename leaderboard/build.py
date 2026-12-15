@@ -4,7 +4,7 @@ import base64
 import hashlib
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -171,6 +171,76 @@ def structured_data(description, created):
     return json.dumps(dataset, ensure_ascii=False).replace("<", r"\u003c")
 
 
+def suite_report(suite, key, items):
+    """Show the distribution across task groups and link to one actual attempt each."""
+    stats = report.metrics(items)
+    title, intro = SUITES[suite]
+    link = f"../../#{suite}/{key}"
+    groups = defaultdict(list)
+    failures = Counter()
+    for number, row in enumerate(items, 1):
+        group = row.get("group", row["task"] if suite == "writer" else title)
+        groups[group].append((number, row))
+        if row.get("failure"):
+            failures[row["failure"]] += 1
+    breakdown = []
+    for label, attempts in groups.items():
+        passed = sum(r["passed"] for _, r in attempts)
+        example = next((n for n, r in attempts if not r["passed"]), attempts[0][0])
+        action = "View failure" if passed < len(attempts) else "View pass"
+        breakdown.append(
+            f"<li><span>{escape(label)}</span><b>{passed} / {len(attempts)}</b>"
+            f'<a href="{link}/{example}">{action} ↗</a></li>'
+        )
+    reasons = " · ".join(
+        f"{escape(reason)} ({count})" for reason, count in failures.most_common()
+    )
+    return f"""<section class="panel suite-report">
+        <div class="summary"><h2><a href="{link}">{title} ↗</a></h2>
+          <strong>{stats["pass_pct"]:.0f}% <span>· {stats["passed"]} / {stats["attempted"]} passed</span></strong>
+        </div>
+        <p>{intro}</p>
+        <ul>{"".join(breakdown)}</ul>
+        <div class="meta"><span>{time_label(stats["median_ms"])} median · {time_label(stats["p95_ms"])} P95</span>
+          <span>{reasons}</span></div>
+        </section>"""
+
+
+def model_pages(out, local, rows, date):
+    template = Template((HERE / "model.html").read_text(encoding="utf-8"))
+    for model in local["models"]:
+        mid = model["id"]
+        key = slug(model["name"])
+        name = escape(model["name"].replace("Qwen3 VL", "Qwen3-VL"))
+        path = f"models/{key}/"
+        folder = out / path
+        folder.mkdir(parents=True, exist_ok=True)
+        data = {s: rows[s, mid] for s in SUITES if (s, mid) in rows}
+        flows = report.metrics(data["workflows"])
+        peak = f"{model['peak_allocated_mib'] / 1024:.2f}"
+        description = (
+            f"{name} passed {flows['passed']} of {flows['attempted']} computer workflows "
+            f"with {time_label(flows['median_ms'])} median inference time. Peak GPU allocation "
+            f"was {peak} GiB. See task results and recorded attempts."
+        )
+        content = template.substitute(
+            name=name,
+            description=description,
+            canonical=URL + path,
+            url=URL,
+            repo=REPO,
+            capability="Vision and text" if model["vision"] else "Text only",
+            date=date,
+            device=escape(local["device"]),
+            tasks=sum(map(len, data.values())),
+            peak=peak,
+            checkpoint=escape(f"https://huggingface.co/{mid}/tree/{model['revision']}"),
+            reports="".join(suite_report(s, key, items) for s, items in data.items()),
+        )
+        (folder / "index.html").write_text(content, encoding="utf-8")
+        yield path, f'<a href="{path}">{model_icon(name)}{name}</a>'
+
+
 def build(out):
     local, writer = (
         json.loads((DATA / f).read_text(encoding="utf-8"))
@@ -236,6 +306,7 @@ def build(out):
         tables.append(table(suite, groups[suite], names))
 
     created = datetime.fromisoformat(local["created"])
+    profiles = dict(model_pages(out, local, rows, created.strftime("%b %d, %Y")))
     description = (
         f"Compare {len(names)} open models across {tasks} computer use tasks. "
         "See success rates, latency, GPU memory and step-by-step replays from Open Dive, a local AI desktop assistant."
@@ -249,6 +320,7 @@ def build(out):
         tasks=tasks,
         attempts=f"{attempts:,}",
         tabs="".join(tabs),
+        profiles="".join(profiles.values()),
         tables="".join(tables),
         date=created.strftime("%b %d, %Y"),
         device=escape(local["device"]),
@@ -256,7 +328,8 @@ def build(out):
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"<url><loc>{URL}</loc></url></urlset>\n",
+        + "".join(f"<url><loc>{URL}{path}</loc></url>" for path in ["", *profiles])
+        + "</urlset>\n",
         encoding="utf-8",
     )
     for (suite, mid), items in rows.items():

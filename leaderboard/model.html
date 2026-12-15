@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$name desktop agent benchmark | Open Dive</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$canonical">
+  <link rel="icon" href="../../mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:site_name" content="Open Dive">
+  <meta property="og:title" content="$name desktop agent benchmark">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="${url}leaderboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../"><img src="../../mark.svg" width="36" height="36" alt="">Open Dive</a>
+      <a class="how" href="../../#scoring">How scoring works</a>
+      <a class="github" href="$repo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.1 5 1.2 7L12 18l-6.2 3.3 1.2-7-5.1-5 7-1z"/></svg>Star on GitHub
+      </a>
+    </div>
+  </header>
+  <main class="wrap report">
+    <a class="back" href="../../">← All models</a>
+    <div class="hero">
+      <div>
+        <h1>$name</h1>
+        <p>Desktop agent benchmark · $capability</p>
+      </div>
+      <dl class="stats">
+        <div><dt>Tasks</dt><dd>$tasks</dd></div>
+        <div><dt>Peak GPU</dt><dd>$peak GiB</dd></div>
+      </dl>
+    </div>
+    <div class="meta"><span>$device <i>·</i> $date</span><a href="$checkpoint">Model checkpoint ↗</a></div>
+    $reports
+    <section class="about">
+      <div><h2>Run the comparison locally</h2>
+        <p>Open Dive uses one attempt per task. Times include failed attempts and exclude model loading. Peak GPU measures PyTorch allocations across the simulations. Hardware, prompts and model settings can change these results.</p>
+      </div>
+      <a class="github" href="$repo/tree/main/benchmarks">Reproduce this run ↗</a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Open Dive</span><a href="../../">Leaderboard</a><a href="$repo">Source code</a></footer>
+</body>
+</html>

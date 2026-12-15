@@ -149,6 +149,7 @@ function showCases(number) {
 
 async function inspect(suite, row, number) {
   selection = suite.id + '/' + row.dataset.key;
+  $('#profile-link').href = 'models/' + row.dataset.key + '/';
   trigger = row.querySelector('a');
   $('#detail-title').textContent = trigger.textContent;
   const stats = [suite.getAttribute('aria-label'), row.cells[2].textContent + ' passed',

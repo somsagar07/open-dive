@@ -199,3 +199,37 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
   .rate { font-size:12px }
   .github { padding-inline:9px }
 }
+/* Model reports */
+.profiles { margin-bottom:36px }
+.profiles p,.suite-report p { margin-top:7px; color:var(--muted); font-size:14px }
+.profiles div { display:flex; flex-wrap:wrap; gap:9px; margin-top:17px }
+.profiles a { display:inline-flex; align-items:center; gap:6px; padding:9px 13px; background:white; border:1px solid var(--line); border-radius:10px; font-size:14px; font-weight:500; color:var(--ink) }
+.profiles svg { width:19px; height:19px; color:var(--violet) }
+.profiles a:hover { border-color:var(--violet); text-decoration:none; color:var(--violet) }
+.report { max-width:930px }
+.back { display:inline-block; margin-top:29px; font-size:14px }
+.report .hero { margin:23px 0 12px }
+.report .meta { margin:0 0 22px }
+.suite-report { margin-bottom:21px; padding:24px 27px 18px }
+.suite-report .summary,.suite-report li { display:flex; align-items:center; gap:12px }
+.suite-report .summary { justify-content:space-between; flex-wrap:wrap }
+.suite-report h2 { font-size:21px }
+.suite-report h2 a { color:var(--ink) }
+.suite-report strong { color:var(--violet); font-size:19px }
+.suite-report strong span { font-size:15px; color:var(--muted); font-weight:500 }
+.suite-report ul { list-style:none; margin:16px 0; padding:0; border-top:1px solid var(--line) }
+.suite-report li { padding:12px 0; border-bottom:1px solid var(--line); font-size:14px }
+.suite-report li span { flex:1 }
+.suite-report li b { width:70px; font-weight:600 }
+.suite-report .meta { margin:0 }
+.detail-meta { gap:10px; flex-wrap:wrap }
+#matches { margin-right:auto }
+@media(max-width:700px) {
+  .suite-report { padding:17px }
+  .suite-report li { font-size:13px; gap:8px }
+  .suite-report li b { width:46px }
+  .suite-report li a { font-size:12px }
+  .suite-report .summary { gap:6px }
+  .profiles a { padding:8px; font-size:13px }
+  .detail-meta { font-size:12px; gap:6px }
+}

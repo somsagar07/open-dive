@@ -10,7 +10,7 @@ python -m http.server 8898 --bind 127.0.0.1 --directory dist/leaderboard
 
 Open [localhost on port 8898](http://127.0.0.1:8898/). The build checks for missing models, tasks and duplicate attempts. It writes all five score tables to HTML, then creates separate JSON files for each model and suite. The page downloads the selected details on demand. The visual replays use the same screen renderer as the local app.
 
-The [Pages workflow](../.github/workflows/pages.yml) publishes only `dist/leaderboard`. That directory contains the page, the public benchmark reports, the sharing image and regenerated simulation frames. It has no connection to the desktop controller or a local model server.
+The [Pages workflow](../.github/workflows/pages.yml) publishes only `dist/leaderboard`. It includes the overview, one HTML page per model, the sitemap, the public benchmark reports, the sharing image and regenerated simulation frames. It has no connection to the desktop controller or a local model server.
 
 To check the page, install Playwright with `python -m pip install playwright` and use a local Chrome installation. With the preview server running, execute `python -m leaderboard.verify`. When publishing new results or design changes, use `python -m leaderboard.verify --capture` to refresh `docs/leaderboard.png`, then rebuild. This screenshot is used by the README and when sharing the site.
 
