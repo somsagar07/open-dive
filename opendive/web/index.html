@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Open Dive · Workspace</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#workspace"><img src="mark.svg" width="37" alt="">Open Dive</a>
+    <nav>
+      <a href="#workspace"><i data-icon="screen"></i>Workspace</a>
+      <a href="#models"><i data-icon="box"></i>Models</a>
+      <a href="#benchmarks"><i data-icon="chart"></i>Benchmarks</a>
+    </nav>
+    <div class="row tools"><span class="connection"><b class="dot"></b><span id="connection">Connecting</span></span><button class="icon" title="Settings" id="settings"><i data-icon="gear"></i></button></div>
+  </div>
+</header>
+<main>
+<section id="workspace">
+  <div class="card monitor">
+    <div class="panel-head">
+      <button id="mode" class="row" aria-haspopup="dialog"><i data-icon="screen"></i><span>Sandbox desktop</span><i data-icon="down"></i></button>
+      <div class="row">
+        <button id="undo" class="icon" hidden title="Undo last change"><i data-icon="undo"></i></button>
+        <button id="reset" class="icon" title="Reset sandbox"><i data-icon="refresh"></i></button>
+        <div class="sep"></div>
+        <button id="expand" class="icon" title="Expand desktop"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div id="screen">
+      <canvas width="640" height="400" aria-hidden="true" id="scene"></canvas>
+      <div id="desktop">
+        <div class="osbar"><strong id="app-title">Desktop</strong><div class="row"><i data-icon="wifi"></i><i data-icon="battery"></i><time id="time"></time></div></div>
+        <div id="window" hidden></div>
+        <div id="dock"></div>
+        <div id="pointer" hidden><i data-icon="cursor"></i></div>
+      </div>
+      <div id="native" hidden>
+        <i data-icon="screen"></i>
+        <h2>My computer</h2>
+        <p>Send a task to open the desktop panel. Start capture there and switch to your app. Review each action in the panel.</p>
+        <small>Esc stops the session anywhere</small>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="row"><b class="dot"></b><span id="status" role="status">Ready</span></span>
+      <div class="sep"></div><span class="row" id="count">0 actions</span><span class="row latency"><i data-icon="timer"></i><span id="latency">0.0 s</span></span>
+      <button id="log" class="row"><i data-icon="activity"></i>Activity log</button>
+    </div>
+  </div>
+  <aside class="card agent">
+    <div class="panel-head">
+      <button class="row" id="model" aria-haspopup="dialog">Choose model</button>
+      <button class="icon" title="New session" id="new"><i data-icon="compose"></i></button>
+    </div>
+    <div id="thread" role="log" aria-label="Conversation">
+      <div id="welcome">
+        <img src="plane.svg" width="188" height="116" alt="">
+        <h1>Ready to dive in?</h1>
+        <p>Type or speak a task to control<br> your desktop.</p>
+        <div id="suggestions"></div>
+      </div>
+      <div id="messages"></div>
+    </div>
+    <form id="composer">
+      <textarea rows="2" id="prompt" aria-label="Task" maxlength="800" placeholder="Describe a task…"></textarea>
+      <div class="row">
+        <button class="icon" type="button" id="mic" title="Dictate a task"><i data-icon="mic"></i></button>
+        <span id="hint">Voice input</span>
+        <button id="pause" type="button" class="icon" hidden title="Pause"><i data-icon="pause"></i></button>
+        <button id="submit" type="submit" title="Run task"><i data-icon="up"></i></button>
+      </div>
+    </form>
+  </aside>
+</section>
+<section id="models" class="page" hidden></section>
+<section id="benchmarks" class="page" hidden></section>
+</main>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,126 @@
+"""Serve the local UI. Static files are allowlisted, all operations require a same-origin token."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
+import json
+import mimetypes
+import os
+from pathlib import Path
+import secrets
+import threading
+from urllib.parse import urlsplit
+import sys
+
+from . import benchmark, desktop, models, sandbox
+
+WEB = Path(__file__).parent / "web"
+REPORT = models.ROOT / "benchmarks" / "local.json"
+TOKEN = secrets.token_urlsafe(32)
+registry = {}
+
+
+def config():
+    global registry
+    catalog = models.available()
+    registry = {entry["id"]: entry for entry in catalog}
+    native = sys.platform.startswith("linux") and bool(os.getenv("DISPLAY")) and not os.getenv("WAYLAND_DISPLAY")
+    native = native and all(importlib.util.find_spec(name) for name in ("pynput", "PIL", "tkinter", "Xlib"))
+    return dict(models=catalog, suites=benchmark.SUITES, native=native, state=sandbox.empty(),
+                speech=(models.SPEECH / "model.safetensors").is_file() and bool(importlib.util.find_spec("transformers")),
+                reference=json.loads(REPORT.read_text()) if REPORT.is_file() else None)
+
+
+def dispatch(path, data):
+    if path == "/api/config":
+        return config()
+    if path == "/api/voice":
+        return dict(text=models.transcribe(data))
+    if path == "/api/step":
+        return sandbox.step(data["state"], data["action"])
+    if path == "/api/status":
+        return desktop.status()
+    if path == "/api/stop":
+        return desktop.status(stop=True)
+    model = data.get("model")
+    if model not in registry:
+        raise ValueError("Select an available model in Models.")
+    if path == "/api/plan":
+        actions, ms = sandbox.plan(model, data["task"], data["state"])
+        return dict(frames=sandbox.simulate(data["state"], actions), ms=ms)
+    if path == "/api/desktop":
+        if not registry[model]["vision"]:
+            raise ValueError("Choose a vision model first.")
+        desktop.start(model, sandbox.clean(data["task"],800))
+        return {}
+    if path == "/api/evaluate":
+        if data["suite"] == "vision" and not registry[model]["vision"]:
+            raise ValueError("Only vision models can run this suite.")
+        return benchmark.evaluate(model, data["suite"], data["index"])
+    raise ValueError("Unknown operation.")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def respond(self, status, data, content_type="application/json"):
+        raw = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'")
+        self.end_headers()
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def valid_host(self):
+        port = self.server.server_port
+        return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
+    def do_GET(self):
+        if not self.valid_host():
+            return self.respond(403, {})
+        name = urlsplit(self.path).path[1:] or "index.html"
+        if "/" in name or not name.endswith((".css", ".js", ".html", ".svg")) or not (WEB / name).is_file():
+            return self.respond(404, {})
+        data = (WEB / name).read_bytes()
+        if name == "index.html":
+            data = data.replace(b"__TOKEN__", TOKEN.encode())
+        self.respond(200, data, mimetypes.guess_type(name)[0])
+
+    def do_POST(self):
+        if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers["Host"]
+                or self.headers.get("X-Open-Dive") != TOKEN):
+            return self.respond(403, {"error":"Reload Open Dive to reconnect."})
+        try:
+            length = int(self.headers["Content-Length"])
+            if length < 0 or length > (960000 if self.path == "/api/voice" else 65536):
+                raise ValueError("Request too large.")
+            data = self.rfile.read(length)
+            if self.path != "/api/voice":
+                data = json.loads(data)
+                if not isinstance(data, dict):
+                    raise ValueError("Invalid request.")
+            result = dispatch(self.path, data)
+        except (KeyError, TypeError, ValueError) as exc:
+            return self.respond(400, {"error":str(exc)[:250] or "Invalid request."})
+        except Exception as exc:
+            return self.respond(500, {"error":"Could not run locally. " + str(exc)[:260]})
+        self.respond(200, result)
+
+
+def serve(port):
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=models.release_idle, daemon=True).start()
+    print(f"Open Dive   http://127.0.0.1:{server.server_port}   ·   Ctrl+C to stop", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        desktop.status(stop=True)
+        server.server_close()

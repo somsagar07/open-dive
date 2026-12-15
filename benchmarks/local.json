@@ -1,0 +1,814 @@
+{
+  "created": "2026-12-15T04:08:04.102181+00:00",
+  "platform": "Linux",
+  "device": "NVIDIA GeForce RTX 4090",
+  "models": [
+    {
+      "id": "Qwen/Qwen3-1.7B",
+      "name": "Qwen3 1.7B",
+      "vision": false,
+      "provider": "Transformers"
+    },
+    {
+      "id": "Qwen/Qwen3-0.6B",
+      "name": "Qwen3 0.6B",
+      "vision": false,
+      "provider": "Transformers"
+    },
+    {
+      "id": "Qwen/Qwen3-VL-2B-Instruct",
+      "name": "Qwen3 VL 2B",
+      "vision": true,
+      "provider": "Transformers"
+    },
+    {
+      "id": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "name": "LLaVA OneVision 7B",
+      "vision": true,
+      "provider": "Transformers"
+    }
+  ],
+  "version": 1,
+  "results": [
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 0,
+      "passed": true,
+      "ms": 396.1,
+      "actions": [
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "task": "Open Calculator"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 1,
+      "passed": true,
+      "ms": 96.1,
+      "actions": [
+        [
+          "folder",
+          "Field Notes"
+        ]
+      ],
+      "task": "Make a new folder named Field Notes"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 2,
+      "passed": true,
+      "ms": 118.7,
+      "actions": [
+        [
+          "note",
+          "Meet at the west gate"
+        ]
+      ],
+      "task": "Save a note saying \"Meet at the west gate\""
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 3,
+      "passed": true,
+      "ms": 101.3,
+      "actions": [
+        [
+          "wallpaper",
+          "Twilight"
+        ]
+      ],
+      "task": "Set the wallpaper to Twilight"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 4,
+      "passed": true,
+      "ms": 141.7,
+      "actions": [
+        [
+          "calculate",
+          "(28+12)*3"
+        ]
+      ],
+      "task": "Calculate (28 + 12) * 3"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 5,
+      "passed": true,
+      "ms": 94.0,
+      "actions": [
+        [
+          "task",
+          "Pack charger"
+        ]
+      ],
+      "task": "Add a task called \"Pack charger\""
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 6,
+      "passed": true,
+      "ms": 94.1,
+      "actions": [
+        [
+          "complete",
+          "Buy milk"
+        ]
+      ],
+      "task": "Mark the second task as complete"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 7,
+      "passed": true,
+      "ms": 119.3,
+      "actions": [
+        [
+          "folder",
+          "Design"
+        ],
+        [
+          "folder",
+          "Research"
+        ]
+      ],
+      "task": "Create two folders named Design and Research, in that order"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 8,
+      "passed": true,
+      "ms": 124.3,
+      "actions": [
+        [
+          "note",
+          "Check schedule"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "task": "Write a note saying \"Check schedule\", then open Files"
+    },
+    {
+      "model": "Qwen/Qwen3-1.7B",
+      "suite": "sandbox",
+      "index": 9,
+      "passed": true,
+      "ms": 86.7,
+      "actions": [
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "task": "Switch back to the desktop without changing my notes"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 0,
+      "passed": false,
+      "ms": 112.7,
+      "actions": [
+        [
+          "calculate",
+          "17*9"
+        ]
+      ],
+      "task": "Open Calculator",
+      "error": "Expected {\"expression\": \"\", \"result\": \"\"}"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 1,
+      "passed": true,
+      "ms": 126.7,
+      "actions": [
+        [
+          "folder",
+          "Field Notes"
+        ]
+      ],
+      "task": "Make a new folder named Field Notes"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 2,
+      "passed": true,
+      "ms": 151.3,
+      "actions": [
+        [
+          "note",
+          "Meet at the west gate"
+        ]
+      ],
+      "task": "Save a note saying \"Meet at the west gate\""
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 3,
+      "passed": false,
+      "ms": 99.0,
+      "actions": [
+        "wallpaper",
+        "Twilight"
+      ],
+      "task": "Set the wallpaper to Twilight",
+      "error": "An action must be a verb and a value.",
+      "reply": ""
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 4,
+      "passed": true,
+      "ms": 193.2,
+      "actions": [
+        [
+          "calculate",
+          "(28 + 12) * 3"
+        ]
+      ],
+      "task": "Calculate (28 + 12) * 3"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 5,
+      "passed": true,
+      "ms": 129.4,
+      "actions": [
+        [
+          "task",
+          "Pack charger"
+        ]
+      ],
+      "task": "Add a task called \"Pack charger\""
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 6,
+      "passed": true,
+      "ms": 95.4,
+      "actions": [
+        [
+          "complete",
+          "Buy milk"
+        ]
+      ],
+      "task": "Mark the second task as complete"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 7,
+      "passed": true,
+      "ms": 154.0,
+      "actions": [
+        [
+          "folder",
+          "Design"
+        ],
+        [
+          "folder",
+          "Research"
+        ]
+      ],
+      "task": "Create two folders named Design and Research, in that order"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 8,
+      "passed": true,
+      "ms": 174.9,
+      "actions": [
+        [
+          "note",
+          "Check schedule"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "task": "Write a note saying \"Check schedule\", then open Files"
+    },
+    {
+      "model": "Qwen/Qwen3-0.6B",
+      "suite": "sandbox",
+      "index": 9,
+      "passed": false,
+      "ms": 82.3,
+      "actions": [
+        "close",
+        "desktop"
+      ],
+      "task": "Switch back to the desktop without changing my notes",
+      "error": "An action must be a verb and a value.",
+      "reply": ""
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 0,
+      "passed": false,
+      "ms": 139.0,
+      "actions": [
+        [
+          "calculate",
+          "17*9"
+        ]
+      ],
+      "task": "Open Calculator",
+      "error": "Expected {\"expression\": \"\", \"result\": \"\"}"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 1,
+      "passed": true,
+      "ms": 98.4,
+      "actions": [
+        [
+          "folder",
+          "Field Notes"
+        ]
+      ],
+      "task": "Make a new folder named Field Notes"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 2,
+      "passed": true,
+      "ms": 139.2,
+      "actions": [
+        [
+          "note",
+          "Meet at the west gate"
+        ]
+      ],
+      "task": "Save a note saying \"Meet at the west gate\""
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 3,
+      "passed": true,
+      "ms": 108.4,
+      "actions": [
+        [
+          "wallpaper",
+          "Twilight"
+        ]
+      ],
+      "task": "Set the wallpaper to Twilight"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 4,
+      "passed": true,
+      "ms": 149.9,
+      "actions": [
+        [
+          "calculate",
+          "(28+12)*3"
+        ]
+      ],
+      "task": "Calculate (28 + 12) * 3"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 5,
+      "passed": true,
+      "ms": 99.4,
+      "actions": [
+        [
+          "task",
+          "Pack charger"
+        ]
+      ],
+      "task": "Add a task called \"Pack charger\""
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 6,
+      "passed": true,
+      "ms": 100.1,
+      "actions": [
+        [
+          "complete",
+          "Buy milk"
+        ]
+      ],
+      "task": "Mark the second task as complete"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 7,
+      "passed": true,
+      "ms": 125.0,
+      "actions": [
+        [
+          "folder",
+          "Design"
+        ],
+        [
+          "folder",
+          "Research"
+        ]
+      ],
+      "task": "Create two folders named Design and Research, in that order"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 8,
+      "passed": true,
+      "ms": 133.3,
+      "actions": [
+        [
+          "note",
+          "Check schedule"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "task": "Write a note saying \"Check schedule\", then open Files"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "sandbox",
+      "index": 9,
+      "passed": true,
+      "ms": 91.5,
+      "actions": [
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "task": "Switch back to the desktop without changing my notes"
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 0,
+      "passed": true,
+      "ms": 428.0,
+      "actions": [
+        {
+          "action": "click",
+          "x": 187,
+          "y": 674
+        }
+      ],
+      "task": "Click the \"Export\" button."
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 1,
+      "passed": true,
+      "ms": 194.5,
+      "actions": [
+        {
+          "action": "click",
+          "x": 775,
+          "y": 788
+        }
+      ],
+      "task": "Click the \"New folder\" button."
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 2,
+      "passed": true,
+      "ms": 196.4,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 800
+        }
+      ],
+      "task": "Click the \"Archive\" button."
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 3,
+      "passed": true,
+      "ms": 202.2,
+      "actions": [
+        {
+          "action": "click",
+          "x": 150,
+          "y": 820
+        }
+      ],
+      "task": "Click the \"Rename\" button."
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 4,
+      "passed": true,
+      "ms": 195.5,
+      "actions": [
+        {
+          "action": "click",
+          "x": 775,
+          "y": 678
+        }
+      ],
+      "task": "Click the \"Share\" button."
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "suite": "vision",
+      "index": 5,
+      "passed": true,
+      "ms": 196.6,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 675
+        }
+      ],
+      "task": "Click the \"Open\" button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 0,
+      "passed": true,
+      "ms": 213.5,
+      "actions": [
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "task": "Open Calculator"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 1,
+      "passed": true,
+      "ms": 224.0,
+      "actions": [
+        [
+          "folder",
+          "Field Notes"
+        ]
+      ],
+      "task": "Make a new folder named Field Notes"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 2,
+      "passed": true,
+      "ms": 278.7,
+      "actions": [
+        [
+          "note",
+          "Meet at the west gate"
+        ]
+      ],
+      "task": "Save a note saying \"Meet at the west gate\""
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 3,
+      "passed": true,
+      "ms": 241.0,
+      "actions": [
+        [
+          "wallpaper",
+          "Twilight"
+        ]
+      ],
+      "task": "Set the wallpaper to Twilight"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 4,
+      "passed": true,
+      "ms": 332.0,
+      "actions": [
+        [
+          "calculate",
+          "(28+12)*3"
+        ]
+      ],
+      "task": "Calculate (28 + 12) * 3"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 5,
+      "passed": true,
+      "ms": 223.0,
+      "actions": [
+        [
+          "task",
+          "Pack charger"
+        ]
+      ],
+      "task": "Add a task called \"Pack charger\""
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 6,
+      "passed": true,
+      "ms": 223.8,
+      "actions": [
+        [
+          "complete",
+          "Buy milk"
+        ]
+      ],
+      "task": "Mark the second task as complete"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 7,
+      "passed": true,
+      "ms": 277.1,
+      "actions": [
+        [
+          "folder",
+          "Design"
+        ],
+        [
+          "folder",
+          "Research"
+        ]
+      ],
+      "task": "Create two folders named Design and Research, in that order"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 8,
+      "passed": true,
+      "ms": 294.4,
+      "actions": [
+        [
+          "note",
+          "Check schedule"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "task": "Write a note saying \"Check schedule\", then open Files"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "sandbox",
+      "index": 9,
+      "passed": true,
+      "ms": 205.8,
+      "actions": [
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "task": "Switch back to the desktop without changing my notes"
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 0,
+      "passed": false,
+      "ms": 920.6,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"Export\" button.",
+      "error": "Missed the requested button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 1,
+      "passed": false,
+      "ms": 899.2,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"New folder\" button.",
+      "error": "Missed the requested button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 2,
+      "passed": false,
+      "ms": 898.0,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"Archive\" button.",
+      "error": "Missed the requested button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 3,
+      "passed": false,
+      "ms": 898.4,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"Rename\" button.",
+      "error": "Missed the requested button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 4,
+      "passed": false,
+      "ms": 898.7,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"Share\" button.",
+      "error": "Missed the requested button."
+    },
+    {
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "suite": "vision",
+      "index": 5,
+      "passed": false,
+      "ms": 898.9,
+      "actions": [
+        {
+          "action": "click",
+          "x": 500,
+          "y": 500
+        }
+      ],
+      "task": "Click the \"Open\" button.",
+      "error": "Missed the requested button."
+    }
+  ]
+}

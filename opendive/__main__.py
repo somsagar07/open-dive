@@ -1,0 +1,39 @@
+import argparse
+from . import models, benchmark
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m opendive")
+    sub = parser.add_subparsers(dest="cmd")
+    serve = sub.add_parser("serve")
+    serve.add_argument("--port", type=int, default=8734)
+    sub.add_parser("models")
+    bench = sub.add_parser("benchmark")
+    bench.add_argument("--model", action="append", help="Repeat to compare models. Defaults to all local models.")
+    bench.add_argument("--suite", choices=(*benchmark.SUITES, "all"), default="all")
+    bench.add_argument("--out", default="results.json")
+    args = parser.parse_args()
+    if args.cmd == "models":
+        for item in models.available():
+            print(item["id"], item["provider"], "vision" if item["vision"] else "sandbox")
+    elif args.cmd == "benchmark":
+        available = models.available()
+        names = args.model or [m["id"] for m in available if m["id"] != "rules"]
+        chosen = [m for m in available if m["id"] in names]
+        if not chosen or set(names) != {m["id"] for m in chosen}:
+            parser.error("Check local model IDs with python -m opendive models.")
+        if args.suite == "vision" and not all(m["vision"] for m in chosen):
+            if args.model:
+                parser.error("Select vision-capable models for this suite.")
+            chosen = [m for m in chosen if m["vision"]]
+            if not chosen:
+                parser.error("No local vision models available.")
+        suites = list(benchmark.SUITES) if args.suite == "all" else [args.suite]
+        benchmark.run(chosen, suites, args.out)
+    else:
+        from .server import serve
+        serve(getattr(args, "port", 8734))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,296 @@
+import {$,api,appIcon,apps,close,download,esc,icon,logo,modal,toast} from './ui.js';
+import {landscape} from './scene.js';
+import {benchmarks} from './benchmarks.js';
+import {voice} from './voice.js';
+
+let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
+const wait = ms => new Promise(resolve=>setTimeout(resolve, ms));
+const getModel = id=>cfg.models.find(m=>m.id===id);
+const last = id=>localStorage.getItem('dive-'+id);
+const save = (id,value)=>localStorage.setItem('dive-'+id,value);
+const speed = ()=>Number(last('speed')||700);
+const currentModels = ()=>cfg.models.filter(m=>!computer||m.vision);
+const selected = ()=>currentModels().find(m=>m.id===last(computer?'vision':'model')) || currentModels()[0];
+const recording = voice(text=>{ $('#prompt').value=text; $('#prompt').focus() });
+document.querySelectorAll('i[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
+landscape($('#scene'));
+function clock(){
+ $('#time').textContent=new Date().toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+}
+clock(); setInterval(clock,10000);
+$('#dock').innerHTML=Object.keys(apps).map(name=>`<button title="${name}" aria-label="${name}" data-app="${name}">${appIcon(name)}</button>`).join('');
+$('#dock').onclick=e=>{
+ const el=e.target.closest('[data-app]');
+ if(el)manual([state.app===el.dataset.app?'close':'open',el.dataset.app]);
+};
+function drawWindow() {
+ $('#scene').dataset.wall=state.wallpaper;
+ const app=state.app, win=$('#window');
+ $('#app-title').textContent=app||'Desktop';
+ for(const btn of $('#dock').children)btn.classList.toggle('active',btn.dataset.app===app);
+ win.hidden=!app;
+ if(!app) return;
+ let html='';
+ if(['Files','Notes','Tasks'].includes(app)){
+   const [verb,items,label]={Files:['folder',state.folders,'New folder'],Notes:['note',state.notes,'Write a note'],Tasks:['task',state.tasks,'New task']}[app];
+   html=`<form id="manual"><input maxlength="300" required aria-label="${label}" placeholder="${label}"><button class="primary" title="Add">${icon('add')}</button></form><div class="items">`;
+   if(!items.length) html+=`<div class="empty">${icon(apps[app])}<p>${{Files:'No folders yet',Notes:'No notes yet',Tasks:'No tasks yet'}[app]}</p></div>`;
+   for(let i=items.length-1;i>=0;i--){
+     const item=items[i];
+     html+=app==='Tasks'?`<label><input type="checkbox" ${item.done?'checked':''} data-index="${i}"><span>${esc(item.text)}</span></label>`:`<div>${icon(apps[app])}${esc(item)}</div>`;
+   }
+   html+='</div>';
+   win.dataset.verb=verb;
+ } else if(app==='Appearance'){
+   html='<h3>Desktop wallpaper</h3><div class="wallpapers">'+['Sunset','Twilight','Dawn'].map(v=>`<button data-wall="${v}">${v}${v===state.wallpaper?icon('check'):''}</button>`).join('')+'</div>';
+ } else {
+   html=`<form id="manual"><input required maxlength="70" placeholder="Expression" aria-label="Expression" value="${esc(state.expression)}"><button class="primary">=</button></form><div class="answer">${esc(state.result||'0')}</div><div class="keypad">${[...'789/456*123-0.()+', 'C','←','='].map(k=>`<button data-key="${k}">${k}</button>`).join('')}</div>`;
+   win.dataset.verb='calculate';
+ }
+ win.innerHTML=`<div class="winbar"><span>${icon(apps[app])} ${app}</span><button class="icon" title="Close window" data-close>${icon('x')}</button></div><div class="winbody">${html}</div>`;
+}
+$('#window').addEventListener('click',e=>{
+ const btn=e.target.closest('button');
+ if(!btn) return;
+ if(btn.hasAttribute('data-close'))manual(['close','desktop']);
+ if(btn.dataset.wall)manual(['wallpaper',btn.dataset.wall]);
+ if(btn.dataset.key){
+    const k=btn.dataset.key, field=$('#manual input');
+    if(k==='=') $('#manual').requestSubmit();
+    else field.value=k==='C'?'':k==='←'?field.value.slice(0,-1):field.value+k;
+ }
+});
+$('#window').onchange=e=>{
+ if(e.target.dataset.index!==undefined){
+    manual([e.target.checked?'complete':'reopen',state.tasks[e.target.dataset.index].text]);
+ }
+};
+$('#window').onsubmit=e=>{
+ e.preventDefault();
+ manual([$('#window').dataset.verb,$('#manual input').value]);
+};
+function record(text) {
+ log.push({time:new Date().toLocaleTimeString(),text});
+}
+function status(){
+ $('#count').textContent=count+' action'+(count===1?'':'s');
+ $('#latency').textContent=(latency/1000).toFixed(2)+' s';
+ $('#undo').hidden=!stack.length||computer||!!run;
+ $('#status').textContent=run?(run.paused?'Paused':'Running'):'Ready';
+ $('#status').previousElementSibling.classList.toggle('active',!!run);
+}
+function apply(frame){
+ stack.push(state);if(stack.length>60)stack.shift();
+ state=frame.state;count++;record(frame.message);drawWindow();status();
+}
+async function manual(action){
+ if(run)stop();
+ try{apply(await api('step',{state,action}))}catch(e){toast(e.message);drawWindow()}
+}
+$('#undo').onclick=()=>{if(stack.length){state=stack.pop();record('Undid previous action');drawWindow();status()}};
+$('#log').onclick=()=>{
+ modal('Activity log',log.length?`<div class="events">${log.map(row=>`<div><small>${esc(row.time)}</small><span>${esc(row.text)}</span></div>`).join('')}</div><button id="download" class="secondary">${icon('download')}Export JSON</button>`:'<p>Run a task or use the sandbox apps to see activity here.</p>');
+ if($('#download'))$('#download').onclick=()=>download('open-dive-activity.json',log);
+};
+function reset(){
+ if(run)stop();
+ state=structuredClone(cfg.state);stack=[];log=[];latency=count=0;
+ $('#prompt').value='';$('#messages').replaceChildren();$('#welcome').hidden=false;
+ drawWindow();status();suggestions();
+}
+function confirmReset(){
+ if(!log.length&&!run)return reset();
+ modal('Start a new session?',`<p>This clears the chat, sandbox and session log. Your computer’s files are unaffected.</p><div class="end"><button class="secondary" data-dismiss>Cancel</button><button class="primary" id="confirm">Start new session</button></div>`);
+ $('#confirm').onclick=()=>{close();reset()};
+}
+$('#new').onclick=$('#reset').onclick=confirmReset;
+$('#expand').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else await $('.monitor').requestFullscreen().catch(()=>toast('Fullscreen is unavailable in this browser.'));
+};
+function message(text,kind='assistant'){
+ $('#welcome').hidden=true;
+ const item=document.createElement('div');
+ item.className='bubble '+kind;item.textContent=text;
+ $('#messages').appendChild(item);$('#thread').scrollTop=$('#thread').scrollHeight;
+ return item;
+}
+function busy(){
+ $('#prompt').placeholder=run?'Send a new task to redirect…':'Describe a task…';
+ $('#hint').textContent=run&&$('#prompt').value?'Enter to redirect':'Voice input';
+ $('#submit').title=run?'Stop task':'Run task';
+ $('#submit').innerHTML=icon(run?'stop':'up');
+ $('#submit').classList.toggle('stop',!!run);
+ $('#model').disabled=!!run;
+ $('#pause').hidden=!run||computer;
+ $('#pause').title=run?.paused?'Resume':'Pause';
+ $('#pause').innerHTML=icon(run?.paused?'play':'pause');
+ status();
+}
+function stop(){
+ if(!run)return;
+ if(computer)api('stop').catch(e=>toast(e.message));
+ run.pending?.remove();run=null;$('#pointer').hidden=true;
+ message('Stopped.','muted');record('Stopped by user');busy();
+}
+$('#pause').onclick=()=>{
+ if(run){run.paused=!run.paused;busy()}
+};
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('#modal').open&&run)stop();
+});
+async function session(task){
+ const token=run={paused:false};
+ message(task,'user');record(model.name+' · '+task);
+ token.pending=message(computer?'Opening desktop panel…':'Planning with '+model.name+'…','pending');
+ busy();
+ try{
+   if(computer){
+      await api('desktop',{model:model.id,task});
+      if(run!==token){await api('stop');return}
+      token.pending.textContent='Follow the desktop panel. Press Esc to stop.';
+      let offset=0;
+      while(run===token){
+        const reply=await api('status');
+        if(run!==token)return;
+        for(const text of reply.events.slice(offset)){
+           record(text);message(text);
+           if(/^(Click at|Type |Key |Scroll )/.test(text))count++;
+        }
+        offset=reply.events.length;status();
+        if(reply.done){message('Session ended.','muted');break}
+        await wait(500);
+      }
+   }else{
+     const data=await api('plan',{model:model.id,task,state});
+     if(run!==token)return;
+     latency+=data.ms;
+     token.pending.remove();
+     for(const frame of data.frames){
+        const el=$('[data-app="'+(frame.state.app||'Appearance')+'"]');
+        const rect=el.getBoundingClientRect(), parent=$('#screen').getBoundingClientRect();
+        const ptr=$('#pointer');
+        ptr.hidden=frame.action[0]==='answer';
+        ptr.style.left=(rect.left-parent.left+rect.width*.6)+'px';ptr.style.top=(rect.top-parent.top+rect.height*.58)+'px';
+        await wait(speed());
+        while(token.paused&&run===token)await wait(100);
+        if(run!==token)return;
+        apply(frame);message(frame.message);
+     }
+     message(model.name+'  ·  '+(data.ms/1000).toFixed(2)+' s','muted');
+   }
+ }catch(e){
+   if(run===token){record(e.message);message(e.message,'error')}
+ }finally{
+   if(run===token){token.pending.remove();run=null;$('#pointer').hidden=true;busy()}
+ }
+}
+function submit(){
+ if(recording.active())return;
+ const task=$('#prompt').value.replace(/\s*\n\s*/g,' ').trim();
+ if(run)stop();
+ if(!task)return $('#prompt').focus();
+ $('#prompt').value='';session(task);
+}
+$('#composer').onsubmit=e=>{e.preventDefault();if(run)stop();else submit()};
+$('#prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}};
+$('#prompt').oninput=()=>{
+ if(run&&$('#prompt').value)$('#hint').textContent='Enter to redirect';
+ else $('#hint').textContent='Voice input';
+};
+function suggestions(){
+ const options=computer?[
+  ['note','Type a short greeting','Type Hello from Open Dive in the focused text field'],
+  ['task','Move to the next field','Press Tab once to move to the next field'],
+  ['screen','Scroll down the page','Scroll down one step']
+ ]:[
+  ['folder','Create a project folder','Create a folder named Projects'],
+  ['note','Write a quick note','Write a note saying "Plan the weekend trip"'],
+  ['sun','Change the wallpaper','Set the wallpaper to Twilight']
+ ];
+ $('#suggestions').innerHTML=options.map(([ico,label,task])=>`<button data-example="${esc(task)}"><span class="tile ${ico}">${icon(ico)}</span><span class="long">${label}</span><span class="short">${({folder:"Folder",note:"Note",sun:"Theme",task:"Tab",screen:"Scroll"})[ico]}</span>${icon('arrow')}</button>`).join('');
+ $('#suggestions').onclick=e=>{
+    const btn=e.target.closest('[data-example]');
+    if(btn){$('#prompt').value=btn.dataset.example;$('#prompt').focus()}
+ };
+}
+function selectModel(m){
+ model=m;save(computer?'vision':'model',m.id);
+ $('#model').innerHTML=logo(m.id)+'<span>'+esc(m.name)+'</span>'+icon('down');
+ $('#model').title='Select model · '+m.provider;
+}
+function modelOptions(items){
+ return items.map(m=>`<button class="option" data-select="${esc(m.id)}">${logo(m.id)}<span>${esc(m.name)}<small>${m.provider} · ${m.vision?'Vision + text':m.id==='rules'?'Pattern matching':'Text'}</small></span>${m.id===model.id?icon('check'):''}</button>`).join('');
+}
+$('#model').onclick=()=>{
+ modal('Choose a model',modelOptions(currentModels())+'<a class="text-link" href="#models" data-dismiss>Manage local models →</a>');
+ $('#modalContent').onclick=e=>{
+   const btn=e.target.closest('[data-select]');
+   if(btn){selectModel(getModel(btn.dataset.select));close()}
+ };
+};
+function mode(next){
+ if(next===computer)return;
+ if(next&&(!cfg.native||!cfg.models.some(m=>m.vision))){
+   modal('Desktop setup',`<p>Computer control needs a Linux X11 session, Tk, Pillow, pynput and a local vision model. See the README for setup.</p><a class="text-link" data-dismiss href="#models">View models →</a>`);return;
+ }
+ if(run)stop();
+ computer=next;
+ $('#mode span').textContent=next?'My computer':'Sandbox desktop';
+ $('#desktop').hidden=next;$('#native').hidden=!next;$('#reset').hidden=next;
+ $('#screen').classList.toggle('native',next);
+ selectModel(selected());suggestions();status();
+ if(log.length){const text=next?'Switched to my computer.':'Back in the sandbox.';record(text);message(text,'muted')}
+}
+$('#mode').onclick=()=>{
+ modal('Choose a desktop',`<button class="option" id="sandboxMode">${icon('box')}<span>Sandbox desktop<small>Practice in five isolated apps.</small></span>${computer?'':icon('check')}</button><button class="option" id="hostMode">${icon('screen')}<span>My computer<small>Use a vision model on Linux X11. Approve each action in a native window.</small></span>${computer?icon('check'):''}</button>`);
+ $('#sandboxMode').onclick=()=>{close();mode(false)};
+ $('#hostMode').onclick=()=>{close();mode(true)};
+};
+$('#settings').onclick=()=>{
+ modal('Settings',`<label class="option">Sandbox action delay<select id="speed">${[200,700,1600].map(n=>`<option value="${n}" ${speed()===n?'selected':''}>${n} ms</option>`).join('')}</select></label>
+ <h3>Voice input</h3><p>${cfg.speech?'Whisper Tiny English is installed. Record up to 30 seconds locally and review the transcript before sending.':'Install Whisper Tiny English from your project directory.'}</p>
+ ${cfg.speech?'':'<code>hf download openai/whisper-tiny.en --include "*.json" --include "merges.txt" --include "model.safetensors" --local-dir .models/whisper-tiny.en</code>'}
+ <h3>Session data</h3><p>Chat, screens and sandbox items stay in memory during a session. Model preferences and the latest benchmark run are saved in this browser.</p>
+ <h3>Controls</h3><p>Enter sends a task. Escape stops the current task. You can also use a sandbox app manually to take over.</p>`);
+ $('#speed').onchange=e=>save('speed',e.target.value);
+};
+function modelsPage(){
+ $('#models').innerHTML=`<div class="title"><div><h1>Models</h1><p>Choose a local model for your next task.</p></div><button id="scan" class="secondary">${icon('refresh')}Refresh</button></div>
+ <div class="card listing">${cfg.models.map(m=>`<div class="model-row">${logo(m.id)}<div><h3>${esc(m.name)}</h3><small>${esc(m.id==='rules'?'Simple sandbox commands without AI':m.id)}</small></div><span>${m.provider}</span><span class="badge">${m.vision?'Vision + text':m.id==='rules'?'Rules':'Text'}</span><button class="${m===model?'secondary':'primary'}" data-pick="${esc(m.id)}" ${m===model?'disabled':''}>${m===model?'Selected':'Use model'}</button></div>`).join('')}</div>
+ <div class="card setup"><h2>Add another model</h2><p>Open Dive detects local Ollama models and supported Hugging Face checkpoints. Run a command in your terminal, then refresh.</p><code>ollama pull qwen3-vl:4b</code><code>hf download Qwen/Qwen3-1.7B</code><p>Vision models work with the sandbox and your computer. Text models use structured sandbox state. Quick commands supports simple instructions like “Open Files”.</p></div>`;
+ $('#scan').onclick=()=>connect(true);
+ $('#models').onclick=e=>{
+   const id=e.target.closest('[data-pick]')?.dataset.pick;
+   if(id){
+     if(run)return toast('Stop the current session to switch models.');
+     const m=getModel(id);if(!m.vision)mode(false);else save('vision',m.id);selectModel(m);location.hash='workspace';
+   }
+ };
+}
+function route(){
+ if(!cfg)return;
+ const page=['models','benchmarks'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
+ for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==page;
+ for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash==='#'+page);
+ document.title='Open Dive · '+page[0].toUpperCase()+page.slice(1);
+ if(page==='models')modelsPage();
+ if(page==='benchmarks')benchmarks(cfg,model);
+}
+window.onhashchange=route;
+async function connect(refresh=false){
+ try{
+   cfg=await api('config');
+   if(!refresh)reset();
+   if(!currentModels().length)mode(false);
+   selectModel(selected());
+   $('#connection').textContent='Local server';$('.connection').classList.add('available');
+   $('#mic').onclick=()=>cfg.speech?recording.toggle():$('#settings').click();
+   route();
+   if(refresh)toast('Local models refreshed.');
+ }catch(e){
+   $('#connection').textContent='Disconnected';$('.connection').classList.remove('available');
+   toast(e.message+' · Run ./run.sh and reload.');
+ }
+}
+connect();
