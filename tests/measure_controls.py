@@ -225,17 +225,25 @@ def desktop_checks():
                     "Rendered a native annotation and note, changed colors, then cleared both.",
                     start,
                 )
+            self.annotation = dict(text="Export here", x=400, y=600, shape="circle")
             self.command({"command": "review"})
             measure(
                 "Guide to action",
                 "Switch from Ask to Review",
-                self.mode == "review" and self.phase == "ready" and not self.history,
-                "No input was sent before native Start.",
+                self.mode == "review"
+                and self.phase == "ready"
+                and not self.history
+                and not self.options["memory"]
+                and "Circle Export" in self.title.cget("text")
+                and "Click" in self.title.cget("text"),
+                "The target request survived with memory disabled. No input was sent before native Start.",
             )
             self.stop()
 
     with patch.object(overlay, "send", lambda **kw: None):
-        TestAnswers("Circle Export", "Scripted", mode="ask")
+        TestAnswers(
+            "Circle Export", "Scripted", mode="ask", options={"remember": False}
+        )
     if errors:
         raise errors[0]
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "created": "2026-12-15T07:46:33.038734+00:00",
+  "created": "2026-12-15T07:57:59.305275+00:00",
   "platform": "Linux · Xvfb, Chrome, eSpeak NG and Whisper Tiny English",
   "results": [
     {
@@ -38,28 +38,28 @@
       "trial": "deliberate",
       "passed": true,
       "detail": "Nine real keystrokes into a disposable text field.",
-      "elapsed_ms": 595.1
+      "elapsed_ms": 592.7
     },
     {
       "group": "Action speed",
       "trial": "balanced",
       "passed": true,
       "detail": "Nine real keystrokes into a disposable text field.",
-      "elapsed_ms": 185.4
+      "elapsed_ms": 189.0
     },
     {
       "group": "Action speed",
       "trial": "fast",
       "passed": true,
       "detail": "Nine real keystrokes into a disposable text field.",
-      "elapsed_ms": 41.2
+      "elapsed_ms": 44.8
     },
     {
       "group": "Drag and drop",
       "trial": "Press, move and release",
       "passed": true,
       "detail": "Button events at [(168, 240, 'down'), (639, 389, 'up')].",
-      "elapsed_ms": 327.8
+      "elapsed_ms": 334.0
     },
     {
       "group": "Two windows",
@@ -80,7 +80,7 @@
       "trial": "Discard a stale target",
       "passed": true,
       "detail": "The display changed after a proposal was prepared.",
-      "elapsed_ms": 3.7
+      "elapsed_ms": 3.5
     },
     {
       "group": "Window bounds",
@@ -117,90 +117,90 @@
       "trial": "circle",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 10.5
+      "elapsed_ms": 7.5
     },
     {
       "group": "On-screen drawing",
       "trial": "box",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 7.9
+      "elapsed_ms": 6.9
     },
     {
       "group": "On-screen drawing",
       "trial": "arrow",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 7.0
+      "elapsed_ms": 6.8
     },
     {
       "group": "On-screen drawing",
       "trial": "underline",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 9.1
+      "elapsed_ms": 6.8
     },
     {
       "group": "On-screen drawing",
       "trial": "pointer",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 6.9
+      "elapsed_ms": 6.8
     },
     {
       "group": "On-screen drawing",
       "trial": "line",
       "passed": true,
       "detail": "Rendered a native annotation and note, changed colors, then cleared both.",
-      "elapsed_ms": 7.1
+      "elapsed_ms": 7.2
     },
     {
       "group": "Guide to action",
       "trial": "Switch from Ask to Review",
       "passed": true,
-      "detail": "No input was sent before native Start."
+      "detail": "The target request survived with memory disabled. No input was sent before native Start."
     },
     {
       "group": "Offline speech",
       "trial": "Open notes",
       "passed": true,
       "detail": "Whisper heard “Open notes.” from eSpeak NG.",
-      "elapsed_ms": 107.5
+      "elapsed_ms": 123.2
     },
     {
       "group": "Offline speech",
       "trial": "Open calculator",
       "passed": false,
       "detail": "Whisper heard “Open Cal Curator” from eSpeak NG.",
-      "elapsed_ms": 122.4
+      "elapsed_ms": 121.3
     },
     {
       "group": "Offline speech",
       "trial": "Pause",
       "passed": true,
       "detail": "Whisper heard “Pause.” from eSpeak NG.",
-      "elapsed_ms": 113.0
+      "elapsed_ms": 119.2
     },
     {
       "group": "Offline speech",
       "trial": "Resume",
       "passed": false,
       "detail": "Whisper heard “Rizzoom.” from eSpeak NG.",
-      "elapsed_ms": 111.8
+      "elapsed_ms": 119.1
     },
     {
       "group": "Offline speech",
       "trial": "Stop",
       "passed": true,
       "detail": "Whisper heard “Stop!” from eSpeak NG.",
-      "elapsed_ms": 105.9
+      "elapsed_ms": 107.9
     },
     {
       "group": "Offline speech",
       "trial": "Stop listening",
       "passed": true,
       "detail": "Whisper heard “Stop listening.” from eSpeak NG.",
-      "elapsed_ms": 110.1
+      "elapsed_ms": 107.9
     },
     {
       "group": "Shortcut matching",
@@ -242,7 +242,7 @@
       "group": "Speech preview",
       "trial": "Open Notes before the end of speech",
       "passed": true,
-      "detail": "Notes appeared 5657 ms before final transcription."
+      "detail": "Notes appeared 5719 ms before final transcription."
     },
     {
       "group": "Forget",

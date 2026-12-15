@@ -74,6 +74,10 @@ class Panel:
         self.queue = queue.Queue()
         self.mode, self.task, self.stream = mode, task, stream
         self.options = assistance.settings(options)
+        if mode in ("ask", "guide"):
+            # Read-only sessions must never activate a second app.
+            self.options["paired"] = False
+        self.review_point = False
         self.pace = assistance.PACE[self.options["pace"]]
         self.windows, self.slot = {}, "A"
         self.previous = self.annotation = None
@@ -88,7 +92,10 @@ class Panel:
         for listener in (self.listener, self.pointer):
             listener.start()
             listener.wait()
-        self.label(f"OPEN DIVE    /    {mode.upper()}    /    {model}", 10, "#9eacf9")
+        self.model = model
+        self.heading = self.label(
+            f"OPEN DIVE    /    {mode.upper()}    /    {model}", 10, "#9eacf9"
+        )
         self.title = self.label(task, 13)
         self.preview = self.label("", 10)
         self.description = self.label("", 11)
@@ -99,7 +106,7 @@ class Panel:
             "Start " + mode.title() + " in 4 seconds", self.begin, "#5655cf"
         )
         if mode in ("guide", "ask"):
-            self.button("Review inputs", self.to_review, "#383b47")
+            self.handoff = self.button("Review inputs", self.to_review, "#383b47")
         self.root.geometry("+%d+24" % max(0, self.root.winfo_screenwidth() // 2 - 265))
         self.describe_mode()
         send(event="Review the task and start screen capture in the desktop panel.")
@@ -281,18 +288,9 @@ class Panel:
         if cmd == "redirect":
             if self.options["remember"]:
                 self.options["memory"] = (self.options["memory"] + [self.task])[-3:]
-            self.previous = self.annotation = None
             self.task = msg["task"]
-            self.title.configure(text=self.task)
-            self.history = []
-            self.repairs = 0
-            # The web client cannot bypass the initial native start or authorize a new task.
-            self.epoch += 1
-            self.clear_markers()
-            self.phase = "ready"
-            self.preview.configure(image="")
-            self.describe_mode()
-            self.show("Start " + self.mode.title() + " in 4 seconds", self.begin)
+            self.review_point = False
+            self.prepare_start()
             send(
                 event="Task updated. Start the revised task in the panel.", paused=False
             )
@@ -303,10 +301,25 @@ class Panel:
         elif cmd == "next" and self.phase == "guiding":
             self.clear_markers()
             self.phase = "settling"
-            if self.action["action"] == "switch":
-                self.slot = self.action["target"]
-                self.active = self.windows[self.slot][0]
             self.later(300, self.after_action)
+
+    def request(self):
+        if self.review_point:
+            return "Click the control identified in this request. " + self.task
+        return self.task
+
+    def prepare_start(self):
+        # A changed task or control mode always requires a fresh native Start.
+        self.previous = self.annotation = None
+        self.title.configure(text=self.request())
+        self.history = []
+        self.repairs = 0
+        self.epoch += 1
+        self.clear_markers()
+        self.phase = "ready"
+        self.preview.configure(image="")
+        self.describe_mode()
+        self.show("Start " + self.mode.title() + " in 4 seconds", self.begin)
 
     def to_review(self):
         if self.mode not in ("ask", "guide"):
@@ -316,15 +329,17 @@ class Panel:
         except (ValueError, RuntimeError) as exc:
             self.pause(str(exc))
             return
+        self.review_point = self.mode == "ask" and "x" in (self.annotation or {})
         self.mode = "review"
         self.root.title("Open Dive · Review")
-        self.command(
-            {
-                "command": "redirect",
-                "task": "Carry out the last request now, with my review.",
-            }
+        self.heading.configure(text=f"OPEN DIVE    /    REVIEW    /    {self.model}")
+        self.handoff.destroy()
+        self.prepare_start()
+        send(
+            event="Review enabled. Verify the task and target before starting.",
+            mode=self.mode,
+            paused=False,
         )
-        send(event="Review enabled. Verify the task and target before starting.")
 
     def show(self, text, command):
         self.allow.configure(text=text, state="normal", command=command)
@@ -447,7 +462,7 @@ class Panel:
             previous=prev,
             feedback=feedback,
             verify=verify,
-            task=self.task,
+            task=self.request(),
             options=self.options,
             ask=self.mode == "ask",
             active=self.slot if len(self.windows) == 2 else None,

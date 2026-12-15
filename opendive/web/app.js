@@ -184,11 +184,20 @@ function busy(){
  $('#pause').innerHTML=icon(run?.paused?'play':'pause');
  status();
 }
+function finish(){
+ const restore=run?.restoreMode;
+ run=null;$('#pointer').hidden=true;
+ if(restore){
+   $('#controlMode [value='+restore+']').checked=true;
+   $('#controlMode').onchange();
+ }
+ busy();
+}
 function stop(){
  if(!run)return;
  if(computer)api('stop').catch(e=>toast(e.message));
- run.pending?.remove();run=null;$('#pointer').hidden=true;
- message('Stopped.','muted');record('Stopped by user');busy();
+ run.pending?.remove();finish();
+ message('Stopped.','muted');record('Stopped by user');
 }
 async function setPaused(paused){
  const token=run;
@@ -226,6 +235,11 @@ async function session(task){
       while(run===token){
         const reply=await api('status');
         if(run!==token)return;
+        if(reply.mode==='review'&&['ask','guide'].includes(controlMode())){
+           token.restoreMode=controlMode();
+           $('#controlMode [value=review]').checked=true;
+           $('#controlMode').onchange();
+        }
         for(const text of reply.events.slice(offset)){
            record(text);message(text);
            if(/^(Click at|Type |Key |Scroll )/.test(text))count++;
@@ -257,7 +271,7 @@ async function session(task){
  }catch(e){
    if(run===token){record(e.message);message(e.message,'error');if(computer&&token.started)api('stop').catch(()=>{})}
  }finally{
-   if(run===token){token.pending.remove();run=null;$('#pointer').hidden=true;busy()}
+   if(run===token){token.pending.remove();finish()}
  }
 }
 function submit(){

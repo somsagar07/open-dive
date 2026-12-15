@@ -56,7 +56,7 @@ export function settingsHTML(){
   <h3>Desktop controls</h3>
   ${select('pace','Action speed',{deliberate:'Deliberate',balanced:'Balanced',fast:'Fast'})}
   ${select('detail','Screen detail',{full:'Full · 1400 px',fast:'Fast · 800 px'})}
-  ${check('paired','Pair two windows when starting a desktop task')}
+  ${check('paired','Pair two windows in Review or Auto')}
   <p>Choose A and B in the native panel. Switching windows and dragging require review. A smaller image may miss fine details.</p>
   <h3>On-screen guidance</h3>
   ${select('color','Marker',palette)}${select('ink','Text',palette)}${select('background','Background',palette)}

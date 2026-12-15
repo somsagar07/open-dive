@@ -30,7 +30,7 @@ The median includes failures and sums the timed model calls for each attempt. A 
 
 The [control report](controls.json) records **37 passes in 39 checks**. We used a disposable X11 display with test windows, scripted action proposals, headless Chrome, synthesized speech and Whisper Tiny English. The checks cover taking over, redirecting, approving an action, drawing and clearing marks, switching windows, settings, voice input, shortcut matching and the compact layout. Each timed check is a single measurement.
 
-- Typing nine characters took 595 ms at Deliberate, 185 ms at Balanced and 41 ms at Fast.
+- Typing nine characters took 593 ms at Deliberate, 189 ms at Balanced and 45 ms at Fast.
 - Whisper matched four of six short phrases after normalizing punctuation and case. It heard “Open Cal Curator” for “Open calculator” and “Rizzoom” for “Resume”. Use the buttons or keyboard if a voice command fails.
 - In one longer prerecorded request, Notes appeared in the sandbox before transcription finished. A preview can be wrong. Actual desktop control waits for a finished request and a manual start.
 

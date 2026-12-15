@@ -127,6 +127,8 @@ class Session:
                     self.messages.append(msg["event"])
                 if "paused" in msg:
                     self.paused = msg["paused"]
+                if msg.get("mode") == "review" and self.mode in ("ask", "guide"):
+                    self.mode = "review"
             if self.process.wait() and not self.stopped.is_set():
                 self.messages.append(
                     "Could not run the native panel. Check display permissions and dependencies."

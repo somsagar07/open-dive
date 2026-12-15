@@ -146,7 +146,7 @@ class MeasurementTests(TestCase):
 
     def test_forbid_guessing_after_transfer(self):
         context = {"active": "B", "settings": a.settings({"paired": True})}
-        for note in ("", "47"):
+        for note in ("", "47", "1234"):
             with patch(
                 "opendive.models.generate",
                 return_value=('{"action":"type","text":"123"}', 1),

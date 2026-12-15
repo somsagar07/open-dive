@@ -51,19 +51,27 @@ def verify_input():
     check_modes()
     from opendive import desktop
     import time
-    desktop.start("fixture","Stop before capture")
+    desktop.start("fixture","Circle Export",mode="ask",options={"remember":False})
     for _ in range(100):
         if desktop.status()["events"]:
             break
         time.sleep(.05)
     assert desktop.status()["events"][0].startswith("Review the task"), desktop.status()
+    overlay.keyboard.Controller().tap(overlay.keyboard.Key.f6)
+    for _ in range(100):
+        if desktop.status()["mode"]=="review":
+            break
+        time.sleep(.05)
+    handoff=desktop.status()
+    assert handoff["mode"]=="review" and not handoff["done"] and handoff["ms"]==0, handoff
+    assert "Review enabled" in handoff["events"][-1],handoff
     overlay.keyboard.Controller().tap(overlay.keyboard.Key.esc)
     for _ in range(100):
         if desktop.status()["done"]:
             break
         time.sleep(.05)
-    assert desktop.status()["done"] and len(desktop.status()["events"])==1, desktop.status()
-    print("PASS native subprocess and real Escape before screen capture",flush=True)
+    assert desktop.status()["done"] and desktop.status()["events"]==handoff["events"], desktop.status()
+    print("PASS native subprocess, F6 to Review and Escape before screen capture",flush=True)
     print("PASS Xvfb capture, click, type, key, cancel and changed-screen check",flush=True)
 
 
@@ -143,6 +151,17 @@ def browser(url, output, writer_model=None):
                 assert "F7" in page.locator("#modeHelp").inner_text()
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(output/"guide.png"))
+                page.locator("[value=ask]").check()
+                page.route("**/api/desktop",lambda route:route.fulfill(json={}))
+                page.route("**/api/status",lambda route:route.fulfill(json={"mode":"review","events":["Review enabled."],"done":False}))
+                page.route("**/api/stop",lambda route:route.fulfill(json={}))
+                page.locator("#prompt").fill("Point to Export")
+                page.locator("#submit").click()
+                page.wait_for_selector("#controlMode [value=review]:checked")
+                assert page.locator("#annotationTools").is_hidden()
+                page.locator("#submit").click()
+                assert page.locator("#controlMode [value=ask]").is_checked()
+                print("PASS browser shows the review handoff and restores Ask on stop",flush=True)
                 page.locator("#mode").click()
                 page.locator("#sandboxMode").click()
             page.set_viewport_size({"width":390,"height":844})

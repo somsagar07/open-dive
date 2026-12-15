@@ -107,7 +107,7 @@ def predict(model, image, task, history, feedback="", verify=False, context=None
             and history[-1]["action"] == "switch"
         ):
             note = history[-1].get("note", "")
-            if not note or action["text"] not in note:
+            if not note or action["text"] != note:
                 raise ValueError(
                     "The proposed text does not match the value carried from the other window."
                 )
