@@ -28,7 +28,7 @@ All nine models tried 80 text tasks. Five vision models also tried 52 screen tas
 
 ## Try Open Dive
 
-**On macOS 14 or later**, download the preview for [Apple Silicon](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-arm64.zip) or [Intel](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-x86_64.zip). The menu bar app includes offline English voice input. The builds are ad hoc signed and haven’t been notarized by Apple. The [Mac guide](docs/macOS.md) walks through first launch, model downloads and permissions.
+**On macOS 14 or later**, download the preview for [Apple Silicon](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-arm64.zip) or [Intel](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-x86_64.zip). The menu bar app includes offline English voice input. The builds are ad hoc signed and haven’t been notarized by Apple. The [Mac guide](docs/macOS.md) walks through first launch, model downloads and permissions.
 
 **From source**, use Python 3.11–3.13. The sandbox has a small set of built-in commands you can try before downloading a model.
 

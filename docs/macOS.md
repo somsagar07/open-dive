@@ -2,7 +2,7 @@
 
 Download the build for your Mac running **macOS 14 Sonoma or later**. Check Apple menu → About This Mac. A chip starting with M uses the Apple Silicon build. An Intel processor uses the Intel build.
 
-[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.3.0-macos)
+[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.3.1-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.3.1-macos)
 
 ## Get started
 
@@ -30,6 +30,8 @@ The sandbox and synthetic benchmarks need no desktop permissions. In **Guide**, 
 **F8** pauses or resumes. Use **Fn** with function keys if they normally control media. Press **Esc** or choose **Stop Desktop Session** from the Open Dive menu to end a task. Keep the whole target window on the primary display. A change of display or focus can interrupt a task.
 
 ## Models and benchmarks
+
+The 0.3.1 preview includes 132 simulated tasks. You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
 
 - The app includes [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with [Whisper Tiny English Q5_1](https://huggingface.co/ggerganov/whisper.cpp) for offline speech. The build verifies the model and runtime source hashes. The app sends audio to the bundled executable via an in-memory pipe.
 - The app uses local [Ollama](https://docs.ollama.com/macos) at `127.0.0.1:11434` for model inference. Built-in downloads include [Qwen3-VL](https://ollama.com/library/qwen3-vl) 2B, 4B and 8B. Disk and memory requirements vary. If performance is poor, try a smaller model.
