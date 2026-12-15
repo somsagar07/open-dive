@@ -278,3 +278,29 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
  .bar:has(.cap-link) .github {display:none}
  .cap-link {font-size:14px}
 }
+/* Portable routines */
+.routine-link{font-size:14px;font-weight:600}
+.routine-page .sample-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.routine-page .sample-actions a{font-size:14px;font-weight:550}
+.sample{border:1px solid #dfdcff;background:#f0efff;border-radius:16px;padding:18px 22px;margin:16px 0}
+.sample select{border:1px solid #d4d2f7;border-radius:9px;padding:7px 11px;background:#fff;color:#4239af}
+.sample strong{color:#453ab7;font-size:14px}
+.sample ol{display:flex;flex-wrap:wrap;gap:9px;counter-reset:step;margin:14px 0 0;padding:0}
+.sample li{display:flex;align-items:center;gap:7px;border:1px solid #dddaf9;list-style:none;padding:7px 11px;border-radius:10px;background:#fff;font-size:13px;color:var(--text)}
+.sample li:before{content:counter(step);counter-increment:step;display:grid;place-items:center;border-radius:50%;height:20px;width:20px;background:var(--violet);color:#fff;font-size:12px;flex:none}
+.sample p{margin-top:10px}
+#view-checks{margin:40px 0}
+#view-checks .intro,#view-checks .panel{margin:12px 0 16px}
+#view-checks>a{font-size:14px}
+#view-checks .result{margin-top:4px}
+@media(max-width:700px){
+ .bar:has(.routine-link) .github{display:none}
+ .sample{padding:16px}
+ .routine-page .sample-actions h2{font-size:20px}
+ .routine-page .sample-actions a{font-size:13px}
+}
+@media(max-width:440px){
+ .bar:has(.routine-link){gap:13px}
+ .routine-link,.bar:has(.routine-link) .cap-link{font-size:12px}
+ .bar:has(.routine-link) .brand{font-size:18px}
+}

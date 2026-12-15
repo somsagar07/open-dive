@@ -111,10 +111,40 @@ def verify(url, capture):
             for e in ElementTree.fromstring(sitemap.body()).findall("./{*}url/{*}loc")
         }
         assert (
-            len(indexed) == models + 2
+            len(indexed) == models + 3
             and URL in indexed
             and URL + "capabilities/" in indexed
+            and URL + "routines/" in indexed
         )
+        routine_url = urljoin(url, "routines/")
+        assert plain.goto(routine_url).ok
+        assert plain.locator(".routine-group").count() == 6
+        assert plain.locator(".routine-group .result").count() == 216
+        assert plain.locator(".routine-group .example").count() == 24
+        assert plain.locator("#view-checks details").count() == 2
+        for filename in ("routine-scores.json", "window-view.json"):
+            file = page.request.get(urljoin(routine_url, filename))
+            assert file.ok and file.body() == (DATA / filename).read_bytes()
+        page.goto(routine_url)
+        page.locator('#groups a[href="#review-queue"]').click()
+        assert page.locator(".routine-group:visible").count() == 1
+        assert page.locator("#review-queue h2").is_visible()
+        page.locator("#review-queue .sample-select").select_option("3")
+        assert "draft 2" in page.locator("#review-queue .example:visible").inner_text()
+        page.locator("#review-queue .panel details summary").first.click()
+        assert page.locator("#review-queue details[open] .result").count() == 4
+        with page.expect_download() as routine:
+            page.locator("#review-queue a[download]").click()
+        exported = json.loads(Path(routine.value.path()).read_text())
+        assert (
+            exported
+            == json.loads((DATA / "routine-scores.json").read_text())["starters"][-1][
+                "routine"
+            ]
+        )
+        for width in (320, 390, 1280):
+            page.set_viewport_size({"width": width, "height": 850})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         capurl = urljoin(url, "capabilities/")
         assert plain.goto(capurl).ok
         assert plain.locator(".group-results").count() == 11
@@ -172,7 +202,7 @@ def verify(url, capture):
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, 216 routine attempts, window checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 

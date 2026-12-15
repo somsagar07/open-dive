@@ -15,3 +15,5 @@ The [Pages workflow](../.github/workflows/pages.yml) publishes only `dist/leader
 To check the page, install Playwright with `python -m pip install playwright` and use a local Chrome installation. With the preview server running, execute `python -m leaderboard.verify`. When publishing new results or design changes, use `python -m leaderboard.verify --capture` to refresh `docs/leaderboard.png`, then rebuild. This screenshot is used by the README and when sharing the site.
 
 To check a deployment, run `python -m leaderboard.verify https://somsagar07.github.io/open-dive/`. The checks compare the downloaded files with the committed reports, exercise the visual replay and test the tables at several screen sizes with and without JavaScript.
+
+The [routine gallery](https://somsagar07.github.io/open-dive/routines/) uses the bundled starter templates. The build replays parsed action plans against those examples, checks each final state and writes individual JSON downloads. Personal routines stay in the browser. See the [scoring guide](../docs/routines.md#compare-local-models).

@@ -1,6 +1,6 @@
 # Open Dive
 
-**[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Compare capabilities](https://somsagar07.github.io/open-dive/capabilities/) · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
+**[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Get routines](https://somsagar07.github.io/open-dive/routines/) · [Compare capabilities](https://somsagar07.github.io/open-dive/capabilities/) · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
 
 We’re building Open Dive as a lower-cost, open-source alternative to paid AI desktop assistants. The models run on your computer. You can speak or type a request, watch the steps, then switch models and try the same thing again. There’s no subscription or paid API key.
 
@@ -13,6 +13,14 @@ You can take over halfway through or undo a mistake. Everything in that temporar
 With a local vision model, try **My computer → Ask** and say “Circle the Export button.” Open Dive can point things out without clicking. If you want it to take the next step, press **F6** and review the proposed action. You can also [watch for a change or pair two windows](docs/setup.md#desktop-modes-and-controls).
 
 ![Open Dive running a local model in a temporary desktop with a chat panel](docs/workspace.png)
+
+## Teach it once
+
+Do you always start a project by making a folder and adding the same few tasks? Click **Teach** in the sandbox and do it once. Choose **Finish**, replace the project name with an input and save the routine. Next time, enter a new name, preview the changes and apply as many steps as you want. One click undoes the replay. No model is needed to run the saved steps.
+
+You can also turn your example into a private benchmark. Pick **Compare models** to see which local models can reproduce the result from your request alone. We tried [six starter routines with nine models](https://somsagar07.github.io/open-dive/routines/). Qwen3 1.7B handled all 24 examples. The [routine guide](docs/routines.md) covers recording, sharing templates and interpreting the scores.
+
+On your real desktop, **Settings → Model view** lets you hide other areas of the display or trim a sidebar out of the model’s image. [See how the mask works and what stays visible](docs/routines.md#control-what-a-model-sees-on-your-real-desktop).
 
 ## Which model should I try?
 

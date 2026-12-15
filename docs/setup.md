@@ -12,6 +12,8 @@ Try **Create a folder named Trip, then open Notes**. You can click any dock icon
 
 The sandbox supports pause and resume, manual takeover and redirection with a new task. Escape stops pending steps. A model request already in progress can finish computing after you stop. Its sandbox response is discarded.
 
+Choose **Teach** to record up to ten sandbox actions. You can edit them, turn a value into an input, replay them without a model or compare models on your example. Saved routines persist in this browser after you start a new session. [Try the walkthrough](routines.md).
+
 In **Settings → Custom instructions**, try “Use Notes for planning.” Open Dive stores up to 500 characters in this browser. Leave out secrets. A local model can use your last three requests in the current tab. The sandbox and real desktop have separate histories. **Clear remembered requests** clears this context and leaves your visible activity log intact. **New session** also clears the chat, log and sandbox. Your saved instructions remain until you edit them. Quick commands and benchmarks ignore personal instructions.
 
 To compare specific skills, open **Benchmarks → Capabilities**. Pick a group and a model, then click **Run 4 cases**. The [benchmark guide](../benchmarks/capabilities.md) covers the expected answers, timing and control checks.
@@ -77,6 +79,8 @@ Press **F8** to pause or resume and **Esc** to end the session. Pause and Stop a
 
 **Action speed** changes preview length, pointer speed, typing and the delay after input. **Screen detail** changes what the model sees. Full fits a frame within 1400 × 900 and samples for changes about every 250 ms during inference. Fast fits it within 800 × 520 and checks about every 140 ms. Small text can become difficult to read. The local model receives selected screenshots, including a pair of frames for a comparison.
 
+**Model view** controls which pixels reach the model. Select Active window or Window with margins to hide areas of the display before inference. The panel still captures the screen locally. Overlapping content inside the visible area can be seen. Keyboard input is unaffected. [Read about the limits and tests](routines.md#control-what-a-model-sees-on-your-real-desktop).
+
 Open Dive tracks focus, takes a fresh screenshot before acting and checks for visible changes after each action. A separate call to the same vision model assesses completion. Malformed responses, stale scenes and rejected completions can trigger up to two retries. This visual check can miss a failure or claim success incorrectly. Verify the result yourself.
 
 Desktop actions include a click, a drag, a paired window switch, one line of typing, scrolling, navigation keys and selected editing shortcuts. The focus and rectangle checks are best effort. Overlapping windows, animations, keyboard layouts, scaling, clicks or keystrokes can cause unexpected effects. **Keep sensitive apps closed. Use Review or Guide for real work.** Auto can make unintended edits or submit information. Stopping cannot undo a sent input.
@@ -100,6 +104,7 @@ The panel captures the whole X11 display, which may span monitors, or the primar
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m tests.verify
 .venv/bin/python -m tests.verify --xvfb /usr/bin/Xvfb
+.venv/bin/python -m tests.window_view --xvfb /usr/bin/Xvfb
 .venv/bin/python -m tests.verify --writer-model HuggingFaceTB/SmolVLM2-500M-Video-Instruct
 ```
 

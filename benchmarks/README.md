@@ -6,6 +6,8 @@ We ran the same tasks on nine open-weight models to see where each one gets stuc
 
 For specific questions such as whether a model can read a change or carry a number into a second window, see the [capability results](https://somsagar07.github.io/open-dive/capabilities/). The [testing notes](capabilities.md) cover 268 additional development attempts, 40 timed click trials and 39 checks of the app itself. They don’t affect these five rankings.
 
+You can [turn a demonstration into your own benchmark](../docs/routines.md). The [routine gallery](https://somsagar07.github.io/open-dive/routines/) has 216 attempts on six templates with four input examples each, plus the [desktop image checks](window-view.json). It has separate scores.
+
 | Suite | Tasks | Models | What earns a pass |
 |---|---:|---:|---|
 | [Basics](https://somsagar07.github.io/open-dive/#sandbox) | 20 | 9 | Leave the entire simulated workspace in the requested state. |

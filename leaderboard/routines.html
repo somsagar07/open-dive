@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reusable desktop routines and local model results | Open Dive</title>
+  <meta name="description" content="Explore six free automation templates and compare nine local AI models on 24 sandbox tasks. See each attempt and download a routine to try offline.">
+  <link rel="canonical" href="${url}routines/">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${url}routines/">
+  <meta property="og:title" content="Can a local model follow your routine?">
+  <meta property="og:description" content="Inspect $attempts attempts, download a starter routine and test your own model with Open Dive.">
+  <meta property="og:image" content="${url}leaderboard.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="routines.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Dive</a>
+      <a class="how" href="../capabilities/">Capability tests</a>
+      <a class="github" href="$repo">Get Open Dive ↗</a>
+    </div>
+  </header>
+  <main class="wrap report capabilities routine-page">
+    <a class="back" href="../">← Main leaderboard</a>
+    <div class="hero">
+      <div><h1>Routines</h1><p>Can a local model reproduce a task you showed it?</p></div>
+      <dl class="stats">
+        <div><dt>Models</dt><dd>$models</dd></div>
+        <div><dt>Examples</dt><dd>24</dd></div>
+        <div><dt>Attempts</dt><dd>$attempts</dd></div>
+      </dl>
+    </div>
+    <p class="intro">Each routine has four input examples. Models see the request in an empty sandbox. The grader checks the final state against the saved steps. Expand a model to inspect all four attempts.</p>
+    <div id="groups">$tabs</div>
+    $sections
+    <p class="intro">$device · $date. Median inference time includes failures and excludes loading. These small examples share layouts and wording. We score them separately from the main leaderboard.</p>
+    <section class="about">
+      <div><h2>Make it your own</h2><p>Choose <strong>Get routine</strong>, then use <strong>Routines → Import JSON</strong> in Open Dive. Edit the template or record one yourself. No model is required for replay. <a href="routine-scores.json" download>Download all $attempts attempts ↓</a></p></div>
+      <a class="github" href="$repo/blob/main/docs/routines.md">How it works ↗</a>
+    </section>
+    <section id="view-checks">
+      <h2>Desktop model view</h2>
+      <p class="intro">These separate checks use a disposable Linux display. We compared three outgoing frames pixel by pixel and tested a hidden click and drag in each mode. The panel masks the image before resizing. Items overlapping the selected area can still appear.</p>
+      <div class="panel control-report">$checks</div>
+      <a href="window-view.json" download>Download the window checks ↓</a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Open Dive</span><a href="../">Leaderboard</a><a href="../capabilities/">Capability tests</a></footer>
+</body>
+</html>
