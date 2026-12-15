@@ -153,6 +153,8 @@ class Panel:
 
     def poll(self):
         if self.cancel.is_set() or not self.listener.is_alive() or not self.pointer.is_alive():
+            if not self.cancel.is_set():
+                send(event="Input monitoring stopped. Check desktop permissions and restart Open Dive.")
             self.stop()
             return
         while not self.queue.empty():

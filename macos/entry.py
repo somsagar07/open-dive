@@ -25,11 +25,13 @@ def self_test(url, wave_path):
     import re
     import wave
     import HIServices
+    import AppKit
     import Quartz as q
     import ScreenCaptureKit as sc
     from opendive import macos
 
     assert hasattr(HIServices, "AXIsProcessTrustedWithOptions")
+    assert hasattr(AppKit.NSApplication, "yieldActivationToApplication_")
     assert hasattr(sc.SCScreenshotManager, "captureImageWithFilter_configuration_completionHandler_")
     assert hasattr(sc.SCShareableContent, "getShareableContentExcludingDesktopWindows_onScreenWindowsOnly_completionHandler_")
     assert hasattr(q, "CGPreflightListenEventAccess")
@@ -124,6 +126,7 @@ def run(probe=None):
     threading.Thread(target=models.release_idle, daemon=True).start()
     try:
         if probe:
+            app.finishLaunching()
             self_test(url, probe)
         else:
             show()

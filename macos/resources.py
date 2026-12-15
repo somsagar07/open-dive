@@ -58,7 +58,8 @@ def notices():
             continue
         for file in package.files or []:
             if file.name.lower().startswith(("copying", "license", "notice")):
-                shutil.copyfile(file.locate(), folder / f"{name}-{file.name}.txt")
+                label = file.name.removesuffix(".txt")
+                shutil.copyfile(file.locate(), folder / f"{name}-{label}.txt")
     for file in Path(sys.base_prefix).glob("lib/t[ck]*.*/license.terms"):
         shutil.copyfile(file, folder / f"{file.parent.name}.txt")
 

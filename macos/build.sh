@@ -23,6 +23,12 @@ fetch_verified 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739
     "$assets/tiny.en.bin" c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b
 fetch_verified 'https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE' \
     "$assets/Licenses/Whisper.txt" b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d
+fetch_verified 'https://raw.githubusercontent.com/tcltk/tcl/core-8-6-16/license.terms' \
+    "$assets/Licenses/Tcl.txt" c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16
+fetch_verified 'https://raw.githubusercontent.com/tcltk/tk/core-8-6-16/license.terms' \
+    "$assets/Licenses/Tk.txt" 2cde822b93ca16ae535c954b7dfe658b4ad10df2a193628d1b358f1765e8b198
+fetch_verified 'https://raw.githubusercontent.com/ronaldoussoren/pyobjc/v13.1/pyobjc-core/License.txt' \
+    "$assets/Licenses/PyObjC.txt" 0ca04b07928d4872b9d9bb22187ca0426dd8bfab08f26eada0999a71dc81aaff
 
 tar -xzf "$assets/whisper.tar.gz" -C "$assets"
 src="$assets/whisper.cpp-1.9.6"

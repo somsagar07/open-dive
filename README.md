@@ -8,6 +8,8 @@ A local, MIT-licensed computer assistant inspired by [OpenAI’s Skydive announc
 
 ## Start here
 
+**macOS 14 or newer** · Download [Open Dive for Apple Silicon](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-arm64.zip) or [Open Dive for Intel](https://github.com/somsagar07/open-dive/releases/download/v0.3.0-macos/Open-Dive-macOS-x86_64.zip). The menu bar app includes offline English voice. Open **Mac Setup** for local Ollama models and permissions. These preview builds are ad hoc signed and have no Apple notarization. See the [Mac installation guide](docs/macOS.md).
+
 From this directory, run `./run.sh` and visit [Open Dive](http://127.0.0.1:8734). Use `./run.sh --port 9010` to choose a different port. The launcher prefers the project’s `.venv`. On Windows, use `run.cmd` or `python -m opendive serve`.
 
 Try **Create a folder named Trip, then open Notes**. You can click any dock icon and use the apps manually. Click the microphone once to record and again to end recording. Review the transcript before sending. Use the model menu above the chat to switch models.
@@ -72,13 +74,13 @@ Desktop actions include a click, one line of typing, scrolling, navigation keys 
 
 ### Platform setup
 
-Install `requirements.txt` with a Tk-enabled Python and choose a vision model. The sandbox works without desktop permissions.
+For source installs, use a Tk-enabled Python, install the dependencies for your platform and choose a vision model. The sandbox works without desktop permissions.
 
 - **Linux X11**, tested on a disposable Xvfb display. Use Pillow with XCB support and install `python3-tk` on Ubuntu if needed. Wayland sessions use the sandbox.
 - **Windows**, experimental. Use `py -m venv .venv`, `.venv\Scripts\python -m pip install -r requirements.txt` and `run.cmd`. Use a non-elevated target app on the primary monitor.
-- **macOS**, experimental. Use the virtual environment steps above. Enable Screen Recording, Accessibility and Input Monitoring for the launching terminal or Python process in Privacy & Security, then relaunch. Use the primary display. Function keys may need Fn.
+- **macOS**. The [Mac setup guide](docs/macOS.md) covers the menu bar app, source installs, Apple Silicon acceleration and permission checks. Use the primary display. Function keys may need Fn.
 
-Windows and macOS have mocked platform tests. Hardware testing is pending on both.
+The Mac workflow builds and exercises the archives on Apple Silicon and Intel. Desktop input with live macOS privacy grants still needs manual testing. Windows has mocked platform tests.
 
 The panel captures the whole X11 display, which may span monitors, or the primary screen on Windows and macOS. The model sees a resized copy. Screens and recordings stay in memory. Preferences and the latest browser benchmark are in local storage. A log export may contain task text. The service binds to loopback and checks Host, Origin and a per-process request token. Use it on a trusted single-user workstation. Keep the port private.
 
