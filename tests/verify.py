@@ -110,8 +110,10 @@ def browser(url, output, writer_model=None):
         chrome=p.chromium.launch(channel="chrome",headless=True,args=options)
         try:
             from tests.mac_ui import check_setup
+            from tests.routine_ui import check_routines
             output.mkdir(exist_ok=True, parents=True)
             check_setup(chrome, url, output)
+            check_routines(chrome, url, output)
             page=chrome.new_page(viewport={"width":1440,"height":900})
             errors=[]
             page.on("pageerror",lambda err: errors.append(str(err)))

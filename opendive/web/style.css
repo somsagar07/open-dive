@@ -355,6 +355,11 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 .assist-settings p {font-size:13px}
 .assist-settings textarea,.assist-settings select {border:1px solid var(--line);padding:9px;background:#fafbff;border-radius:8px}
 .assist-settings textarea:focus {outline:2px solid var(--accent)}
+#r-mask{height:112px;border-radius:8px;position:relative;background:#181f31;overflow:hidden}
+#r-mask span{position:absolute;display:grid;place-items:center;background:#eeeaff;color:#5046a8;font-size:12px;overflow:hidden;white-space:nowrap}
+.r-margins{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.r-margins label{font-size:13px;text-transform:capitalize}
+.r-margins input{padding:5px;border:1px solid var(--line);border-radius:6px;width:58px}
 #colorPreview {border-left:5px solid;border-radius:7px;padding:12px;margin-top:12px}
 #annotationTools {display:flex;gap:5px;justify-content:center;margin:8px auto 12px}
 #annotationTools button {color:white;font-size:12px;padding:7px;background:#ffffff29;border-radius:8px}

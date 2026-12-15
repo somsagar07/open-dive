@@ -128,6 +128,11 @@ class Panel:
         self.description.configure(
             text=pairing
             + " The screen is sampled locally.\n\n"
+            + {
+                "full": "",
+                "window": "Model view · active window only\n",
+                "trim": "Model view · active window with margins\n",
+            }[self.options["view"]]
             + MODES[self.mode]
             + "\n\nF8 pauses or resumes. Esc stops."
         )
@@ -266,7 +271,7 @@ class Panel:
             return
         if cmd == "refresh" and self.phase in ("answer", "watching"):
             self.clear_markers()
-            self.previous = self.original
+            self.previous = self.visible
             self.phase = "switching"
             self.later(280, self.capture)
             return
@@ -408,7 +413,7 @@ class Panel:
             elif time.monotonic() >= self.watch_deadline:
                 self.pause("No change detected in 60 seconds.")
             elif not control.unchanged(self.original, self.screen.grab()):
-                self.previous = self.original
+                self.previous = self.visible
                 self.capture()
         if (
             self.phase in ("thinking", "checking", "settling")
@@ -438,6 +443,10 @@ class Panel:
         self.epoch += 1
         self.scene_changed = False
         self.original = self.latest = self.screen.grab()
+        if self.options["view"] != "full" and self.screen.window() != window:
+            self.pause("The active window changed during capture. No frame sent.")
+            return
+        self.visible = assistance.model_view(self.original, window, self.options)
         if (
             self.mode == "ask"
             and self.previous is None
@@ -449,7 +458,7 @@ class Panel:
                 event="Watching for a screen change for up to 60 seconds. F7 to compare now."
             )
             return
-        image = assistance.resize(self.original, self.options["detail"])
+        image = assistance.resize(self.visible, self.options["detail"])
         prev = (
             encode(assistance.resize(self.previous, "fast"))
             if self.previous is not None and self.mode == "ask"
@@ -525,6 +534,11 @@ class Panel:
             self.review(control.validate(action), msg.get("hint", ""))
 
     def review(self, action, hint=""):
+        if self.options["view"] != "full" and action["action"] in ("click", "drag"):
+            box = assistance.model_bounds(self.active, self.original.size, self.options)
+            if not native.within((self.active[0], box), action, self.original.size):
+                self.pause("Target outside the model view. No input sent.")
+                return
         self.action = action
         self.summary = describe(action, self.original.size)
         description = self.summary + ("\n" + hint if hint else "")
@@ -656,6 +670,16 @@ class Panel:
         ):
             return
         fresh = self.screen.grab()
+        if self.options["view"] != "full":
+            box = assistance.model_bounds(self.active, fresh.size, self.options)
+            if not native.within(
+                (self.active[0], box),
+                self.action,
+                fresh.size,
+                mouse.Controller().position,
+            ):
+                self.pause("Input outside the model view. No input sent.")
+                return
         if self.active != self.screen.window() or not native.within(
             self.active, self.action, fresh.size, mouse.Controller().position
         ):

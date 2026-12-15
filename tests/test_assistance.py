@@ -165,3 +165,48 @@ class MeasurementTests(TestCase):
         self.assertEqual(a.style_command("Set text color to blue"), {"ink": "blue"})
         self.assertEqual(a.style_command("Write a note saying clear my drawings"), {})
         self.assertEqual(a.style_command("Remove my files"), {})
+
+
+class ViewTests(TestCase):
+    def test_hidden_region_never_contributes_to_downsampled_pixels(self):
+        opts = a.settings(
+            {"view": "trim", "left": 25, "top": 10, "bottom": 20, "right": 5}
+        )
+        self.assertEqual(opts.get("view"), "trim")
+        images = []
+        for shade in ("blue", "white"):
+            img = Image.new("RGB", (1600, 1000), shade)
+            img.paste("red", (400, 180, 960, 740))
+            full = a.model_view(img, (1, (200, 100, 1000, 900)), opts)
+            self.assertEqual(full.size, img.size)
+            self.assertEqual(full.getbbox(), (400, 180, 960, 740))
+            self.assertEqual(full.getpixel((400, 180)), (255, 0, 0))
+            images.append(a.resize(full, "fast").tobytes())
+        self.assertEqual(images[0], images[1])
+
+    def test_invalid_limits_never_widen_to_full_display(self):
+        for invalid in (
+            {"view": "other"},
+            {"view": "trim", "right": True},
+            {"view": "trim", "left": -1},
+            {"view": "trim", "top": 80, "bottom": 25},
+        ):
+            with self.assertRaises(ValueError):
+                a.settings(invalid)
+        for frame in (None, (1, (300, 450, 400, 600)), (4, (50, 50, 20, 30))):
+            with self.assertRaises(ValueError):
+                a.model_view(
+                    Image.new("RGB", (100, 100)), frame, a.settings({"view": "window"})
+                )
+
+    def test_visible_area_preserves_native_coordinates(self):
+        options = a.settings({"view": "window", "left": 30})
+        self.assertEqual(options.get("view"), "window")
+        box = a.model_bounds((2, (-50, 40, 200, 120)), (300, 100), options)
+        self.assertEqual(box, (0, 40, 200, 100))
+        self.assertFalse(
+            native.within((2, box), dict(action="click", x=800, y=700), (300, 100))
+        )
+        self.assertTrue(
+            native.within((2, box), dict(action="click", x=300, y=700), (300, 100))
+        )

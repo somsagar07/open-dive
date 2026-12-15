@@ -31,8 +31,8 @@ app = BUNDLE(
     bundle_identifier="com.github.somsagar07.opendive",
     info_plist={
         "CFBundleDisplayName": "Open Dive",
-        "CFBundleShortVersionString": "0.4.0",
-        "CFBundleVersion": "5",
+        "CFBundleShortVersionString": "0.5.0",
+        "CFBundleVersion": "6",
         "NSMicrophoneUsageDescription": "Transcribe your voice locally when you start listening in the command panel.",
         "LSMinimumSystemVersion": "14.0",
         "LSUIElement": True,

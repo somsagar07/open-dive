@@ -1,4 +1,5 @@
 const paths = {
+ layers:'M3 7l9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4',
  screen:'M3 4h18v13H3z M8 21h8m-4-4v4',
  box:'M12 2 2.8 7v10l9.2 5 9.2-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9.2 5',
  chart:'M4 4v16h16 M9 15v-4m5 4V5m5 10V8',

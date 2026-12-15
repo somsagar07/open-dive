@@ -65,6 +65,13 @@ def self_test(url, wave_path):
     assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
     assert cfg["reference"] and cfg["writer"]
     assert cfg["capabilities"] and cfg["groups"]
+    first=cfg["routines"][0]
+    assert get("/routines.js") and get("/routines.css")
+    trial={"routine":first["routine"],"values":first["examples"][0]}
+    preview=post("routine/preview",dict(state=cfg["state"],**trial))
+    assert preview["frames"][-1]["state"]["folders"]==["Atlas"]
+    assert post("routine/judge",dict(model="rules",**trial))["passed"]
+    print("PASS Mac routine preview and model comparison",flush=True)
     assert post("mac/model", {})["state"] == "idle"
     from opendive import benchmark
     reference = cfg["reference"]

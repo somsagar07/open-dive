@@ -7,6 +7,7 @@
 <title>Open Dive · Workspace</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="routines.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -17,6 +18,7 @@
       <a href="#workspace"><i data-icon="screen"></i>Workspace</a>
       <a href="#models"><i data-icon="box"></i>Models</a>
       <a href="#benchmarks"><i data-icon="chart"></i>Benchmarks</a>
+      <a href="#routines"><i data-icon="layers"></i>Routines</a>
     </nav>
     <div class="row tools"><span class="connection"><b class="dot"></b><span id="connection">Connecting</span></span><button class="icon" title="Settings" id="settings"><i data-icon="gear"></i></button></div>
   </div>
@@ -27,6 +29,7 @@
     <div class="panel-head">
       <button id="mode" class="row" aria-haspopup="dialog"><i data-icon="screen"></i><span>Sandbox desktop</span><i data-icon="down"></i></button>
       <div class="row">
+        <button id="teach" title="Record a sandbox routine">Teach</button>
         <button id="undo" class="icon" hidden title="Undo last change"><i data-icon="undo"></i></button>
         <button id="reset" class="icon" title="Reset sandbox"><i data-icon="refresh"></i></button>
         <div class="sep"></div>
@@ -95,6 +98,7 @@
 </section>
 <section id="models" class="page" hidden></section>
 <section id="benchmarks" class="page" hidden></section>
+<section id="routines" class="page" hidden></section>
 </main>
 <dialog id="modal"><div id="modalContent"></div></dialog>
 <div role="status" id="toast" hidden></div>

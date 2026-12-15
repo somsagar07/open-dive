@@ -1,0 +1,67 @@
+{
+  "created": "2026-12-15T08:21:53.809858+00:00",
+  "results": [
+    {
+      "view": "window",
+      "case": "initial frame",
+      "passed": true,
+      "width": 800,
+      "height": 600
+    },
+    {
+      "view": "window",
+      "case": "prior frame in comparison",
+      "passed": true,
+      "width": 693,
+      "height": 520
+    },
+    {
+      "view": "window",
+      "case": "current frame in comparison",
+      "passed": true,
+      "width": 800,
+      "height": 600
+    },
+    {
+      "view": "window",
+      "case": "blocked hidden click",
+      "passed": true
+    },
+    {
+      "view": "window",
+      "case": "blocked hidden drag",
+      "passed": true
+    },
+    {
+      "view": "trim",
+      "case": "initial frame",
+      "passed": true,
+      "width": 800,
+      "height": 600
+    },
+    {
+      "view": "trim",
+      "case": "prior frame in comparison",
+      "passed": true,
+      "width": 693,
+      "height": 520
+    },
+    {
+      "view": "trim",
+      "case": "current frame in comparison",
+      "passed": true,
+      "width": 800,
+      "height": 600
+    },
+    {
+      "view": "trim",
+      "case": "blocked hidden click",
+      "passed": true
+    },
+    {
+      "view": "trim",
+      "case": "blocked hidden drag",
+      "passed": true
+    }
+  ]
+}

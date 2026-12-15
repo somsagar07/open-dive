@@ -3,9 +3,11 @@ import {landscape} from './scene.js';
 import {benchmarks} from './benchmarks.js';
 import {voice,liveVoice} from './voice.js';
 import {macSetup} from './mac.js';
+import {routines} from './routines.js';
 import {bindSettings,firstClause,forget,isStyle,options,remember,settingsHTML,spokenApps} from './assistance.js';
 
 let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
+let teaching=null, recorded=null;
 const wait = ms => new Promise(resolve=>setTimeout(resolve, ms));
 const getModel = id=>cfg.models.find(m=>m.id===id);
 const last = id=>localStorage.getItem('dive-'+id);
@@ -126,26 +128,76 @@ function record(text) {
 function status(){
  $('#count').textContent=count+' action'+(count===1?'':'s');
  $('#latency').textContent=(latency/1000).toFixed(2)+' s';
- $('#undo').hidden=!stack.length||computer||!!run;
+ $('#undo').hidden=!stack.length||computer||!!run||teaching?.length===0;
+ $('#undo').title=stack.at(-1)?.routine?'Undo entire routine':'Undo last change';
+ $('#teach').hidden=computer;
+ $('#teach').classList.toggle('recording',!!teaching);
+ $('#teach').textContent=teaching?(teaching.length?'Finish · '+teaching.length:'Cancel'):'Teach';
+ $('#teach').title=teaching?'Finish recording sandbox actions':'Record a sandbox routine';
  $('#status').textContent=run?(run.paused?'Paused':'Running'):'Ready';
  $('#status').previousElementSibling.classList.toggle('active',!!run);
 }
+function checkpoint(meta){
+ stack.push({state,...meta});if(stack.length>60)stack.shift();
+}
 function apply(frame){
- stack.push(state);if(stack.length>60)stack.shift();
+ const captured=!!teaching&&frame.action[0]!=='answer'&&teaching.length<10;
+ checkpoint({captured});
+ if(captured)teaching.push(frame.action);
+ if(captured&&teaching.length===10)toast('Recorded 10 steps. Finish to edit this routine. Further steps are skipped.');
  state=frame.state;count++;record(frame.message);drawWindow();status();
 }
 async function manual(action){
  endPreview();
  if(run)stop();
- try{apply(await api('step',{state,action}))}catch(e){toast(e.message);drawWindow()}
+ const before=state;
+ try{
+   const frame=await api('step',{state,action});
+   if(before===state&&!computer&&!run)apply(frame);
+ }catch(e){toast(e.message);drawWindow()}
 }
-$('#undo').onclick=()=>{if(stack.length){state=stack.pop();record('Undid previous action');drawWindow();status()}};
+$('#undo').onclick=()=>{
+ if(!stack.length||computer||run)return;
+ endPreview();
+ const saved=stack.pop();
+ state=saved.state;
+ if(teaching&&saved.captured)teaching.pop();
+ const text=saved.routine?'Undid routine · '+saved.routine:'Undid previous action';
+ if(saved.routine)message(text,'muted');
+ record(text);drawWindow();status();
+};
+function startTeaching(){
+ if(run||recording.active())return toast('Finish the current task or dictation first.');
+ live.stop();endPreview();
+ if(computer)mode(false);
+ teaching=[];status();location.hash='workspace';
+ toast('Recording up to 10 sandbox steps. Use the apps or send a command, then choose Finish.');
+}
+$('#teach').onclick=()=>{
+ if(!teaching)return startTeaching();
+ if(run)return toast('Pause and stop the task before finishing the recording.');
+ if(teaching.length)recorded=teaching;
+ teaching=null;status();
+ if(recorded)location.hash='routines';
+ else toast('Recording cancelled.');
+};
+function replay(before,frames,name){
+ if(run||teaching||recording.active()||state!==before)throw new Error('The workspace changed. Stop any active task and preview again.');
+ if(computer)mode(false);
+ checkpoint({routine:name});
+ state=frames.at(-1).state;
+ count+=frames.length;
+ const summary=name+' · '+frames.length+' steps applied. Undo restores the whole sandbox.';
+ for(const f of frames)record(f.message);
+ message(summary);drawWindow();status();location.hash='workspace';
+}
 $('#log').onclick=()=>{
  modal('Activity log',log.length?`<div class="events">${log.map(row=>`<div><small>${esc(row.time)}</small><span>${esc(row.text)}</span></div>`).join('')}</div><button id="download" class="secondary">${icon('download')}Export JSON</button>`:'<p>Run a task or use the sandbox apps to see activity here.</p>');
  if($('#download'))$('#download').onclick=()=>download('open-dive-activity.json',log);
 };
 function reset(){
  live.stop();
+ teaching=recorded=null;
  forget();
  if(run)stop();
  state=structuredClone(cfg.state);stack=[];log=[];latency=count=0;
@@ -343,6 +395,7 @@ function setupMac(){
 }
 function mode(next){
  if(next===computer)return;
+ if(teaching)return toast('Finish the sandbox recording before switching desktops.');
  if(next&&(!cfg.native||!cfg.models.some(m=>m.vision))){
    if(cfg.macOS&&cfg.native)return setupMac();
    modal('Desktop setup',`<p>Computer control needs Linux X11, Windows or macOS, Tk, Pillow, pynput and a local vision model. See the README for setup.</p><a class="text-link" data-dismiss href="#models">View models →</a>`);return;
@@ -410,13 +463,22 @@ function route(){
  if(quick)$('#prompt').focus();
  const mac=cfg.macOS&&location.hash==='#mac-setup';
  if(mac)history.replaceState(null,'','#workspace');
- const page=['models','benchmarks'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
+ const page=['models','benchmarks','routines'].includes(location.hash.slice(1))?location.hash.slice(1):'workspace';
  if(page!=='workspace')live.stop();
  for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!==page;
  for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash==='#'+page);
  document.title='Open Dive · '+page[0].toUpperCase()+page.slice(1);
  if(page==='models')modelsPage();
  if(page==='benchmarks')benchmarks(cfg,model);
+ if(page==='routines'){
+   if(teaching){
+     if(run){location.hash='workspace';return toast('Stop the task before finishing this recording.')}
+     if(teaching.length)recorded=teaching;
+     teaching=null;status();
+   }
+   routines(cfg,{startTeaching,state:()=>state,replay},recorded);
+   recorded=null;
+ }
  if(mac)setupMac();
 }
 window.onhashchange=route;

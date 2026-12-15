@@ -1,6 +1,7 @@
 """Local preferences, recent context and the read-only screen protocol."""
 
 import json
+import math
 import re
 
 from . import models, sandbox, vision
@@ -43,6 +44,7 @@ def settings(data=None):
         ("color", COLORS, "rose"),
         ("ink", COLORS, "white"),
         ("background", COLORS, "black"),
+        ("view", ("full", "window", "trim"), "full"),
     ):
         value = data.get(key, default)
         if not isinstance(value, str) or value not in values:
@@ -65,7 +67,46 @@ def settings(data=None):
     if type(paired) is not bool:
         raise ValueError("Invalid window pairing.")
     out["paired"] = paired
+    for side in ("left", "right", "top", "bottom"):
+        margin = data.get(side, 0)
+        if type(margin) is not int or not 0 <= margin <= 45:
+            raise ValueError(
+                "Window margins must be whole percentages between 0 and 45."
+            )
+        out[side] = margin
     return out
+
+
+def model_bounds(window, size, options):
+    """Round inward. Negative coordinates can occur at the edge of a display."""
+    if options["view"] == "full":
+        return 0, 0, *size
+    if not window:
+        raise ValueError("Cannot determine the active window.")
+    x, y, right, bottom = window[1]
+    if options["view"] == "trim":
+        w, h = right - x, bottom - y
+        x += w * options["left"] / 100
+        right -= w * options["right"] / 100
+        y += h * options["top"] / 100
+        bottom -= h * options["bottom"] / 100
+    x, y = max(0, math.ceil(x)), max(0, math.ceil(y))
+    right, bottom = min(size[0], math.floor(right)), min(size[1], math.floor(bottom))
+    if x >= right or y >= bottom:
+        raise ValueError("No visible area. Keep the window on the primary display.")
+    return x, y, right, bottom
+
+
+def model_view(image, window, options):
+    """Mask before resizing or encoding so edge pixels cannot pick up hidden content."""
+    if options["view"] == "full":
+        return image
+    from PIL import Image
+
+    box = model_bounds(window, image.size, options)
+    masked = Image.new("RGB", image.size)
+    masked.paste(image.crop(box), box)
+    return masked
 
 
 def context(options):

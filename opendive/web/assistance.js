@@ -2,7 +2,7 @@ import {$,esc,toast} from './ui.js';
 
 const storageKey='dive-assistance';
 const defaults={pace:'balanced',detail:'full',color:'rose',ink:'white',background:'black',
-  instructions:'',paired:false,early:true,remember:true};
+  instructions:'',paired:false,early:true,remember:true,view:'full',left:0,right:0,top:0,bottom:0};
 let preferences={...defaults};
 try { preferences={...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}; } catch {}
 const recent={sandbox:[],desktop:[]};
@@ -56,6 +56,12 @@ export function settingsHTML(){
   <h3>Desktop controls</h3>
   ${select('pace','Action speed',{deliberate:'Deliberate',balanced:'Balanced',fast:'Fast'})}
   ${select('detail','Screen detail',{full:'Full · 1400 px',fast:'Fast · 800 px'})}
+  ${select('view','Model view',{full:'Full display',window:'Active window',trim:'Window with margins'})}
+  <div id="r-privacy" hidden>
+    <div id="r-mask"><span>Visible to model</span></div>
+    <div class="r-margins">${['top','bottom','left','right'].map(k=>`<label>${k} %<input type="number" min="0" max="45" value="${Number(preferences[k])}" data-pref="${k}"></label>`).join('')}</div>
+  </div>
+  <p id="r-view-note" hidden>The panel captures the screen locally, then blacks out everything outside this rectangle before sending images to the model. Overlapping windows and alerts inside it remain visible. This setting does not restrict keyboard actions.</p>
   ${check('paired','Pair two windows in Review or Auto')}
   <p>Choose A and B in the native panel. Switching windows and dragging require review. A smaller image may miss fine details.</p>
   <h3>On-screen guidance</h3>
@@ -67,6 +73,9 @@ export function settingsHTML(){
 }
 export function bindSettings(clear){
   const preview=()=>{
+    $('#r-privacy').hidden=preferences.view!=='trim';
+    $('#r-view-note').hidden=preferences.view==='full';
+    $('#r-mask span').style.inset=['top','right','bottom','left'].map(k=>Number(preferences[k])+'%').join(' ');
     const resolve=color=>color==='rose'?'#ff315c':color;
     Object.assign($('#colorPreview').style,{color:resolve(preferences.ink),backgroundColor:resolve(preferences.background),borderColor:resolve(preferences.color)});
   };
@@ -74,7 +83,11 @@ export function bindSettings(clear){
   for(const field of document.querySelectorAll('[data-pref]')){
     field.oninput=()=>{
       const key=field.dataset.pref;
-      const value=field.type==='checkbox'?field.checked:field.value.replace(/\s+/g,' ').trim();
+      let value=field.type==='checkbox'?field.checked:field.value.replace(/\s+/g,' ').trim();
+      if(field.type==='number'){
+        value=Math.min(45,Math.max(0,Math.round(Number(value))));
+        if(field.value!=='')field.value=value;
+      }
       if((key==='ink'&&value===preferences.background)||(key==='background'&&value===preferences.ink)){
         field.value=preferences[key];toast('Choose different text and background colors.');return;
       }

@@ -1,0 +1,6840 @@
+{
+  "created": "2026-12-15T08:12:33.835252+00:00",
+  "platform": "Linux",
+  "packages": {
+    "torch": "2.11.0",
+    "transformers": "5.5.0"
+  },
+  "models": [
+    {
+      "id": "Qwen/Qwen3-1.7B",
+      "name": "Qwen3 1.7B",
+      "vision": false,
+      "provider": "Transformers",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    {
+      "id": "Qwen/Qwen3-0.6B",
+      "name": "Qwen3 0.6B",
+      "vision": false,
+      "provider": "Transformers",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    {
+      "id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "name": "SmolLM2 1.7B",
+      "vision": false,
+      "provider": "Transformers",
+      "revision": "31b70e2e869a7173562077fd711b654946d38674"
+    },
+    {
+      "id": "microsoft/Phi-4-mini-instruct",
+      "name": "Phi-4 Mini",
+      "vision": false,
+      "provider": "Transformers",
+      "revision": "cfbefacb99257ffa30c83adab238a50856ac3083"
+    },
+    {
+      "id": "Qwen/Qwen3-VL-2B-Instruct",
+      "name": "Qwen3 VL 2B",
+      "vision": true,
+      "provider": "Transformers",
+      "revision": "89644892e4d85e24eaac8bacfd4f463576704203"
+    },
+    {
+      "id": "Qwen/Qwen3-VL-4B-Instruct",
+      "name": "Qwen3 VL 4B",
+      "vision": true,
+      "provider": "Transformers",
+      "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+    },
+    {
+      "id": "Qwen/Qwen3-VL-8B-Instruct",
+      "name": "Qwen3 VL 8B",
+      "vision": true,
+      "provider": "Transformers",
+      "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+    },
+    {
+      "id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "name": "SmolVLM2 500M",
+      "vision": true,
+      "provider": "Transformers",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad"
+    },
+    {
+      "id": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "name": "LLaVA OneVision 7B",
+      "vision": true,
+      "provider": "Transformers",
+      "revision": "0d50680527681998e456c7b78950205bedd8a068"
+    }
+  ],
+  "starters": [
+    {
+      "routine": {
+        "version": 1,
+        "name": "Project kickoff",
+        "request": "Create a folder named \"{{project}}\", then add a task called \"Plan {{project}}\", then open Notes.",
+        "steps": [
+          [
+            "folder",
+            "{{project}}"
+          ],
+          [
+            "task",
+            "Plan {{project}}"
+          ],
+          [
+            "open",
+            "Notes"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "project": "Atlas"
+        },
+        {
+          "project": "Spring Fair"
+        },
+        {
+          "project": "Studio 42"
+        },
+        {
+          "project": "Café tour"
+        }
+      ]
+    },
+    {
+      "routine": {
+        "version": 1,
+        "name": "Meeting follow-up",
+        "request": "Save the note \"Meet {{person}} on {{day}}\". Then add the task \"Send agenda to {{person}}\".",
+        "steps": [
+          [
+            "note",
+            "Meet {{person}} on {{day}}"
+          ],
+          [
+            "task",
+            "Send agenda to {{person}}"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "person": "Jules",
+          "day": "Friday"
+        },
+        {
+          "person": "Priya",
+          "day": "Tuesday"
+        },
+        {
+          "person": "Bo Chen",
+          "day": "Monday"
+        },
+        {
+          "person": "Ana",
+          "day": "March 4"
+        }
+      ]
+    },
+    {
+      "routine": {
+        "version": 1,
+        "name": "Trip checklist",
+        "request": "Add two tasks in order, \"Pack {{item}}\" and \"Check tickets\". Mark only the first one done.",
+        "steps": [
+          [
+            "task",
+            "Pack {{item}}"
+          ],
+          [
+            "task",
+            "Check tickets"
+          ],
+          [
+            "complete",
+            "Pack {{item}}"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "item": "charger"
+        },
+        {
+          "item": "walking shoes"
+        },
+        {
+          "item": "notebook"
+        },
+        {
+          "item": "USB cable"
+        }
+      ]
+    },
+    {
+      "routine": {
+        "version": 1,
+        "name": "Focus session",
+        "request": "Set the wallpaper to {{theme}}, save the note \"Focus on {{topic}}\", then close the window.",
+        "steps": [
+          [
+            "wallpaper",
+            "{{theme}}"
+          ],
+          [
+            "note",
+            "Focus on {{topic}}"
+          ],
+          [
+            "close",
+            "desktop"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "theme": "Dawn",
+          "topic": "writing"
+        },
+        {
+          "theme": "Twilight",
+          "topic": "planning"
+        },
+        {
+          "theme": "Sunset",
+          "topic": "chapter 3"
+        },
+        {
+          "theme": "Twilight",
+          "topic": "the demo"
+        }
+      ]
+    },
+    {
+      "routine": {
+        "version": 1,
+        "name": "Quick estimate",
+        "request": "Save a note saying \"{{item}} estimate\", then calculate {{count}} * {{rate}} and leave Calculator open.",
+        "steps": [
+          [
+            "note",
+            "{{item}} estimate"
+          ],
+          [
+            "calculate",
+            "{{count}} * {{rate}}"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "item": "Printing",
+          "count": "24",
+          "rate": "3"
+        },
+        {
+          "item": "Badges",
+          "count": "30",
+          "rate": "4.5"
+        },
+        {
+          "item": "Lunch",
+          "count": "12",
+          "rate": "18"
+        },
+        {
+          "item": "Pens",
+          "count": "25",
+          "rate": "1.25"
+        }
+      ]
+    },
+    {
+      "routine": {
+        "version": 1,
+        "name": "Review queue",
+        "request": "Add the task \"Review {{draft}}\", complete it, add \"Check references\", then reopen the first task and open Files.",
+        "steps": [
+          [
+            "task",
+            "Review {{draft}}"
+          ],
+          [
+            "complete",
+            "Review {{draft}}"
+          ],
+          [
+            "task",
+            "Check references"
+          ],
+          [
+            "reopen",
+            "Review {{draft}}"
+          ],
+          [
+            "open",
+            "Files"
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "draft": "outline"
+        },
+        {
+          "draft": "Section A"
+        },
+        {
+          "draft": "May report"
+        },
+        {
+          "draft": "draft 2"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 168.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 186.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 218.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 231.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 185.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 184.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 187.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 187.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ]
+      ],
+      "ms": 179.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 198.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ]
+      ],
+      "ms": 179.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack USB cable"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack USB cable"
+        ]
+      ],
+      "ms": 195.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 186.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on planning"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 186.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 203.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 197.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ]
+      ],
+      "ms": 154.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ]
+      ],
+      "ms": 177.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ]
+      ],
+      "ms": 171.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ]
+      ],
+      "ms": 186.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 253.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 288.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 279.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "Qwen/Qwen3-1.7B",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "Review draft 2"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 305.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 202.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 216.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 220.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 232.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 232.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 235.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 239.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 239.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ]
+      ],
+      "ms": 191.4,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack charger",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Pack charger",
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 207.7,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack walking shoes",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Pack walking shoes",
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ]
+      ],
+      "ms": 190.5,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack USB cable"
+        ],
+        [
+          "complete",
+          "Pack USB cable"
+        ]
+      ],
+      "ms": 211.4,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 253.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on planning"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 248.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 266.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 254.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24 * 3"
+        ]
+      ],
+      "ms": 203.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30 * 4.5"
+        ]
+      ],
+      "ms": 231.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12 * 18"
+        ]
+      ],
+      "ms": 224.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25 * 1.25"
+        ]
+      ],
+      "ms": 240.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 345.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 280.5,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review Section A",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Review Section A",
+              "done": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 280.2,
+      "passed": false,
+      "differences": {
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review May report",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": [
+            {
+              "text": "Review May report",
+              "done": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "Qwen/Qwen3-0.6B",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "complete"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 283.4,
+      "passed": false,
+      "error": "No matching task to complete.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review draft 2",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "note",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 153.8,
+      "passed": false,
+      "differences": {
+        "notes": {
+          "expected": [],
+          "actual": [
+            "Plan Atlas"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Atlas",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "note",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 158.2,
+      "passed": false,
+      "differences": {
+        "notes": {
+          "expected": [],
+          "actual": [
+            "Plan Spring Fair"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Spring Fair",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "note",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 190.5,
+      "passed": false,
+      "differences": {
+        "notes": {
+          "expected": [],
+          "actual": [
+            "Plan Studio 42"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Studio 42",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "note",
+          "Plan Café tour"
+        ]
+      ],
+      "ms": 208.6,
+      "passed": false,
+      "differences": {
+        "notes": {
+          "expected": [],
+          "actual": [
+            "Plan Café tour"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Café tour",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 146.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [],
+      "ms": 158.3,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Priya on Tuesday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Priya",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [],
+      "ms": 158.4,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Bo Chen on Monday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Bo Chen",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 158.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "reopen",
+          "Check tickets"
+        ]
+      ],
+      "ms": 202.2,
+      "passed": false,
+      "error": "No matching task to reopen.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack charger",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "open",
+          "Tasks"
+        ]
+      ],
+      "ms": 210.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "reopen",
+          "Check tickets"
+        ]
+      ],
+      "ms": 201.8,
+      "passed": false,
+      "error": "No matching task to reopen.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 214.3,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [],
+      "ms": 164.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on writing"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Dawn",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [],
+      "ms": 158.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on planning"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [],
+      "ms": 170.3,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on chapter 3"
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [],
+      "ms": 164.2,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on the demo"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 176.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 189.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 184.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 195.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 195.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review outline",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 202.9,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review Section A",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "First task"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 201.9,
+      "passed": false,
+      "error": "No matching task to complete.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review May report",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 207.9,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review draft 2",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 259.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 273.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 303.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 295.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 257.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 277.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 274.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 274.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 274.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack charger",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 297.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 274.4,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 296.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 285.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [],
+      "ms": 286.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on planning"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 309.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 297.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 275.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 308.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 274.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 297.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 411.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 445.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 525.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "microsoft/Phi-4-mini-instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "Review draft 2"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 559.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 172.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 184.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 256.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 202.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 190.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 190.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 191.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 191.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ]
+      ],
+      "ms": 183.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 200.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ]
+      ],
+      "ms": 185.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack USB cable"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack USB cable"
+        ]
+      ],
+      "ms": 199.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 192.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on planning"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 191.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 209.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 199.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 191.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 229.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 217.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ],
+        [
+          "open",
+          "Calculator"
+        ]
+      ],
+      "ms": 233.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 265.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 291.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 279.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "Review draft 2"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 303.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [],
+      "ms": 915.2,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": ""
+        },
+        "folders": {
+          "expected": [
+            "Atlas"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Atlas",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [],
+      "ms": 783.4,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": ""
+        },
+        "folders": {
+          "expected": [
+            "Spring Fair"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Spring Fair",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [],
+      "ms": 1343.7,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": ""
+        },
+        "folders": {
+          "expected": [
+            "Studio 42"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Studio 42",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [],
+      "ms": 849.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": ""
+        },
+        "folders": {
+          "expected": [
+            "Café tour"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Café tour",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [],
+      "ms": 909.3,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Jules on Friday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Jules",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [],
+      "ms": 988.7,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Priya on Tuesday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Priya",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [],
+      "ms": 895.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Bo Chen on Monday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Bo Chen",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [],
+      "ms": 897.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Meet Ana on March 4"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Ana",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 668.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack charger",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 711.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack walking shoes",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 990.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [],
+      "ms": 696.7,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [],
+      "ms": 1780.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on writing"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Dawn",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [],
+      "ms": 1896.8,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on planning"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [],
+      "ms": 1444.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on chapter 3"
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [],
+      "ms": 790.9,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "notes": {
+          "expected": [
+            "Focus on the demo"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [],
+      "ms": 975.7,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Printing estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "24 * 3",
+          "actual": ""
+        },
+        "result": {
+          "expected": "72",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [],
+      "ms": 1023.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Badges estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "30 * 4.5",
+          "actual": ""
+        },
+        "result": {
+          "expected": "135",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [],
+      "ms": 1005.9,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Lunch estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "12 * 18",
+          "actual": ""
+        },
+        "result": {
+          "expected": "216",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [],
+      "ms": 1036.5,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Pens estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "25 * 1.25",
+          "actual": ""
+        },
+        "result": {
+          "expected": "31.25",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 964.4,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review outline",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 1097.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review Section A",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 924.1,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review May report",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "Qwen/Qwen3-VL-4B-Instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [],
+      "ms": 1045.6,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Files",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review draft 2",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 423.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 465.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 550.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 506.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 486.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 486.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 486.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 487.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ]
+      ],
+      "ms": 465.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 507.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ]
+      ],
+      "ms": 465.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack USB cable"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack USB cable"
+        ]
+      ],
+      "ms": 507.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 486.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on planning"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 487.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 536.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 508.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ]
+      ],
+      "ms": 402.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ]
+      ],
+      "ms": 466.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ]
+      ],
+      "ms": 445.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ]
+      ],
+      "ms": 487.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 652.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 720.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 718.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "Review draft 2"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 779.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ]
+      ],
+      "ms": 101.8,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": "Files"
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Atlas",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ]
+      ],
+      "ms": 92.4,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": "Files"
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Spring Fair",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ]
+      ],
+      "ms": 114.1,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": "Files"
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Studio 42",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ]
+      ],
+      "ms": 105.6,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Notes",
+          "actual": "Files"
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Plan Café tour",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "folder",
+          "Files"
+        ],
+        [
+          "note",
+          "Meet Jules on Friday"
+        ]
+      ],
+      "ms": 142.9,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Notes"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Files"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Jules",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 85.0,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Meet Priya on Tuesday"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Priya",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "folder",
+          "Files"
+        ],
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ]
+      ],
+      "ms": 148.7,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Notes"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Files"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Bo Chen",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 82.8,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Meet Ana on March 4"
+          ],
+          "actual": []
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Send agenda to Ana",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "folder",
+          "Pack charger"
+        ],
+        [
+          "folder",
+          "Check tickets"
+        ]
+      ],
+      "ms": 130.7,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Pack charger",
+            "Check tickets"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack charger",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "folder",
+          "Pack walking shoes"
+        ],
+        [
+          "note",
+          "Check tickets"
+        ]
+      ],
+      "ms": 136.9,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Notes"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Pack walking shoes"
+          ]
+        },
+        "notes": {
+          "expected": [],
+          "actual": [
+            "Check tickets"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack walking shoes",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "folder",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ],
+        [
+          "complete",
+          "Check tickets"
+        ]
+      ],
+      "ms": 214.4,
+      "passed": false,
+      "error": "No matching task to complete.",
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": ""
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack notebook",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "folder",
+          "Pack USB cable"
+        ],
+        [
+          "folder",
+          "Check tickets"
+        ]
+      ],
+      "ms": 136.3,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Tasks",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Pack USB cable",
+            "Check tickets"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Pack USB cable",
+              "done": true
+            },
+            {
+              "text": "Check tickets",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 83.5,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Focus on writing"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Dawn",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 82.0,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Focus on planning"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 81.9,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Focus on chapter 3"
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 82.0,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Focus on the demo"
+          ],
+          "actual": []
+        },
+        "wallpaper": {
+          "expected": "Twilight",
+          "actual": "Sunset"
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "folder",
+          "Files"
+        ],
+        [
+          "note",
+          "Printing estimate"
+        ]
+      ],
+      "ms": 130.3,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": "Notes"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Files"
+          ]
+        },
+        "expression": {
+          "expected": "24 * 3",
+          "actual": ""
+        },
+        "result": {
+          "expected": "72",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 81.6,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": "Files"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "notes": {
+          "expected": [
+            "Badges estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "30 * 4.5",
+          "actual": ""
+        },
+        "result": {
+          "expected": "135",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "folder",
+          "Lunch estimate"
+        ],
+        [
+          "note",
+          "Lunch estimate"
+        ]
+      ],
+      "ms": 143.9,
+      "passed": false,
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": "Notes"
+        },
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Lunch estimate"
+          ]
+        },
+        "expression": {
+          "expected": "12 * 18",
+          "actual": ""
+        },
+        "result": {
+          "expected": "216",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [],
+      "ms": 324.5,
+      "passed": false,
+      "error": "The model did not return valid JSON. Try rephrasing or changing models.",
+      "differences": {
+        "app": {
+          "expected": "Calculator",
+          "actual": ""
+        },
+        "notes": {
+          "expected": [
+            "Pens estimate"
+          ],
+          "actual": []
+        },
+        "expression": {
+          "expected": "25 * 1.25",
+          "actual": ""
+        },
+        "result": {
+          "expected": "31.25",
+          "actual": ""
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 81.4,
+      "passed": false,
+      "differences": {
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review outline",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 81.4,
+      "passed": false,
+      "differences": {
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review Section A",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 81.6,
+      "passed": false,
+      "differences": {
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review May report",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "folder",
+          "Art"
+        ]
+      ],
+      "ms": 80.8,
+      "passed": false,
+      "differences": {
+        "folders": {
+          "expected": [],
+          "actual": [
+            "Art"
+          ]
+        },
+        "tasks": {
+          "expected": [
+            {
+              "text": "Review draft 2",
+              "done": false
+            },
+            {
+              "text": "Check references",
+              "done": false
+            }
+          ],
+          "actual": []
+        }
+      }
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 1,
+      "values": {
+        "project": "Atlas"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Create a folder named \"Atlas\", then add a task called \"Plan Atlas\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Atlas"
+        ],
+        [
+          "task",
+          "Plan Atlas"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 370.7,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 2,
+      "values": {
+        "project": "Spring Fair"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Create a folder named \"Spring Fair\", then add a task called \"Plan Spring Fair\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Spring Fair"
+        ],
+        [
+          "task",
+          "Plan Spring Fair"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 423.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 3,
+      "values": {
+        "project": "Studio 42"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Create a folder named \"Studio 42\", then add a task called \"Plan Studio 42\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Studio 42"
+        ],
+        [
+          "task",
+          "Plan Studio 42"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 475.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Project kickoff",
+      "case": 4,
+      "values": {
+        "project": "Café tour"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Create a folder named \"Café tour\", then add a task called \"Plan Café tour\", then open Notes.",
+      "steps": [
+        [
+          "folder",
+          "Café tour"
+        ],
+        [
+          "task",
+          "Plan Café tour"
+        ],
+        [
+          "open",
+          "Notes"
+        ]
+      ],
+      "ms": 438.8,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 1,
+      "values": {
+        "person": "Jules",
+        "day": "Friday"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save the note \"Meet Jules on Friday\". Then add the task \"Send agenda to Jules\".",
+      "steps": [
+        [
+          "note",
+          "Meet Jules on Friday"
+        ],
+        [
+          "task",
+          "Send agenda to Jules"
+        ]
+      ],
+      "ms": 421.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 2,
+      "values": {
+        "person": "Priya",
+        "day": "Tuesday"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save the note \"Meet Priya on Tuesday\". Then add the task \"Send agenda to Priya\".",
+      "steps": [
+        [
+          "note",
+          "Meet Priya on Tuesday"
+        ],
+        [
+          "task",
+          "Send agenda to Priya"
+        ]
+      ],
+      "ms": 420.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 3,
+      "values": {
+        "person": "Bo Chen",
+        "day": "Monday"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save the note \"Meet Bo Chen on Monday\". Then add the task \"Send agenda to Bo Chen\".",
+      "steps": [
+        [
+          "note",
+          "Meet Bo Chen on Monday"
+        ],
+        [
+          "task",
+          "Send agenda to Bo Chen"
+        ]
+      ],
+      "ms": 420.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Meeting follow-up",
+      "case": 4,
+      "values": {
+        "person": "Ana",
+        "day": "March 4"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save the note \"Meet Ana on March 4\". Then add the task \"Send agenda to Ana\".",
+      "steps": [
+        [
+          "note",
+          "Meet Ana on March 4"
+        ],
+        [
+          "task",
+          "Send agenda to Ana"
+        ]
+      ],
+      "ms": 421.0,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 1,
+      "values": {
+        "item": "charger"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add two tasks in order, \"Pack charger\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack charger"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack charger"
+        ]
+      ],
+      "ms": 583.3,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 2,
+      "values": {
+        "item": "walking shoes"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add two tasks in order, \"Pack walking shoes\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack walking shoes"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack walking shoes"
+        ]
+      ],
+      "ms": 618.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 3,
+      "values": {
+        "item": "notebook"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add two tasks in order, \"Pack notebook\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack notebook"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack notebook"
+        ]
+      ],
+      "ms": 583.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Trip checklist",
+      "case": 4,
+      "values": {
+        "item": "USB cable"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add two tasks in order, \"Pack USB cable\" and \"Check tickets\". Mark only the first one done.",
+      "steps": [
+        [
+          "task",
+          "Pack USB cable"
+        ],
+        [
+          "task",
+          "Check tickets"
+        ],
+        [
+          "complete",
+          "Pack USB cable"
+        ]
+      ],
+      "ms": 618.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 1,
+      "values": {
+        "theme": "Dawn",
+        "topic": "writing"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Set the wallpaper to Dawn, save the note \"Focus on writing\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Dawn"
+        ],
+        [
+          "note",
+          "Focus on writing"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 421.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 2,
+      "values": {
+        "theme": "Twilight",
+        "topic": "planning"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on planning\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on planning"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 420.6,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 3,
+      "values": {
+        "theme": "Sunset",
+        "topic": "chapter 3"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Set the wallpaper to Sunset, save the note \"Focus on chapter 3\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Sunset"
+        ],
+        [
+          "note",
+          "Focus on chapter 3"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 458.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Focus session",
+      "case": 4,
+      "values": {
+        "theme": "Twilight",
+        "topic": "the demo"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Set the wallpaper to Twilight, save the note \"Focus on the demo\", then close the window.",
+      "steps": [
+        [
+          "wallpaper",
+          "Twilight"
+        ],
+        [
+          "note",
+          "Focus on the demo"
+        ],
+        [
+          "close",
+          "desktop"
+        ]
+      ],
+      "ms": 439.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 1,
+      "values": {
+        "item": "Printing",
+        "count": "24",
+        "rate": "3"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save a note saying \"Printing estimate\", then calculate 24 * 3 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Printing estimate"
+        ],
+        [
+          "calculate",
+          "24*3"
+        ]
+      ],
+      "ms": 349.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 2,
+      "values": {
+        "item": "Badges",
+        "count": "30",
+        "rate": "4.5"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save a note saying \"Badges estimate\", then calculate 30 * 4.5 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Badges estimate"
+        ],
+        [
+          "calculate",
+          "30*4.5"
+        ]
+      ],
+      "ms": 404.4,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 3,
+      "values": {
+        "item": "Lunch",
+        "count": "12",
+        "rate": "18"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save a note saying \"Lunch estimate\", then calculate 12 * 18 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Lunch estimate"
+        ],
+        [
+          "calculate",
+          "12*18"
+        ]
+      ],
+      "ms": 385.1,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Quick estimate",
+      "case": 4,
+      "values": {
+        "item": "Pens",
+        "count": "25",
+        "rate": "1.25"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Save a note saying \"Pens estimate\", then calculate 25 * 1.25 and leave Calculator open.",
+      "steps": [
+        [
+          "note",
+          "Pens estimate"
+        ],
+        [
+          "calculate",
+          "25*1.25"
+        ]
+      ],
+      "ms": 421.2,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 1,
+      "values": {
+        "draft": "outline"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add the task \"Review outline\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review outline"
+        ],
+        [
+          "complete",
+          "Review outline"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review outline"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 980.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 2,
+      "values": {
+        "draft": "Section A"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add the task \"Review Section A\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review Section A"
+        ],
+        [
+          "complete",
+          "Review Section A"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review Section A"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 1032.9,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 3,
+      "values": {
+        "draft": "May report"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add the task \"Review May report\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review May report"
+        ],
+        [
+          "complete",
+          "Review May report"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review May report"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 1032.5,
+      "passed": true,
+      "differences": {}
+    },
+    {
+      "routine": "Review queue",
+      "case": 4,
+      "values": {
+        "draft": "draft 2"
+      },
+      "model": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "request": "Add the task \"Review draft 2\", complete it, add \"Check references\", then reopen the first task and open Files.",
+      "steps": [
+        [
+          "task",
+          "Review draft 2"
+        ],
+        [
+          "complete",
+          "Review draft 2"
+        ],
+        [
+          "task",
+          "Check references"
+        ],
+        [
+          "reopen",
+          "Review draft 2"
+        ],
+        [
+          "open",
+          "Files"
+        ]
+      ],
+      "ms": 1087.1,
+      "passed": true,
+      "differences": {}
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4090"
+}
