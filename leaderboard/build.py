@@ -13,6 +13,7 @@ from string import Template
 
 from opendive import benchmark, report
 from opendive.workflows import WORKFLOWS
+from . import measurements
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -307,6 +308,7 @@ def build(out):
 
     created = datetime.fromisoformat(local["created"])
     profiles = dict(model_pages(out, local, rows, created.strftime("%b %d, %Y")))
+    measurements.publish(out, DATA, HERE, URL, REPO, slug, model_icon)
     description = (
         f"Compare {len(names)} open models across {tasks} computer use tasks. "
         "See success rates, latency, GPU memory and step-by-step replays from Open Dive, a local AI desktop assistant."
@@ -328,7 +330,10 @@ def build(out):
     (out / "index.html").write_text(html, encoding="utf-8")
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join(f"<url><loc>{URL}{path}</loc></url>" for path in ["", *profiles])
+        + "".join(
+            f"<url><loc>{URL}{path}</loc></url>"
+            for path in ["", "capabilities/", *profiles]
+        )
         + "</urlset>\n",
         encoding="utf-8",
     )

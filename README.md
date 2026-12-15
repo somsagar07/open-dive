@@ -1,6 +1,6 @@
 # Open Dive
 
-**[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
+**[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Compare capabilities](https://somsagar07.github.io/open-dive/capabilities/) · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
 
 We’re building Open Dive as a lower-cost, open-source alternative to paid AI desktop assistants. The models run on your computer. You can speak or type a request, watch the steps, then switch models and try the same thing again. There’s no subscription or paid API key.
 
@@ -9,6 +9,8 @@ Try this in the sandbox, even before you download a model.
 > Create a folder called Trip, then add a task called Pack charger, then open Notes
 
 You can take over halfway through or undo a mistake. Everything in that temporary desktop disappears when you reload the tab.
+
+With a local vision model, try **My computer → Ask** and say “Circle the Export button.” Open Dive can point things out without clicking. If you want it to take the next step, press **F6** and review the proposed action. You can also [watch for a change or pair two windows](docs/setup.md#desktop-modes-and-controls).
 
 ![Open Dive running a local model in a temporary desktop with a chat panel](docs/workspace.png)
 
@@ -23,6 +25,8 @@ The [leaderboard](https://somsagar07.github.io/open-dive/) lets you look through
 [![Open Dive model leaderboard with workflow success rates, timing and GPU memory](docs/leaderboard.png)](https://somsagar07.github.io/open-dive/)
 
 All nine models tried 80 text tasks. Five vision models also tried 52 screen tasks and four real LibreOffice Writer tasks. Only **2 of 20** Writer documents passed their checks. If you’re trying this on your own desktop, start with a disposable document and review each action.
+
+For a narrower question, try the [capability tests](https://somsagar07.github.io/open-dive/capabilities/). For example, Qwen3 VL 2B read the right number in all four examples but never got it into the other window. [See what the larger models did](https://somsagar07.github.io/open-dive/capabilities/#two-windows). These 268 development attempts and [39 app checks](https://somsagar07.github.io/open-dive/capabilities/#controls) are scored separately.
 
 [How we scored the runs](benchmarks/README.md) · [Writer pilot](benchmarks/writer.md) · [Download the CSV](benchmarks/summary.csv)
 
@@ -48,6 +52,8 @@ In **Benchmarks**, pick a suite, check the models you want and click **Run bench
 python -m opendive benchmark --suite workflows --out results.json
 python -m opendive.report results.json > results.csv
 ```
+
+To test one skill, choose **Benchmarks → Capabilities**, pick a model and click **Run 4 cases**. The [testing notes](benchmarks/capabilities.md) explain each check and how to repeat it.
 
 ## Help improve it
 

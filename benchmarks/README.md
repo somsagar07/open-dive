@@ -4,6 +4,8 @@
 
 We ran the same tasks on nine open-weight models to see where each one gets stuck. The four simulated suites account for **980 attempts**. The [Writer pilot](writer.md) adds **20 attempts** in a real application. Each model gets one scored attempt at each task it can run. We keep separate rankings because text models can’t take the screen tests.
 
+For specific questions such as whether a model can read a change or carry a number into a second window, see the [capability results](https://somsagar07.github.io/open-dive/capabilities/). The [testing notes](capabilities.md) cover 268 additional development attempts and 39 checks of the app itself. They don’t affect these five rankings.
+
 | Suite | Tasks | Models | What earns a pass |
 |---|---:|---:|---|
 | [Basics](https://somsagar07.github.io/open-dive/#sandbox) | 20 | 9 | Leave the entire simulated workspace in the requested state. |

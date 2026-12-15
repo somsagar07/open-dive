@@ -233,3 +233,42 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
   .profiles a { padding:8px; font-size:13px }
   .detail-meta { font-size:12px; gap:6px }
 }
+
+/* Focused model trials and control checks */
+.cap-link {font-size:14px;font-weight:600}
+.mobile-cap {display:none}
+.capabilities .hero {margin-bottom:26px}
+#groups {display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 30px}
+#groups a {font-size:14px;background:white;color:var(--text);padding:8px 13px;border:1px solid var(--line);border-radius:10px}
+#groups a[aria-current] {background:var(--violet);color:#fff;border-color:transparent}
+#groups a:hover {text-decoration:none;border-color:var(--violet)}
+.group-results,#controls {margin:30px 0}
+.group-results .intro {margin:9px 0 18px}
+.capabilities .labels,.capabilities summary {display:grid;grid-template-columns:minmax(100px,1.5fr) 1fr 100px 22px;align-items:center;gap:12px;padding:16px 4px;font-size:14px}
+.capabilities .labels {color:var(--muted);font-size:13px}
+.capabilities .panel details {border-top:1px solid var(--line)}
+.capabilities summary strong {display:flex;align-items:center;gap:10px}
+.capabilities summary .icon {color:var(--violet)}
+.capabilities summary:hover {color:var(--violet)}
+.capabilities summary>span:last-child {color:var(--muted);font-size:18px;text-align:center}
+.capabilities details[open] summary>span:last-child {transform:rotate(45deg)}
+.capabilities .control-report summary {grid-template-columns:1fr auto 22px}
+.capabilities .control-report details:first-child {border-top:0}
+.capabilities .result p {margin:7px 0}
+.capabilities .result small {font-size:13px;color:var(--muted)}
+.capabilities .result pre {margin-bottom:0}
+.capabilities .badge {display:inline-block;margin-right:6px}
+@media(max-width:700px) {
+ .cap-link {font-size:12px}
+ .mobile-cap {display:block;margin-bottom:20px}
+ .capabilities .labels,.capabilities summary {grid-template-columns:minmax(82px,1.5fr) 55px 56px 18px;gap:5px;font-size:13px}
+ .capabilities summary strong {gap:5px}
+ .capabilities summary strong svg {display:none}
+ .capabilities .rate {gap:3px}
+ #groups {gap:6px}
+ #groups a {font-size:13px;padding:6px 10px}
+}
+@media(max-width:480px) {
+ .bar:has(.cap-link) .github {display:none}
+ .cap-link {font-size:14px}
+}

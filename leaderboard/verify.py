@@ -103,14 +103,36 @@ def verify(url, capture):
         plain = browser.new_page(java_script_enabled=False)
         assert plain.goto(url).ok
         assert plain.locator("tbody tr:visible").count() == 2 * models + 3 * vision
-        assert plain.locator(".profiles a").count() == models
+        assert plain.locator(".profiles div a").count() == models
         sitemap = page.request.get(urljoin(url, "sitemap.xml"))
         assert sitemap.ok
         indexed = {
             e.text
             for e in ElementTree.fromstring(sitemap.body()).findall("./{*}url/{*}loc")
         }
-        assert len(indexed) == models + 1 and URL in indexed
+        assert (
+            len(indexed) == models + 2
+            and URL in indexed
+            and URL + "capabilities/" in indexed
+        )
+        capurl = urljoin(url, "capabilities/")
+        assert plain.goto(capurl).ok
+        assert plain.locator(".group-results").count() == 11
+        assert plain.locator(".group-results article").count() == 268
+        assert plain.locator(".control-report article").count() == 39
+        for filename in ("capabilities.json", "controls.json"):
+            resp = page.request.get(urljoin(capurl, filename))
+            assert resp.ok and resp.body() == (DATA / filename).read_bytes()
+        page.goto(capurl)
+        page.locator('#groups a[href="#two-windows"]').click()
+        page.locator("#two-windows details summary").first.click()
+        assert page.locator("#two-windows details[open] article").count() == 4
+        page.locator('nav a[href="#controls"]').click()
+        assert page.locator("#controls").is_visible()
+        for width in (320, 390, 1280):
+            page.set_viewport_size({"width": width, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.set_viewport_size({"width": 1280, "height": 844})
         for model in local["models"]:
             path = f"models/{slug(model['name'])}/"
             assert plain.goto(urljoin(url, path)).ok
@@ -142,7 +164,7 @@ def verify(url, capture):
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 39 control checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 

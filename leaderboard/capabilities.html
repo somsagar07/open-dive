@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desktop agent capability benchmarks | Open Dive</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="${url}capabilities/">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${url}capabilities/">
+  <meta property="og:title" content="What can local desktop agents do?">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="${url}leaderboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script src="groups.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Dive</a>
+      <a class="how" href="$repo/blob/main/benchmarks/capabilities.md">Methodology</a>
+      <a class="github" href="$repo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.1 5 1.2-7-5.1-5 7-1z"/></svg>Star on GitHub
+      </a>
+    </div>
+  </header>
+  <main class="wrap report capabilities">
+    <a class="back" href="../">← Main leaderboard</a>
+    <div class="hero">
+      <div><h1>Capability tests</h1><p>What can a local desktop assistant do?</p></div>
+      <dl class="stats">
+        <div><dt>Models</dt><dd>$models</dd></div>
+        <div><dt>Attempts</dt><dd>$attempts</dd></div>
+        <div><dt>Checks</dt><dd>$checks</dd></div>
+      </dl>
+    </div>
+    <div class="controls">
+      <nav aria-label="Report type"><a href="#custom-instructions">Model results</a><a href="#controls">App controls</a></nav>
+      <a class="how" href="capabilities.csv" download>Download scores ↓</a>
+    </div>
+    <section id="model-results">
+      <p class="intro">Each group has four simulated tasks. We used these examples to improve the prompts. Treat them as development checks. The main leaderboard is scored separately.</p>
+      <div id="groups">$links</div>
+      $sections
+      <p class="intro">$device · $date. Median time sums model inference per attempt. It excludes model loading, input delays and human review. A quick failure can look fast.</p>
+    </section>
+    <section id="controls">
+      <h2>App controls</h2>
+      <p class="intro">$passed of $checks checks passed. These tests used a disposable Linux display, headless Chrome, synthesized English speech and local Whisper. The shortcut checks cover key matching in software. They don’t verify physical Mac input.</p>
+      <div class="panel control-report">$results</div>
+    </section>
+    <section class="about">
+      <div><h2>Reproduce the results</h2><p>Download the <a href="capabilities.csv" download>score table</a>, <a href="capabilities.json" download>model responses</a> or <a href="controls.json" download>control measurements</a>. The code and test instructions are public.</p></div>
+      <a class="github" href="$repo/blob/main/benchmarks/capabilities.md">How to run the tests ↗</a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Open Dive</span><a href="../">Leaderboard</a><a href="$repo">Source code</a></footer>
+</body>
+</html>
