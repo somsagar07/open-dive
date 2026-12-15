@@ -285,6 +285,7 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 .click-marker{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border:3px solid #fa3156;background:#ff3b6544;box-shadow:0 0 0 2px white;border-radius:50%}
 .preview-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px 0;font-size:13px;color:var(--muted)}
 .preview-controls button:first-child svg{transform:rotate(180deg)}
+.replay-step{display:block;width:min(100%,62dvh);margin:12px auto 0;cursor:pointer}
 @media(max-width:820px){
  #benchmarks .score{grid-template-columns:1.5fr 1fr .7fr .75fr 15px}
  #benchmarks .score .tail{display:none}
@@ -386,6 +387,13 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 .quick #welcome p {font-size:13px}
 .quick .monitor .sep {display:none}
 .bench-links,.cap-options {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.long-options{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.long-options label{display:grid;gap:6px;color:var(--muted);font-size:13px;max-width:100%}
+.long-options input,.long-options select{font:inherit;min-width:0;max-width:100%;padding:8px 10px;color:var(--ink);border:1px solid var(--line);border-radius:9px;background:white}
+.long-options small,.long-key{font-size:13px;color:var(--sub);padding-block:9px;line-height:1.55}
+.long-key{margin-bottom:10px}
+.case .checkpoint{display:block;white-space:normal;overflow-wrap:anywhere}
+#live-state{overflow-wrap:anywhere;max-width:100%}
 .cap-options {align-items:end;margin-bottom:12px}
 .cap-options label {display:grid;gap:7px;font-size:13px;color:var(--muted);min-width:0;flex:1 1 190px}
 .cap-options select {min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}

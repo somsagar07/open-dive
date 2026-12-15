@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import io
 import json
 import re
 from collections import Counter, defaultdict
@@ -11,9 +12,10 @@ from pathlib import Path
 from shutil import copyfile
 from string import Template
 
-from opendive import benchmark, report
+from benchmarks import endurance
+from opendive import benchmark, projects, report
 from opendive.workflows import WORKFLOWS
-from . import measurements, routine_page
+from . import endurance_view, measurements, routine_page
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -41,6 +43,14 @@ SUITES = {
         "Writer",
         "Four tasks in LibreOffice Writer on Linux. A grader checks the saved document. This is a small, adapted OSWorld pilot.",
     ),
+    "projects": (
+        "Projects",
+        "Work across apps for 4 to 24 requests. A miss ends the project. The two marathons continue for 32 and 48 requests, keeping every earlier edit.",
+    ),
+    "screen-runs": (
+        "Screen runs",
+        "Give a model one goal for 4 to 20 changing forms. Each form takes at least three clicks. The longest queues need 60 correct clicks.",
+    ),
 }
 WRITER_TASKS = {
     "has_page_numbers_in_footers": "Put page numbers at the bottom left of every page.",
@@ -49,6 +59,8 @@ WRITER_TASKS = {
     "contains_page_break": "Insert a blank page after the current page.",
 }
 ICONS = {
+    "projects": "M3 7l9-5 9 5-9 5-9-5m0 5 9 5 9-5M3 17l9 5 9-5",
+    "screen-runs": "M3 4h18v13H3z M9 21h6 M12 17v4 M10 8l5 2.5-5 2.5z",
     "sandbox": "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5",
     "workflows": "M3 6l2 2 4-5m3 3h9M3 13l2 2 4-5m3 3h9M3 20h18",
     "vision": "M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -84,7 +96,21 @@ def traces(out, suite, model, items):
     cases = []
     for row in items:
         item = dict(row)
-        if suite in benchmark.VISUAL:
+        if suite in benchmark.EXTENDED:
+            frames = []
+            endurance.review(row, frames)
+            if suite == "projects":
+                item["initial"] = projects.project(row["index"]).initial
+            else:
+                item["frames"] = []
+                for frame in frames:
+                    buf = io.BytesIO()
+                    frame.save(buf, "PNG")
+                    png = buf.getvalue()
+                    name = hashlib.sha256(png).hexdigest()[:24] + ".png"
+                    (out / "screens" / name).write_bytes(png)
+                    item["frames"].append(name)
+        elif suite in benchmark.VISUAL:
             item["frames"] = []
             for step in range(len(row["timings"])):
                 preview = benchmark.preview(suite, row["index"], row["actions"][:step])
@@ -107,12 +133,24 @@ def table(suite, rows, names):
     columns = ["Model", "Success rate", "Passed", "Median", "P95"]
     if suite != "writer":
         columns.append("Peak GPU")
+    long = suite in benchmark.EXTENDED
+    if long:
+        columns = [
+            "Model",
+            "Correct",
+            "Passed",
+            "Median",
+            "Best start",
+            "Marathons" if suite == "projects" else "Saved",
+        ]
     headers = "".join(
         f'<th scope="col" class="col-{j}"><button data-column="{j}">{label}</button></th>'
         for j, label in enumerate(columns)
     )
     body = []
-    for row in sorted(rows, key=lambda r: (-r["pass_pct"], r["median_ms"])):
+    for row in sorted(
+        rows, key=lambda r: (-r.get("correct", r["pass_pct"]), r["median_ms"])
+    ):
         name = names[row["model"]]
         key = slug(name)
         pct = row["pass_pct"]
@@ -124,7 +162,19 @@ def table(suite, rows, names):
             time_label(row["p95_ms"]),
         ]
         values = [name.lower(), pct, row["passed"], row["median_ms"], row["p95_ms"]]
-        if suite != "writer":
+        if long:
+            correct, total = row["correct"], row["total"]
+            pct = 100 * correct / total
+            cells[1] = (
+                f'<span class="rate"><span class="track"><span style="width:{pct:.2f}%"></span></span>{correct} / {total}</span>'
+            )
+            cells[4] = str(row["prefix"])
+            extra = row["marathon"] if suite == "projects" else row["saved"]
+            cells.append(f"{extra} / {80 if suite == 'projects' else total}")
+            values[1] = correct
+            values[4] = row["prefix"]
+            values.append(extra)
+        elif suite != "writer":
             cells.append(f"{row['model_peak_mib'] / 1024:.2f} GiB")
             values.append(row["model_peak_mib"])
         content = "".join(
@@ -134,6 +184,9 @@ def table(suite, rows, names):
         body.append(
             f'<tr data-key="{key}">{content}<td class="arrow">{icon("arrow")}</td></tr>'
         )
+    if long:
+        unit = "requests" if suite == "projects" else "records"
+        intro += f" Correct counts individual {unit}, including zero credit for those never reached. Passed counts perfect runs. Best start counts correct {unit} before the first miss."
     return f"""<section class="suite" id="{suite}" aria-label="{title}">
       <h2>{title}</h2><p class="intro">{intro}</p>
       <div class="panel"><table aria-label="{title} results"><thead>
@@ -166,6 +219,8 @@ def structured_data(description, created):
                 ("summary.csv", "text/csv"),
                 ("local.json", "application/json"),
                 ("osworld-writer.json", "application/json"),
+                ("endurance.json", "application/json"),
+                ("endurance.csv", "text/csv"),
             ]
         ],
     }
@@ -196,6 +251,11 @@ def suite_report(suite, key, items):
     reasons = " · ".join(
         f"{escape(reason)} ({count})" for reason, count in failures.most_common()
     )
+    if suite in benchmark.EXTENDED:
+        breakdown = [endurance_view.samples(suite, items, key)]
+        intro += (
+            " Counts below show correct requests or records out of all those scheduled."
+        )
     return f"""<section id="{suite}" class="panel suite-report">
         <div class="summary"><h2><a href="{link}">{title} ↗</a></h2>
           <strong>{stats["pass_pct"]:.0f}% <span>· {stats["passed"]} / {stats["attempted"]} passed</span></strong>
@@ -252,11 +312,13 @@ def build(out):
     names = {m["id"]: m["name"] for m in local["models"]}
     if len({slug(n) for n in names.values()}) != len(names):
         raise ValueError("Model links must be unique.")
-    attempts = len(local["results"]) + len(writer["results"])
-    sizes = dict(local["suites"], writer=len(WRITER_TASKS))
+    extra = json.loads((DATA / "endurance.json").read_text(encoding="utf-8"))
+    endurance.validate(extra, local["models"])
+    attempts = len(local["results"]) + len(writer["results"]) + len(extra["results"])
+    sizes = dict(local["suites"], writer=len(WRITER_TASKS), **benchmark.EXTENDED)
     tasks = sum(sizes.values())
     rows = defaultdict(list)
-    for r in local["results"]:
+    for r in local["results"] + extra["results"]:
         rows[r["suite"], r["model"]].append(r)
     for r in writer["results"]:
         rows["writer", r["model"]].append(
@@ -277,6 +339,8 @@ def build(out):
     if rows.keys() != expected:
         raise ValueError("Missing or unexpected model and suite combination.")
     for (s, mid), items in rows.items():
+        if s in benchmark.EXTENDED:
+            items.sort(key=lambda row: row["index"])
         ids = {r["metric"] if s == "writer" else r["index"] for r in items}
         if len(items) != sizes[s] or ids != (
             set(WRITER_TASKS) if s == "writer" else set(range(sizes[s]))
@@ -286,7 +350,10 @@ def build(out):
     out.mkdir(parents=True, exist_ok=True)
     for folder in ("screens", "attempts"):
         (out / folder).mkdir(exist_ok=True)
-    for file in ("local.json", "osworld-writer.json", "summary.csv"):
+    endurance.write_csv(extra, out / "endurance.csv")
+    if (out / "endurance.csv").read_text() != (DATA / "endurance.csv").read_text():
+        raise ValueError("Extended CSV disagrees with the measured traces.")
+    for file in ("local.json", "osworld-writer.json", "summary.csv", "endurance.json"):
         copyfile(DATA / file, out / file)
     for file in ("style.css", "app.js"):
         copyfile(HERE / file, out / file)
@@ -299,14 +366,23 @@ def build(out):
     for (suite, mid), items in rows.items():
         if suite == "writer":
             groups[suite].append(dict(model=mid, **report.metrics(items)))
+        elif suite in benchmark.EXTENDED:
+            groups[suite].append(endurance_view.stats(mid, items))
     tabs, tables = [], []
     for suite, (title, _) in SUITES.items():
         tabs.append(
             f'<a href="#{suite}">{icon(suite)}{title} <span>{sizes[suite]}</span></a>'
         )
-        tables.append(table(suite, groups[suite], names))
+        html = table(suite, groups[suite], names)
+        if suite in benchmark.EXTENDED:
+            html = (
+                html.removesuffix("</section>")
+                + endurance_view.progress(suite, rows, names, slug)
+                + "</section>"
+            )
+        tables.append(html)
 
-    created = datetime.fromisoformat(local["created"])
+    created = datetime.fromisoformat(extra["created"])
     profiles = dict(model_pages(out, local, rows, created.strftime("%b %d, %Y")))
     measurements.publish(out, DATA, HERE, URL, REPO, slug, model_icon)
     routine_page.publish(out, DATA, HERE, URL, REPO, slug, model_icon)

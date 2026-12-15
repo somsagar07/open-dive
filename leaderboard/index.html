@@ -59,11 +59,13 @@
         <div class="menu">
           <a href="summary.csv" download>Simulation scores <b>CSV</b></a>
           <a href="local.json" download>Simulation traces <b>JSON</b></a>
+          <a href="endurance.csv" download>Long task scores <b>CSV</b></a>
+          <a href="endurance.json" download>Long task traces <b>JSON</b></a>
           <a href="osworld-writer.json" download>Writer results <b>JSON</b></a>
         </div>
       </details>
     </div>
-    <noscript><p>All five score tables are below. Turn on JavaScript for sorting, task details and replays.</p></noscript>
+    <noscript><p>All seven score tables are below. Turn on JavaScript for sorting, task details and replays.</p></noscript>
     $tables
     <div class="meta"><span>$device <i>·</i> $date</span><span class="hint">Select a model to see each attempt <b>→</b></span></div>
     <section class="profiles">
@@ -74,11 +76,11 @@
     <section id="scoring">
       <h2>How scoring works</h2>
       <div class="notes">
-        <div><h3>One attempt per task</h3><p>All $models models tried Basics and Workflows. Only vision models tried the other suites. Each suite has its own rankings. The totals above include the separate Writer pilot.</p></div>
+        <div><h3>One attempt per task</h3><p>All $models models tried Basics, Workflows and Projects. Five vision models also tried the other four suites. Each suite has its own rankings. The totals above include the separate Writer pilot.</p></div>
         <div><h3>Time and memory</h3><p>Median and P95 cover inference time per attempt, including failures. P95 is the 95th percentile. Peak GPU is the highest PyTorch memory allocation across a model’s simulated tasks.</p></div>
-        <div><h3>Simulations and real apps</h3><p>Four suites run in a simulated workspace. Writer uses real documents in LibreOffice. Its four tasks are a small local experiment. They don’t give an official OSWorld score.</p></div>
+        <div><h3>Simulations and real apps</h3><p>Six suites use simulations. Writer uses real documents in LibreOffice. The 66 longer tasks count full completions and individual checkpoints separately. No single average combines the suites.</p></div>
       </div>
-      <p class="links"><a href="$repo/tree/main/benchmarks">Read the methodology ↗</a><a href="$repo/blob/main/benchmarks/writer.md">Writer pilot ↗</a></p>
+      <p class="links"><a href="$repo/tree/main/benchmarks">Read the methodology ↗</a><a href="$repo/blob/main/benchmarks/endurance.md">Long task grading ↗</a><a href="$repo/blob/main/benchmarks/writer.md">Writer pilot ↗</a></p>
     </section>
     <section class="about">
       <div><h2>Try it on your computer</h2><p>Open Dive is an open-source desktop assistant. Run models locally with Ollama or Transformers, give instructions by voice or text, and compare your own results. No paid API key required.</p></div>

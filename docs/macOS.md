@@ -47,6 +47,8 @@ In Ask, **F7** compares the previous screen to a new one. **F6** switches from A
 
 ## Models and benchmarks
 
+To try [Projects and Screen runs](../benchmarks/endurance.md), [run from source](setup.md) on your Mac. You can also [explore the long runs online](https://somsagar07.github.io/open-dive/#projects) without installing anything.
+
 The 0.5.0 preview includes 132 simulated tasks, [44 focused capability cases](https://somsagar07.github.io/open-dive/capabilities/) and [six starter routines](https://somsagar07.github.io/open-dive/routines/). You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
 
 - The app includes [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with [Whisper Tiny English Q5_1](https://huggingface.co/ggerganov/whisper.cpp) for offline speech. The build verifies the model and runtime source hashes. The app sends audio to the bundled executable via an in-memory pipe.

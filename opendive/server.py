@@ -43,13 +43,14 @@ def config():
                 groups=capabilities.GROUPS, textGroups=capabilities.TEXT, routines=routines.STARTERS,
                 writer=json.loads(writer.read_text(encoding="utf-8")) if writer.is_file() else None,
                 writerAvailable=writer_job.available(), models=catalog,
-                suites={**benchmark.SUITES, "writer": 4}, native=native, state=sandbox.empty(),
+                suites={**benchmark.SUITES, "writer": 4, **benchmark.EXTENDED},
+                extended=benchmark.extended_catalog(), native=native, state=sandbox.empty(),
                 speech=models.packaged_voice() or ((models.SPEECH / "model.safetensors").is_file()
                                                 and bool(importlib.util.find_spec("transformers"))),
                 reference=json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else None)
 
 
-def dispatch(path, data):
+def dispatch(path, data, *, progress=None):
     if path == "/api/config":
         return config()
     if path in ("/api/mac", "/api/mac/model") and sys.platform == "darwin":
@@ -67,7 +68,10 @@ def dispatch(path, data):
             ollama = False
         return dict(permissions=macos.permissions(), ollama=ollama, download=downloads.dispatch({}))
     if path == "/api/preview":
-        return benchmark.preview(data["suite"], data["index"], data["history"])
+        return benchmark.preview(data["suite"], data["index"], data["history"], seed=data.get("seed",0))
+    if path == "/api/endurance":
+        path = REPORT.with_name("endurance.json")
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
     if path == "/api/voice":
         return dict(text=models.transcribe(data))
     if path == "/api/step":
@@ -113,7 +117,7 @@ def dispatch(path, data):
             return capabilities.evaluate(model,index)
         if data["suite"] in benchmark.VISUAL and not registry[model]["vision"]:
             raise ValueError("Only vision models can run this suite.")
-        return benchmark.evaluate(model, data["suite"], data["index"])
+        return benchmark.evaluate(model, data["suite"], data["index"], seed=data.get("seed",0), progress=progress)
     raise ValueError("Unknown operation.")
 
 
@@ -140,6 +144,25 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_port
         return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
 
+    def stream_case(self, data):
+        """Flush progress between calls. A closed browser stops this case."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        def send(event):
+            self.wfile.write((json.dumps(event)+"\n").encode())
+            self.wfile.flush()
+        try:
+            result=dispatch("/api/evaluate", data, progress=send)
+            send({"result":result})
+        except (BrokenPipeError,ConnectionResetError):
+            return
+        except Exception as exc:
+            send({"error":str(exc)[:260] or "Could not run this case."})
+
     def do_GET(self):
         if not self.valid_host():
             return self.respond(403, {})
@@ -165,6 +188,9 @@ class Handler(BaseHTTPRequestHandler):
                 data = json.loads(data)
                 if not isinstance(data, dict):
                     raise ValueError("Invalid request.")
+            if (self.path=="/api/evaluate" and data.get("suite") in benchmark.EXTENDED
+                    and self.headers.get("Accept")=="application/x-ndjson"):
+                return self.stream_case(data)
             result = dispatch(self.path, data)
         except (KeyError, TypeError, ValueError) as exc:
             return self.respond(400, {"error":str(exc)[:250] or "Invalid request."})

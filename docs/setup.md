@@ -10,6 +10,8 @@ Try **Create a folder named Trip, then open Notes**. You can click any dock icon
 - **My computer** uses a local vision model on your desktop. Select it from the desktop menu, choose Ask, Review, Guide or Auto and send a task. Click Start in the native window, then switch to the target app within four seconds. Start with a disposable document.
 - **Benchmarks** lets you select models, run a suite, inspect individual failures and export JSON. The app keeps your last run for each suite separately from the supplied reference results. Open a visual task to replay the screens and click locations.
 
+For [longer tests](../benchmarks/endurance.md), select **Projects** or **Screen runs** under **Benchmarks**. The **Cases** menu includes individual tasks, shorter runs and the longest cases. Use seed 0 to repeat the public examples or another number to try fresh data. The progress count updates as each model call finishes. If you stop, a call already in progress can finish. You can export completed cases from a partial run.
+
 The sandbox supports pause and resume, manual takeover and redirection with a new task. Escape stops pending steps. A model request already in progress can finish computing after you stop. Its sandbox response is discarded.
 
 Choose **Teach** to record up to ten sandbox actions. You can edit them, turn a value into an input, replay them without a model or compare models on your example. Saved routines persist in this browser after you start a new session. [Try the walkthrough](routines.md).

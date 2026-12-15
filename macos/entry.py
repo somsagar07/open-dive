@@ -74,6 +74,12 @@ def self_test(url, wave_path):
     print("PASS Mac routine preview and model comparison",flush=True)
     assert post("mac/model", {})["state"] == "idle"
     from opendive import benchmark
+    endurance = post("endurance", {})
+    assert get("/endurance.js") and endurance["suites"] == benchmark.EXTENDED
+    assert len(endurance["results"]) == sum(
+        count for model in endurance["models"] for suite, count in benchmark.EXTENDED.items()
+        if model["vision"] or suite not in benchmark.VISUAL
+    ) > 0
     reference = cfg["reference"]
     assert reference["suites"] == benchmark.SUITES
     assert len(reference["results"]) == sum(

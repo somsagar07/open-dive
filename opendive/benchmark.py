@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
 
-from . import interactive, models, sandbox, targeting, vision
+from . import interactive, models, projects, sandbox, screen_runs, targeting, vision
 from .workflows import WORKFLOWS, tasks
 
 # Initial state and expected changes are never sent as examples to the planner.
@@ -109,7 +109,8 @@ SUITES = {
     "vision": len(TARGETS) + len(targeting.CASES),
     "interactive": interactive.COUNT,
 }
-VISUAL = {"vision", "interactive"}
+VISUAL = {"vision", "interactive", "screen-runs"}
+EXTENDED = {"projects": projects.COUNT, "screen-runs": screen_runs.COUNT}
 VERSION = 2
 
 
@@ -209,16 +210,20 @@ def _visual(row):
     )
 
 
-def preview(suite, index, history):
+def preview(suite, index, history, *, seed=0):
     """Reconstruct the model input for one visual step without invoking any model."""
     import base64
     import io
 
-    if suite not in VISUAL or type(index) is not int or not 0 <= index < SUITES[suite]:
+    if suite == "screen-runs":
+        image = screen_runs.play(index, history, seed)
+    elif (
+        suite not in VISUAL or type(index) is not int or not 0 <= index < SUITES[suite]
+    ):
         raise ValueError("Unknown visual case.")
-    if not isinstance(history, list) or len(history) >= interactive.LIMIT:
+    elif not isinstance(history, list) or len(history) >= interactive.LIMIT:
         raise ValueError("Invalid step history.")
-    if suite == "vision":
+    elif suite == "vision":
         if history:
             raise ValueError("Targeting has one step.")
         image, _ = screen(index)
@@ -237,7 +242,29 @@ def preview(suite, index, history):
     return {"png": base64.b64encode(out.getvalue()).decode("ascii")}
 
 
-def evaluate(model, suite, index):
+def extended_catalog():
+    return {
+        "projects": [
+            f"{p.sections[0]} · {len(p.turns)} requests"
+            if not p.marathon
+            else f"Marathon · {len(p.turns)} requests"
+            for p in (projects.project(i) for i in range(projects.COUNT))
+        ],
+        "screen-runs": [
+            f"{form[0]} · {n} records"
+            for n in screen_runs.LENGTHS
+            for form in screen_runs.FORMS
+        ],
+    }
+
+
+def evaluate(model, suite, index, *, seed=0, progress=None):
+    if suite == "screen-runs":
+        return screen_runs.evaluate(model, index, seed, progress=progress)
+    if suite == "projects":
+        return projects.evaluate(
+            model, projects.project(index, seed), progress=progress
+        )
     if suite not in SUITES or type(index) is not int or not 0 <= index < SUITES[suite]:
         raise ValueError("Unknown benchmark case.")
     row = {
@@ -281,7 +308,7 @@ def revision(repo):
     return rev if re.fullmatch("[0-9a-f]{40}", rev) else None
 
 
-def run(chosen, suites, output):
+def run(chosen, suites, output, *, seed=0):
     from importlib.metadata import PackageNotFoundError, version
 
     try:
@@ -297,17 +324,21 @@ def run(chosen, suites, output):
             packages[package] = version(package)
         except PackageNotFoundError:
             pass
+    sizes = {**SUITES, **EXTENDED}
     data = {
         "created": datetime.now(UTC).isoformat(),
         "platform": platform.system(),
-        "device": torch.cuda.get_device_name() if cuda else (
-            "Apple Metal" if device == "mps" else "Local host"),
+        "device": torch.cuda.get_device_name()
+        if cuda
+        else ("Apple Metal" if device == "mps" else "Local host"),
         "packages": packages,
         "models": [dict(m) for m in chosen],
         "version": VERSION,
-        "suites": {s: SUITES[s] for s in suites},
+        "suites": {s: sizes[s] for s in suites},
         "results": [],
     }
+    if EXTENDED.keys() & set(suites):
+        data.update(seed=seed, endurance_version=1)
     path = Path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
@@ -323,8 +354,8 @@ def run(chosen, suites, output):
             if suite in VISUAL and not model["vision"]:
                 continue
             rows = []
-            for index in range(SUITES[suite]):
-                row = evaluate(model["id"], suite, index)
+            for index in range(sizes[suite]):
+                row = evaluate(model["id"], suite, index, seed=seed)
                 rows.append(row)
                 data["results"].append(row)
                 if hf and cuda:

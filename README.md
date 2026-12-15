@@ -32,15 +32,17 @@ For text tasks, [Phi-4 Mini](https://somsagar07.github.io/open-dive/models/phi-4
 
 For screen tasks, [Qwen3-VL 8B](https://somsagar07.github.io/open-dive/models/qwen3-vl-8b/) finished half the interactive tests. The misses are worth watching. It picked the right time for [a Monday meeting](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/13), then clicked Book without picking a day. On [the Tuesday request](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/14), it got all three clicks right.
 
-The [leaderboard](https://somsagar07.github.io/open-dive/) lets you look through **1,000 attempts across 136 tasks and nine models**. Open any model to see where it got stuck. You can filter for failures, replay the simulated screens and share a link to a single attempt.
+The same 8B model got **21 of 48 requests right** in [one long project](https://somsagar07.github.io/open-dive/#projects/qwen3-vl-8b/50). You can [see a missed deadline](https://somsagar07.github.io/open-dive/#projects/qwen3-vl-8b/2/2) in a shorter one. It found the cheapest quote, but that vendor needed six days. The order was due in three.
+
+The [leaderboard](https://somsagar07.github.io/open-dive/) lets you look through **1,530 attempts across 202 tasks and nine models**. Try [Projects](https://somsagar07.github.io/open-dive/#projects) for work that changes across requests or [Screen runs](https://somsagar07.github.io/open-dive/#screen-runs) to watch a model process a queue of up to 20 forms. Click a colored square to see the exact request or screen.
 
 [![Open Dive model leaderboard with workflow success rates, timing and GPU memory](docs/leaderboard.png)](https://somsagar07.github.io/open-dive/)
 
-All nine models tried 80 text tasks. Five vision models also tried 52 screen tasks and four real LibreOffice Writer tasks. Only **2 of 20** Writer documents passed their checks. If you’re trying this on your own desktop, start with a disposable document and review each action.
+All nine models tried 130 text tasks. Five vision models also tried 68 screen tasks and four real LibreOffice Writer tasks. Only **2 of 20** Writer documents passed their checks. If you’re trying this on your own desktop, start with a disposable document and review each action.
 
 For a narrower question, try the [capability tests](https://somsagar07.github.io/open-dive/capabilities/). Qwen3 VL 2B read the right number in all four examples but never got it into the other window. [See how the larger models did](https://somsagar07.github.io/open-dive/capabilities/#two-windows). The report covers 268 development attempts, [40 click trials](https://somsagar07.github.io/open-dive/capabilities/#clicks) and [39 app checks](https://somsagar07.github.io/open-dive/capabilities/#controls). We score each part separately.
 
-[How we scored the runs](benchmarks/README.md) · [Writer pilot](benchmarks/writer.md) · [Download the CSV](benchmarks/summary.csv)
+[How we scored the runs](benchmarks/README.md) · [Long tasks](benchmarks/endurance.md) · [Writer pilot](benchmarks/writer.md) · [Core CSV](benchmarks/summary.csv) · [Long tasks CSV](benchmarks/endurance.csv)
 
 ## Try Open Dive
 
@@ -64,6 +66,8 @@ In **Benchmarks**, pick a suite, check the models you want and click **Run bench
 python -m opendive benchmark --suite workflows --out results.json
 python -m opendive.report results.json > results.csv
 ```
+
+For a longer test, run from source and open **Benchmarks → Projects → Cases → Marathons**. Both projects keep going after mistakes. Change **Seed** to give every model the same fresh data. The [guide to long tasks](benchmarks/endurance.md) covers screen runs and the command line too. The packaged Mac preview still includes the original suites.
 
 To test one skill, choose **Benchmarks → Capabilities**, pick a model and click **Run 4 cases**. The [testing notes](benchmarks/capabilities.md) explain each check and how to repeat it.
 

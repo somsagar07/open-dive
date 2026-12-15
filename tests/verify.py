@@ -181,6 +181,10 @@ def browser(url, output, writer_model=None):
             page.screenshot(path=str(output/"capabilities.png"),full_page=True)
             page.locator("#back-suites").click()
             page.screenshot(path=str(output/"benchmarks.png"),full_page=True)
+            from tests.endurance_ui import inspect_projects, inspect_screens
+            inspect_projects(page)
+            inspect_screens(page)
+            print("PASS project history, marathon breakdown and screen run replay",flush=True)
             if page.locator('[data-suite=writer]').count():
                 page.locator('[data-suite=writer]').click()
                 assert page.locator(".writer-model").count() >= 1
@@ -292,6 +296,10 @@ def browser(url, output, writer_model=None):
                     assert all(row["group"]=="Custom instructions" for row in comparison["results"])
                     print("PASS capability comparison with a real local model and JSON export",flush=True)
                     print("PASS real Qwen3 plan, browser benchmark, per-suite storage and export",flush=True)
+                    from tests.endurance_ui import local_project
+                    page.locator("#back-suites").click()
+                    local_project(page)
+                    print("PASS seeded project run, saved result and export",flush=True)
             assert not errors,errors
         except Exception:
             print("Browser errors:",errors,flush=True)

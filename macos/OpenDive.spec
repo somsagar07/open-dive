@@ -11,6 +11,7 @@ analysis = Analysis(
         (str(root / "opendive" / "web"), "opendive/web"),
         (str(root / "benchmarks" / "local.json"), "benchmarks"),
         (str(root / "benchmarks" / "capabilities.json"), "benchmarks"),
+        (str(root / "benchmarks" / "endurance.json"), "benchmarks"),
         (str(root / "benchmarks" / "osworld-writer.json"), "benchmarks"),
         (str(resources / "tiny.en.bin"), "voice"),
         (str(resources / "Licenses"), "Licenses"),

@@ -10,7 +10,8 @@ def main():
     sub.add_parser("models")
     bench = sub.add_parser("benchmark")
     bench.add_argument("--model", action="append", help="Repeat to compare models. Defaults to all local models.")
-    bench.add_argument("--suite", choices=(*benchmark.SUITES, "all"), default="all")
+    bench.add_argument("--suite", choices=(*benchmark.SUITES, *benchmark.EXTENDED, "core", "extended", "all"), default="core")
+    bench.add_argument("--seed", type=int, default=0, help="Vary extended cases. Public leaderboard uses seed 0.")
     bench.add_argument("--out", default="results.json")
     args = parser.parse_args()
     if args.cmd == "models":
@@ -28,8 +29,11 @@ def main():
             chosen = [m for m in chosen if m["vision"]]
             if not chosen:
                 parser.error("No local vision models available.")
-        suites = list(benchmark.SUITES) if args.suite == "all" else [args.suite]
-        benchmark.run(chosen, suites, args.out)
+        suites = {"core": list(benchmark.SUITES), "extended": list(benchmark.EXTENDED),
+                  "all": [*benchmark.SUITES, *benchmark.EXTENDED]}.get(args.suite,[args.suite])
+        if not 0<=args.seed<2**32 or (args.seed and not benchmark.EXTENDED.keys() & set(suites)):
+            parser.error("Use a nonnegative 32-bit seed with the extended suites.")
+        benchmark.run(chosen, suites, args.out, seed=args.seed)
     else:
         from .server import serve
         serve(getattr(args, "port", 8734))

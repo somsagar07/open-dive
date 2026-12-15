@@ -8,7 +8,9 @@ python -m leaderboard.build
 python -m http.server 8898 --bind 127.0.0.1 --directory dist/leaderboard
 ```
 
-Open [localhost on port 8898](http://127.0.0.1:8898/). The build checks for missing models, tasks and duplicate attempts. It writes all five score tables to HTML, then creates separate JSON files for each model and suite. The page downloads the selected details on demand. The visual replays use the same screen renderer as the local app.
+Open [localhost on port 8898](http://127.0.0.1:8898/). The build checks for missing models, tasks and duplicate attempts. It writes all seven score tables to HTML, then creates separate JSON files for each model and suite. The page downloads the selected details on demand. The visual replays use the same screen renderer as the local app.
+
+The build replays the [long tasks](../benchmarks/endurance.md) and checks each score against the recorded actions. A link such as [project 2, request 2](https://somsagar07.github.io/open-dive/#projects/qwen3-vl-8b/2/2) opens a specific decision. For Screen runs the last number selects a saved record.
 
 The [Pages workflow](../.github/workflows/pages.yml) publishes only `dist/leaderboard`. It includes the overview, one HTML page per model, the sitemap, the public benchmark reports, the sharing image and regenerated simulation frames. The [capabilities page](https://somsagar07.github.io/open-dive/capabilities/) includes the [additional model cases and control checks](../benchmarks/capabilities.md) in the HTML so the results work without JavaScript. It has no connection to the desktop controller or a local model server.
 

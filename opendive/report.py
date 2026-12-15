@@ -17,6 +17,7 @@ FAILURES = (
     "Wrong outcome",
     "Step limit",
 )
+LONG = {"projects", "screen-runs"}
 
 
 def metrics(cases, suite_size=None):
@@ -36,6 +37,7 @@ def metrics(cases, suite_size=None):
 def summaries(report):
     if report.get("version") != 2:
         raise ValueError("Expected an Open Dive version 2 report.")
+    extended = bool(LONG.intersection(report["suites"]))
     for model in report["models"]:
         for suite, total in report["suites"].items():
             cases = [
@@ -47,7 +49,7 @@ def summaries(report):
                 continue
             successes = [row["ms"] for row in cases if row["passed"]]
             failures = Counter(r["failure"] for r in cases if not r["passed"])
-            yield {
+            summary = {
                 "model": model["id"],
                 "suite": suite,
                 **metrics(cases, total),
@@ -56,6 +58,31 @@ def summaries(report):
                 "model_peak_mib": model.get("peak_allocated_mib", ""),
                 **{k.lower().replace(" ", "_"): failures[k] for k in FAILURES},
             }
+            if extended:
+                summary.update(
+                    stalled=failures["Stalled"],
+                    stopped_early=failures["Stopped early"],
+                    correct_checkpoints="",
+                    graded_checkpoints="",
+                    possible_checkpoints="",
+                    longest_prefix="",
+                    marathon_correct="",
+                    marathon_requests="",
+                )
+                if suite in LONG:
+                    summary.update(
+                        correct_checkpoints=sum(r["correct"] for r in cases),
+                        graded_checkpoints=sum(len(r["checks"]) for r in cases),
+                        possible_checkpoints=sum(r["total"] for r in cases),
+                        longest_prefix=max(r["prefix"] for r in cases),
+                    )
+                    marathons = [r for r in cases if r["group"] == "Marathon"]
+                    if marathons:
+                        summary.update(
+                            marathon_correct=sum(r["correct"] for r in marathons),
+                            marathon_requests=sum(r["total"] for r in marathons),
+                        )
+            yield summary
 
 
 def main():

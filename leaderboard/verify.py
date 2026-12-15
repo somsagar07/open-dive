@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
+from opendive import benchmark
 
 from .build import DATA, HERE, REPO, SUITES, URL, slug
 
@@ -26,10 +27,17 @@ def check_header(page):
 def verify(url, capture):
     local = json.loads((DATA / "local.json").read_text(encoding="utf-8"))
     writer = json.loads((DATA / "osworld-writer.json").read_text(encoding="utf-8"))
-    sizes = dict(local["suites"], writer=len({r["metric"] for r in writer["results"]}))
+    sizes = dict(
+        local["suites"],
+        writer=len({r["metric"] for r in writer["results"]}),
+        **benchmark.EXTENDED,
+    )
     models = len(local["models"])
     vision = sum(m["vision"] for m in local["models"])
-    total = len(local["results"]) + len(writer["results"])
+    total = sum(
+        n * (vision if k in benchmark.VISUAL | {"writer"} else models)
+        for k, n in sizes.items()
+    )
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
@@ -57,7 +65,7 @@ def verify(url, capture):
             page.locator(f'nav a[href="#{key}"]').click()
             rows = page.locator(f"#{key} tbody tr")
             assert rows.count() == (
-                models if key in ("sandbox", "workflows") else vision
+                vision if key in benchmark.VISUAL | {"writer"} else models
             )
             assert rows.first.is_visible()
             percent = [
@@ -75,6 +83,46 @@ def verify(url, capture):
             page.wait_for_selector("#cases details")
             assert page.locator("#cases details").count() == sizes[key]
             page.keyboard.press("Escape")
+        page.goto(url + "#projects")
+        assert (
+            page.locator("#projects .progress-grid:visible .progress-model").count()
+            == models
+        )
+        assert (
+            page.locator(
+                "#projects .progress-grid:visible .progress-model a.cell"
+            ).count()
+            == models * 48
+        )
+        page.locator('#projects a[href="#projects/qwen3-vl-8b/50/21"]').click()
+        page.wait_for_selector("#cases details[open] .focused-step")
+        assert "Request 21" in page.locator("#cases .focused-step").inner_text()
+        assert page.locator("#cases details[open] .checkpoint").count() == 48
+        page.locator(".close").click()
+        page.locator("#projects .progress-pick").select_option("48")
+        assert (
+            page.locator(
+                "#projects .progress-grid:visible .progress-model a.cell"
+            ).count()
+            == models * 32
+        )
+        page.goto(url + "#screen-runs/qwen3-vl-8b/1")
+        page.wait_for_selector("details[open] .screen img")
+        assert page.locator("#cases details").count() == 16
+        page.locator(".close").click()
+        page.locator('#screen-runs a[href="#screen-runs/qwen3-vl-8b/13/1"]').click()
+        page.get_by_alt_text("Simulated screen before step 3", exact=True).wait_for()
+        opened = page.locator("#cases details[open] .result")
+        assert "Process all 20 records" in opened.inner_text()
+        assert "Saved correctly" in opened.inner_text()
+        page.get_by_role("slider", name="Jump to step").press("Home")
+        page.get_by_alt_text("Simulated screen before step 1", exact=True).wait_for()
+        page.locator(".close").click()
+        page.goto(url + "#projects/qwen3-vl-8b/2/2")
+        page.wait_for_selector("#cases details[open] .focused-step")
+        decision = page.locator("#cases .focused-step").inner_text()
+        assert "Vale" in decision and "Arlo" in decision
+        page.locator(".close").click()
         page.goto(url + "#interactive/qwen3-vl-8b/13")
         page.locator("details[open] .screen img").wait_for()
         page.wait_for_function(
@@ -104,7 +152,13 @@ def verify(url, capture):
                     width,
                     key,
                 )
-        for file in ("summary.csv", "local.json", "osworld-writer.json"):
+        for file in (
+            "summary.csv",
+            "local.json",
+            "osworld-writer.json",
+            "endurance.json",
+            "endurance.csv",
+        ):
             resp = page.request.get(urljoin(url, file))
             assert resp.ok and resp.body() == (DATA / file).read_bytes(), file
         page.locator("#downloads summary").click()
@@ -116,7 +170,7 @@ def verify(url, capture):
         )
         plain = browser.new_page(java_script_enabled=False)
         assert plain.goto(url).ok
-        assert plain.locator("tbody tr:visible").count() == 2 * models + 3 * vision
+        assert plain.locator("tbody tr:visible").count() == 3 * models + 4 * vision
         assert plain.locator(".profiles div a").count() == models
         sitemap = page.request.get(urljoin(url, "sitemap.xml"))
         assert sitemap.ok
@@ -229,7 +283,7 @@ def verify(url, capture):
             )
             assert URL + path in indexed
             assert plain.locator(".suite-report").count() == (
-                5 if model["vision"] else 2
+                7 if model["vision"] else 3
             )
             assert plain.locator("#workflows h2").is_visible()
             assert (
@@ -252,7 +306,7 @@ def verify(url, capture):
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · Demo playback and replays, GitHub links, 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, 216 routine attempts, window checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · Demo playback and replays, GitHub links, 7 suites, marathon and screen run replays, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, 216 routine attempts, window checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 
