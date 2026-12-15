@@ -1,79 +1,44 @@
-# Open Dive benchmark results
+# How Open Dive benchmarks desktop agents
 
-See the separate [real LibreOffice Writer evaluation](writer.md) for the desktop controller.
+[Open the leaderboard](https://somsagar07.github.io/open-dive/) · [Simulation scores](summary.csv) · [Raw actions and timings](local.json) · [Writer pilot](writer.md)
 
-**Nine models attempted 450 cases across 58 distinct tasks.** All nine ran 40 structured tasks. Five vision models also ran 18 visual tasks. The test harness made 634 scored model calls. Each row below is one model using Open Dive's existing prompts and strict JSON action interface.
+We ran the same tasks on nine open-weight models to see where each one gets stuck. The four simulated suites account for **980 attempts**. The [Writer pilot](writer.md) adds **20 attempts** in a real application. Each model gets one scored attempt at each task it can run. We keep separate rankings because text models can’t take the screen tests.
 
-[CSV summary](summary.csv) · [Recorded actions, timings and model revisions](local.json) · [Benchmark code](../opendive/benchmark.py)
+| Suite | Tasks | Models | What earns a pass |
+|---|---:|---:|---|
+| [Basics](https://somsagar07.github.io/open-dive/#sandbox) | 20 | 9 | Leave the entire simulated workspace in the requested state. |
+| [Workflows](https://somsagar07.github.io/open-dive/#workflows) | 60 | 9 | Complete the plan and preserve unrelated data on every turn. |
+| [Targeting](https://somsagar07.github.io/open-dive/#vision) | 24 | 5 | Click inside the correct target on the first try. |
+| [Interactive](https://somsagar07.github.io/open-dive/#interactive) | 28 | 5 | Finish the task in a simulated app within six actions. |
+| [Writer](https://somsagar07.github.io/open-dive/#writer) | 4 | 5 | Save a document that passes the upstream check in LibreOffice. |
 
-## Choosing a model
+## Three results worth a closer look
 
-- **Qwen3-VL 8B** completed 19 of 30 workflows and 5 of 12 interactive tasks, the highest scores on those suites. It used 16.59 GiB of peak PyTorch allocation on this run. Its success on all six follow-up cases did not extend to the six arithmetic workflows.
-- **Phi-4 Mini** completed 15 workflows at 7.22 GiB of peak allocation. It led the four text-only models on the longer tasks.
-- **Qwen3-VL 2B** reached all six isolated targets at a median of 215 ms, compared with 496 ms for the 8B model. Its 0/12 on interactive tasks shows how much harder it was to act on a changing screen.
+- **A correct calculation can lead to a wrong note.** Qwen3-VL 8B led Workflows with 31 of 60. In [workflow 20](https://somsagar07.github.io/open-dive/#workflows/qwen3-vl-8b/20) it submitted `3*18+4*12` to Calculator, then wrote `114` in Notes. The result was `102`. A plan is generated all at once, so the model can’t see the calculator output until the next request.
+- **The interface matters.** Phi-4 Mini led the text-only models with 21 of 60 workflows. Qwen3-VL 4B returned 57 invalid responses on that suite. In [one example](https://somsagar07.github.io/open-dive/#workflows/qwen3-vl-4b/20), it added a paragraph after the JSON. Open Dive rejects extra prose for every model. Changing the prompt or using constrained decoding could change the ranking.
+- **One accurate click only gets you so far.** Qwen3-VL 2B hit 14 of 24 targets. On [the changing screens](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-2b) it completed 0 of 28 tasks. The 8B model handled [all four report exports](https://somsagar07.github.io/open-dive/#interactive/qwen3-vl-8b/17), yet struggled to enter a name in a project form.
 
-## Task completion
+## What the models see
 
-| Model | Basics /10 | Workflows /30 | Targeting /6 | Interactive /12 | Peak GiB |
-|---|---:|---:|---:|---:|---:|
-| Qwen3-VL 8B | 10 | 19 | 6 | 5 | 16.59 |
-| Phi-4 Mini | 9 | 15 | — | — | 7.22 |
-| Qwen3-VL 2B | 9 | 10 | 6 | 0 | 4.14 |
-| LLaVA OneVision 7B | 10 | 10 | 0 | 0 | 15.97 |
-| Qwen3 1.7B | 10 | 8 | — | — | 4.07 |
-| Qwen3 0.6B | 7 | 3 | — | — | 1.55 |
-| SmolLM2 1.7B | 5 | 1 | — | — | 3.30 |
-| Qwen3-VL 4B | 5 | 0 | 4 | 3 | 8.50 |
-| SmolVLM2 500M | 2 | 0 | 0 | 0 | 1.28 |
+[Basics](../opendive/benchmark.py) and [Workflows](../opendive/workflows.py) give the model a request and the current workspace state. Six cases each cover planning, state tracking, transferring data, filtering, formatting and decisions. Another twelve cover arithmetic. The remaining twelve are three-turn conversations. The next request is revealed only if the previous turn passed. Every field is graded after each turn. Equivalent calculations are accepted if the result matches.
 
-A dash indicates an ineligible text-only model. Peak allocation is the maximum GPU memory occupied by PyTorch tensors while loading and running that model across its suites. Drivers and the caching allocator may require additional memory.
+[Targeting](../opendive/targeting.py) uses 960 × 600 screenshots of toolbars, project lists, calendars and charts. [Interactive](../opendive/interactive.py) covers project forms, file selection, preferences, meetings, report exports, an inbox and supply orders. The model gets a fresh screen after each action. An incorrect submission ends the task. Open an attempt to step through the reconstructed screens. A red circle marks the predicted click.
 
-## Where longer plans failed
+The [Writer pilot](writer.md) has a different controller, documents, step limit and grader. A model can claim it finished and still fail the document check. This small adapted subset doesn’t give an official OSWorld score.
 
-Each column covers six [workflows](../opendive/workflows.py). The first four groups use one request apiece. Follow-up cases use three requests, with each new request revealed after the previous turn passes.
+The simulation report contains 1,416 scored model calls. We corrected the grammar in three supply orders with singular quantities and reran those three prompts on all five vision models. Only the final wording and its results appear here.
 
-| Model | Planning | State tracking | Transfer | Arithmetic | Follow-up |
-|---|---:|---:|---:|---:|---:|
-| Qwen3-VL 8B | 5 | 5 | 3 | 0 | 6 |
-| Phi-4 Mini | 4 | 4 | 3 | 1 | 3 |
-| Qwen3-VL 2B | 3 | 3 | 1 | 1 | 2 |
-| LLaVA OneVision 7B | 5 | 3 | 0 | 0 | 2 |
-| Qwen3 1.7B | 5 | 3 | 0 | 0 | 0 |
-| Qwen3 0.6B | 2 | 1 | 0 | 0 | 0 |
-| SmolLM2 1.7B | 0 | 1 | 0 | 0 | 0 |
-| Qwen3-VL 4B | 0 | 0 | 0 | 0 | 0 |
-| SmolVLM2 500M | 0 | 0 | 0 | 0 | 0 |
+## How to read the numbers
 
-The planner generates the entire action list for a request before executing it. It cannot observe a calculation and reuse the computed result until the next turn. In workflow 20, Qwen3-VL 8B submitted the correct expression `3*18+4*12`, then wrote `114` in the note. The expected value was `102`. Other arithmetic cases failed because a model used an unsupported action or left the wrong app open.
+- **Success rate** is the fraction of tasks passed in that suite. The default order breaks ties by median time.
+- **Median and P95** use total inference time per attempt, including failures. Each timed call includes input processing and decoding. Loading a model, drawing a screen and grading are excluded. P95 uses the nearest rank. An early failure can be fast, so the CSV also includes the median time among successful attempts.
+- **Peak GPU** is the largest PyTorch allocation while loading and running each model across its simulated suites. Drivers and the caching allocator can use more memory. The Writer pilot has no memory measurement.
 
-Output formatting also affects the scores. The 4B model returned an invalid response on all 30 workflows. In 28 of them the recorded output included a `Note:` explanation after the proposed action list. Open Dive rejects extra prose for every model. A different prompting or constrained decoding setup could change these results.
+These measurements come from one Linux machine with an NVIDIA GeForce RTX 4090. A single run on a small set of layouts can’t predict reliability on your desktop. The visual fixtures use DejaVu Sans when available. Other fonts can change the model’s answer.
 
-## Acting on a changing screen
+## Run it yourself
 
-Each column covers four [interactive tasks](../opendive/interactive.py). Every attempt starts with a fresh simulated app. Only the current screenshot, task and previous actions reach the model. Its next action changes the app state, then the evaluator generates a fresh screenshot. There are at most six actions. A wrong final submission ends the attempt.
-
-| Model | Project forms | File selection | Preferences |
-|---|---:|---:|---:|
-| Qwen3-VL 8B | 0 | 4 | 1 |
-| Qwen3-VL 4B | 0 | 3 | 0 |
-| Qwen3-VL 2B | 0 | 0 | 0 |
-| LLaVA OneVision 7B | 0 | 0 | 0 |
-| SmolVLM2 500M | 0 | 0 | 0 |
-
-The project form requires a click or Tab to focus its field. Three attempts by the 8B model saved an empty name. On the other form it produced invalid JSON. The model did better with file selection, which required switching tabs, choosing a specific record and then pinning or archiving it.
-
-Open **Benchmarks → Interactive**, choose a model row and expand a task. Use the step arrows to replay the simulated screens. A red ring marks the predicted click. No desktop input is sent.
-
-## Reproduction and scoring
-
-The reference machine used Linux, an NVIDIA GeForce RTX 4090, PyTorch 2.11.0, Transformers 5.5.0, Pillow 12.0.0 and DejaVu Sans. The report records the exact Hugging Face revision for each model. The CLI loads one checkpoint at a time in BF16 on this GPU, issues a short unscored warm-up and uses greedy decoding. Structured requests have a 192-token output cap and a limit of ten actions. Visual calls allow up to 100 output tokens.
-
-- **Basics and workflows** use the same structured sandbox as the app. Scoring compares every field of the resulting state at each turn, preserving chronological order and unrelated content. Equivalent arithmetic expressions are accepted when the result matches. The first incorrect turn ends the task.
-- **Targeting** scores one normalized click against the rectangular bounds of a named button on each of six 960 × 600 screenshots. **Interactive** checks the submitted outcome instead. Simulated screens use a fallback font when DejaVu Sans is unavailable, which may change predictions.
-- **Timing** sums all inference calls up to success or failure for a case, including tokenization, image processing and decoding. The reported median and nearest-rank P95 exclude model loading, screen rendering and human review. Early failures can look fast. The CSV also reports the median among successes only.
-- **Limitations** include one attempt per eligible model and task, few layouts, small sample sizes, and the same interface across different model families. These measurements describe Open Dive’s synthetic tasks. They do not establish reliability for a real desktop or provide OSWorld scores.
-
-After [installing Open Dive](../README.md#install-on-another-machine), use the commands below from the repository root. The example downloads one model. To match the recorded checkpoint, supply `--revision` followed by its hash from `local.json`. Each additional model requires a separate download.
+Follow the [Transformers setup](../docs/setup.md#transformers). The recorded environment used PyTorch 2.11.0, Transformers 5.5.0 and Pillow 12.0.0. The runner loads one checkpoint at a time, issues a short unscored warm-up and uses greedy decoding with BF16 on the reference GPU. A structured turn allows ten actions and 192 output tokens. A visual step allows 100 output tokens.
 
 ```bash
 hf download Qwen/Qwen3-VL-8B-Instruct --revision 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b
@@ -82,4 +47,4 @@ python -m opendive.report results.json > results.csv
 python -m unittest discover -s tests -v
 ```
 
-The tests replay the recorded responses through the scorers and check the published CSV against the raw report. They also construct passing actions for every new task without invoking a model. To run all applicable suites on all installed models, use `python -m opendive benchmark --out results.json`.
+For all installed models and applicable suites, run `python -m opendive benchmark --out results.json`. The [raw report](local.json) lists each checkpoint revision. When editing this benchmark, run the tests to replay the recorded responses, check every task has a legal solution and verify the CSV. See [how to build the public leaderboard](../leaderboard/README.md) to preview the results.

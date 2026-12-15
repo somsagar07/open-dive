@@ -53,4 +53,4 @@ The script downloads pinned dependencies, builds Whisper, bundles the web UI, Py
 
 ## Run the source edition
 
-For the source edition with Ollama, use the same virtual environment and `./run.sh`. Grant permissions to the launching terminal or Python process. To use local Transformers on Apple Silicon, install `requirements.txt` and follow the [model and voice instructions](../README.md#option-2--transformers). The loader selects Metal when PyTorch reports MPS is available. Use `OPENDIVE_DEVICE=cpu ./run.sh` to fall back to CPU for incompatible models. The prebuilt app uses Ollama for vision and text.
+For the source edition with Ollama, use the same virtual environment and `./run.sh`. Grant permissions to the launching terminal or Python process. To use local Transformers on Apple Silicon, install `requirements.txt` and follow the [model and voice instructions](setup.md#transformers). The loader selects Metal when PyTorch reports MPS is available. Use `OPENDIVE_DEVICE=cpu ./run.sh` to fall back to CPU for incompatible models. The prebuilt app uses Ollama for vision and text.

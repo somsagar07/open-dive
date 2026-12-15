@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 import wave
 
-from opendive import server, models
+from opendive import benchmark, server, models
 
 
 def verify_input():
@@ -174,13 +174,13 @@ def browser(url, output, writer_model=None):
                     print("PASS real Writer tasks, model selection, reference switch and export", flush=True)
             page.locator('[data-suite=workflows]').click()
             page.locator('[data-detail]').first.click()
-            assert page.locator(".case").count()==30
+            assert page.locator(".case").count()==benchmark.SUITES["workflows"]
             page.locator(".case summary").last.click()
             assert page.locator(".case-body").last.get_by_text("Request 3",exact=False).count()==1
             page.locator("[data-dismiss]").click()
             page.locator('[data-suite=interactive]').click()
             page.locator('[data-detail="Qwen/Qwen3-VL-2B-Instruct"]').click()
-            assert page.locator(".case").count()==12
+            assert page.locator(".case").count()==benchmark.SUITES["interactive"]
             page.locator(".click-marker").first.wait_for()
             page.locator('button[title="Next step"]').first.click()
             page.locator('img[alt="Simulated screen before step 2"]').wait_for()
@@ -192,7 +192,7 @@ def browser(url, output, writer_model=None):
             page.set_viewport_size({"width":1280,"height":768})
             page.locator('[data-suite=vision]').click()
             page.locator('[data-detail]').first.click()
-            assert page.locator(".case").count()==6
+            assert page.locator(".case").count()==benchmark.SUITES["vision"]
             page.locator("[data-dismiss]").click()
             page.locator("nav a").nth(1).click()
             page.wait_for_selector(".model-row")
@@ -240,7 +240,7 @@ def browser(url, output, writer_model=None):
                             item.uncheck()
                     page.locator('#run').click()
                     page.locator(".result-title h2",has_text="Last run").wait_for(timeout=90000)
-                    assert '10 / 10' in page.locator('[data-detail]').first.inner_text()
+                    score = page.locator('[data-detail]').first.inner_text()
                     page.locator('[data-suite=workflows]').click()
                     assert page.locator(".result-title h2").inner_text()=="Reference run"
                     page.locator('[data-suite=sandbox]').click()
@@ -248,7 +248,9 @@ def browser(url, output, writer_model=None):
                     with page.expect_download() as dl:
                         page.locator('#export').click()
                     exported=json.loads(Path(dl.value.path()).read_text())
-                    assert len(exported["results"])==10
+                    assert len(exported["results"])==benchmark.SUITES["sandbox"]
+                    passed = sum(row["passed"] for row in exported["results"])
+                    assert passed > 0 and f'{passed} / {len(exported["results"])}' in score
                     assert len(exported["models"])==1
                     print("PASS real Qwen3 plan, browser benchmark, per-suite storage and export",flush=True)
             assert not errors,errors

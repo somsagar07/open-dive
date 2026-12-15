@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Dive | Computer Use Benchmark &amp; AI Agent Leaderboard</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$url">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$url">
+  <meta property="og:site_name" content="Open Dive">
+  <meta property="og:title" content="Open Dive · Local AI agent leaderboard">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="${url}leaderboard.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Dive leaderboard comparing models on desktop workflows">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Open Dive · Local AI agent leaderboard">
+  <meta name="twitter:description" content="$description">
+  <meta name="twitter:image" content="${url}leaderboard.png">
+  <script type="application/ld+json">$structured</script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">Open Dive</a>
+      <a class="how" href="#scoring">How scoring works</a>
+      <a class="github" href="$repo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.1 5 1.2 7L12 18l-6.2 3.3 1.2-7-5.1-5 7-1z"/></svg>Star on GitHub
+      </a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Model leaderboard</h1>
+        <p>How well do local AI models handle everyday computer tasks?</p>
+      </div>
+      <dl class="stats">
+        <div><dt>Models</dt><dd>$models</dd></div>
+        <div><dt>Tasks</dt><dd>$tasks</dd></div>
+        <div><dt>Attempts</dt><dd>$attempts</dd></div>
+      </dl>
+    </div>
+    <div class="controls">
+      <nav aria-label="Benchmark suites">$tabs</nav>
+      <details id="downloads">
+        <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download</summary>
+        <div class="menu">
+          <a href="summary.csv" download>Simulation scores <b>CSV</b></a>
+          <a href="local.json" download>Simulation traces <b>JSON</b></a>
+          <a href="osworld-writer.json" download>Writer results <b>JSON</b></a>
+        </div>
+      </details>
+    </div>
+    <noscript><p>All five score tables are below. Turn on JavaScript for sorting, task details and replays.</p></noscript>
+    $tables
+    <div class="meta"><span>$device <i>·</i> $date</span><span class="hint">Select a model to see each attempt <b>→</b></span></div>
+    <section id="scoring">
+      <h2>How scoring works</h2>
+      <div class="notes">
+        <div><h3>One attempt per task</h3><p>All $models models tried Basics and Workflows. Only vision models tried the other suites. Each suite has its own rankings. The totals above include the separate Writer pilot.</p></div>
+        <div><h3>Time and memory</h3><p>Median and P95 cover inference time per attempt, including failures. P95 is the 95th percentile. Peak GPU is the highest PyTorch memory allocation across a model’s simulated tasks.</p></div>
+        <div><h3>Simulations and real apps</h3><p>Four suites run in a simulated workspace. Writer uses real documents in LibreOffice. Its four tasks are a small local experiment. They don’t give an official OSWorld score.</p></div>
+      </div>
+      <p class="links"><a href="$repo/tree/main/benchmarks">Read the methodology ↗</a><a href="$repo/blob/main/benchmarks/writer.md">Writer pilot ↗</a></p>
+    </section>
+    <section class="about">
+      <div><h2>Try it on your computer</h2><p>Open Dive is an open-source desktop assistant. Run models locally with Ollama or Transformers, give instructions by voice or text, and compare your own results. No paid API key required.</p></div>
+      <a class="github" href="$repo#try-open-dive">Get Open Dive <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer class="wrap"><span>Open Dive</span><a href="$repo">Source code</a><a href="$repo/blob/main/LICENSE">MIT license</a></footer>
+  <dialog aria-labelledby="detail-title" id="inspector">
+    <div class="detail-head">
+      <div><p id="suite-name"></p><h2 id="detail-title"></h2></div>
+      <button class="close" aria-label="Close details" autofocus>×</button>
+    </div>
+    <div class="filters">
+      <input type="search" aria-label="Search tasks" placeholder="Search tasks">
+      <select aria-label="Task group" id="group"></select>
+      <select aria-label="Outcome" id="status">
+        <option value="">All outcomes</option>
+        <option value="pass">Passed</option>
+        <option value="fail">Failed</option>
+      </select>
+    </div>
+    <div class="detail-meta"><span id="matches" role="status"></span><button id="share">Copy link</button></div>
+    <div id="cases"></div>
+  </dialog>
+</body>
+</html>

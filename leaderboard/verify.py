@@ -1,0 +1,121 @@
+"""Exercise a local build or a deployed Pages site with headless Chrome."""
+
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import urljoin
+
+from playwright.sync_api import sync_playwright
+
+from .build import DATA, HERE, SUITES
+
+
+def verify(url, capture):
+    local = json.loads((DATA / "local.json").read_text(encoding="utf-8"))
+    writer = json.loads((DATA / "osworld-writer.json").read_text(encoding="utf-8"))
+    sizes = dict(local["suites"], writer=len({r["metric"] for r in writer["results"]}))
+    models = len(local["models"])
+    vision = sum(m["vision"] for m in local["models"])
+    total = len(local["results"]) + len(writer["results"])
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        page = browser.new_page(viewport={"width": 1200, "height": 630})
+        page.set_default_timeout(12000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on(
+            "response",
+            lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None,
+        )
+        assert page.goto(url).ok
+        page.wait_for_selector("#workflows tbody tr")
+        assert page.locator(".stats dd").all_inner_texts() == [
+            str(models),
+            str(sum(sizes.values())),
+            f"{total:,}",
+        ]
+        metadata = json.loads(
+            page.locator('script[type="application/ld+json"]').text_content()
+        )
+        assert metadata["@type"] == "Dataset"
+        if capture:
+            page.screenshot(path=str(HERE.parent / "docs/leaderboard.png"))
+        for key in SUITES:
+            page.locator(f'nav a[href="#{key}"]').click()
+            rows = page.locator(f"#{key} tbody tr")
+            assert rows.count() == (
+                models if key in ("sandbox", "workflows") else vision
+            )
+            assert rows.first.is_visible()
+            percent = [
+                float(r.get_attribute("data-value"))
+                for r in page.locator(f"#{key} tbody .col-1").all()
+            ]
+            assert percent == sorted(percent, reverse=True)
+            page.locator(f"#{key} th.col-3 button").click()
+            timings = [
+                float(r.get_attribute("data-value"))
+                for r in page.locator(f"#{key} tbody .col-3").all()
+            ]
+            assert timings == sorted(timings)
+            rows.first.click()
+            page.wait_for_selector("#cases details")
+            assert page.locator("#cases details").count() == sizes[key]
+            page.keyboard.press("Escape")
+        page.goto(url + "#interactive/qwen3-vl-8b/13")
+        page.locator("details[open] .screen img").wait_for()
+        page.wait_for_function(
+            'document.querySelector(".screen img")?.naturalWidth === 960'
+        )
+        page.locator(".marker").first.wait_for()
+        page.get_by_label("Next step").click()
+        page.get_by_alt_text("Simulated screen before step 2").wait_for()
+        page.locator("#status").select_option("pass")
+        page.locator("#group").select_option("Book a meeting")
+        page.get_by_label("Search tasks").fill("Tuesday")
+        assert page.locator("#cases details").count() == 1
+        page.locator("#cases details summary").click()
+        page.wait_for_url("**/#interactive/qwen3-vl-8b/14")
+        page.reload()
+        page.wait_for_selector("details[open] .screen img")
+        assert "Tuesday" in page.locator("#cases details[open] summary").inner_text()
+        page.locator(".close").click()
+        for width in (320, 390, 710, 900, 1280):
+            page.set_viewport_size({"width": width, "height": 844})
+            for key in sizes:
+                page.locator(f'nav a[href="#{key}"]').click()
+                assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+                [...document.querySelectorAll('.suite:not([hidden]) .panel')].every(p=>p.scrollWidth<=p.clientWidth+1)"""), (
+                    width,
+                    key,
+                )
+        for file in ("summary.csv", "local.json", "osworld-writer.json"):
+            resp = page.request.get(urljoin(url, file))
+            assert resp.ok and resp.body() == (DATA / file).read_bytes(), file
+        page.locator("#downloads summary").click()
+        with page.expect_download() as download:
+            page.get_by_text("Simulation scores").click()
+        assert (
+            Path(download.value.path()).read_bytes()
+            == (DATA / "summary.csv").read_bytes()
+        )
+        plain = browser.new_page(java_script_enabled=False)
+        assert plain.goto(url).ok
+        assert plain.locator("tbody tr:visible").count() == 2 * models + 3 * vision
+        assert not errors, errors
+        browser.close()
+        print(
+            f"PASS {url} · 5 suites, {total} attempts, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("url", nargs="?", default="http://127.0.0.1:8898/")
+    parser.add_argument(
+        "--capture",
+        action="store_true",
+        help="Refresh the README and social preview from a local build.",
+    )
+    args = parser.parse_args()
+    verify(args.url.rstrip("/") + "/", args.capture)

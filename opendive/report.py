@@ -19,6 +19,20 @@ FAILURES = (
 )
 
 
+def metrics(cases, suite_size=None):
+    """Shared score and timing columns for simulations and document grades."""
+    durations = sorted(row["ms"] for row in cases)
+    passed = sum(row["passed"] for row in cases)
+    return {
+        "passed": passed,
+        "attempted": len(cases),
+        "suite_size": suite_size if suite_size is not None else len(cases),
+        "pass_pct": round(100 * passed / len(cases), 2),
+        "median_ms": round(median(durations), 2),
+        "p95_ms": durations[math.ceil(0.95 * len(cases)) - 1],
+    }
+
+
 def summaries(report):
     if report.get("version") != 2:
         raise ValueError("Expected an Open Dive version 2 report.")
@@ -31,18 +45,12 @@ def summaries(report):
             ]
             if not cases:
                 continue
-            durations = sorted(row["ms"] for row in cases)
             successes = [row["ms"] for row in cases if row["passed"]]
             failures = Counter(r["failure"] for r in cases if not r["passed"])
             yield {
                 "model": model["id"],
                 "suite": suite,
-                "passed": len(successes),
-                "attempted": len(cases),
-                "suite_size": total,
-                "pass_pct": round(100 * len(successes) / len(cases), 2),
-                "median_ms": round(median(durations), 2),
-                "p95_ms": durations[math.ceil(0.95 * len(cases)) - 1],
+                **metrics(cases, total),
                 "median_success_ms": round(median(successes), 2) if successes else "",
                 "calls": sum(len(r["timings"]) for r in cases),
                 "model_peak_mib": model.get("peak_allocated_mib", ""),

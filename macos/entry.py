@@ -64,7 +64,13 @@ def self_test(url, wave_path):
     assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
     assert cfg["reference"] and cfg["writer"]
     assert post("mac/model", {})["state"] == "idle"
-    assert len(cfg["reference"]["results"]) == 450
+    from opendive import benchmark
+    reference = cfg["reference"]
+    assert reference["suites"] == benchmark.SUITES
+    assert len(reference["results"]) == sum(
+        count for model in reference["models"] for suite, count in benchmark.SUITES.items()
+        if model["vision"] or suite not in benchmark.VISUAL
+    ) > 0
     plan = post("plan", {"model": "rules", "state": cfg["state"], "task": "Create a folder called Atlas"})
     assert plan["frames"][-1]["state"]["folders"] == ["Atlas"]
     with wave.open(wave_path, "rb") as wav:

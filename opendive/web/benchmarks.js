@@ -2,15 +2,15 @@ import {$,api,esc,icon,logo,modal,download,toast} from './ui.js';
 
 const suites = {
   sandbox: ['Basics', 'box', 'Run individual requests across five apps. Grading checks the entire workspace after the plan runs.'],
-  workflows: ['Workflows', 'task', 'Plan across apps, track changes, copy information and calculate totals. Six tasks include follow-up requests. Every turn must pass.'],
-  vision: ['Targeting', 'eye', 'Find one button on a synthetic screenshot. A hit requires a click inside the requested button.'],
-  interactive: ['Interactive', 'screen', 'Finish forms, manage files and update preferences in simulated apps. The model gets a fresh screen after every step, with six actions per task.'],
+  workflows: ['Workflows', 'task', 'Plan across apps, filter and format data, make decisions and calculate totals. Twelve tasks include follow-up requests. Every turn must pass.'],
+  vision: ['Targeting', 'eye', 'Click once on the requested toolbar button, project row action, calendar slot or chart bar.'],
+  interactive: ['Interactive', 'screen', 'Book meetings, move mail, edit orders and work through other simulated apps. Each step gets a fresh screen, with six actions per task.'],
   writer: ['Writer', 'note', 'Run four public OSWorld tasks in LibreOffice Writer on an isolated Linux display. Each task is graded against the saved document. This local subset covers one app.']
 };
 let suite='workflows', active=false, stop=false, chosen, report, config;
 const visual = id => ['vision','interactive','writer'].includes(id);
 const compatible = () => config.models.filter(m=>m.id!=='rules'&&(!visual(suite)||m.vision));
-const storage = () => 'dive-last-run-'+suite;
+const storage = () => 'dive-last-run-'+suite+(suite==='writer'?'':'-'+config.suites[suite]);
 const ms = value => value>=1000 ? (value/1000).toFixed(2)+' s' : Math.round(value)+' ms';
 
 function metrics(items) {

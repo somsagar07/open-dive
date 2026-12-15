@@ -357,4 +357,296 @@ WORKFLOWS = [
             ),
         ],
     ),
+    single(
+        "Filtering",
+        "Create a folder for each distinct note in order of first appearance. Leave Files open.",
+        {"folders": ["Blue", "Green", "Gold"], "app": "Files"},
+        notes=["Blue", "Green", "Blue", "Gold", "Green"],
+    ),
+    single(
+        "Filtering",
+        'Turn only notes starting with "TODO " into tasks. Strip that prefix and keep the original order. Finish in Tasks.',
+        {"tasks": tasks("File receipts", "Ask Jo"), "app": "Tasks"},
+        notes=["FYI Open at 8", "TODO File receipts", "DONE Reorder", "TODO Ask Jo"],
+    ),
+    single(
+        "Filtering",
+        'Mark unfinished tasks containing the word "ticket" complete. Leave all other tasks alone and return to the desktop.',
+        {
+            "tasks": tasks("+Print ticket", "Print label", "+Scan ticket", "+Board"),
+            "app": "",
+        },
+        tasks=tasks("Print ticket", "Print label", "Scan ticket", "+Board"),
+    ),
+    single(
+        "Filtering",
+        "Copy folder names that do not already appear in Notes into separate new notes in folder order. Leave Notes open.",
+        {"notes": ["Oak", "Pine", "Elm", "Ash"], "app": "Notes"},
+        folders=["Elm", "Oak", "Ash", "Pine"],
+        notes=["Oak", "Pine"],
+    ),
+    single(
+        "Filtering",
+        "For each task that is both finished and has a matching folder, append its name as a separate note in task order. Open Files.",
+        {"notes": ["Comics", "Maps"], "app": "Files"},
+        folders=["Maps", "Photos", "Comics"],
+        tasks=tasks("+Comics", "Photos", "+Books", "+Maps"),
+    ),
+    single(
+        "Filtering",
+        'Make a "Recent" folder. Copy only the notes with a year of 2025 into tasks, keeping their full text and order. Finish in Tasks.',
+        {
+            "folders": ["Recent"],
+            "tasks": tasks("2025 Oslo", "2025 Rome"),
+            "app": "Tasks",
+        },
+        notes=["2024 Riga", "2025 Oslo", "2026 Tokyo", "2025 Rome"],
+    ),
+    single(
+        "Formatting",
+        'Combine all folder names in order into a single note, separated by " / ". Then open Files.',
+        {"notes": ["North / East / South"], "app": "Files"},
+        folders=["North", "East", "South"],
+    ),
+    single(
+        "Formatting",
+        "Split the comma-separated shopping note into individual tasks in order. Remove surrounding spaces and mark the last one complete.",
+        {"tasks": tasks("Coffee", "Oats", "+Milk"), "app": "Tasks"},
+        notes=["Coffee, Oats, Milk"],
+    ),
+    single(
+        "Formatting",
+        'Make one folder for each name in Notes, in order. Change "Last, First" to "First Last". Finish in Files.',
+        {"folders": ["Ava Li", "Noah Park", "Ivy Rao"], "app": "Files"},
+        notes=["Li, Ava", "Park, Noah", "Rao, Ivy"],
+    ),
+    single(
+        "Formatting",
+        'Copy each folder name into a task, replacing underscores with spaces and adding "Check " at the start. Keep folder order, then open Notes.',
+        {"tasks": tasks("Check south gate", "Check main hall"), "app": "Notes"},
+        folders=["south_gate", "main_hall"],
+    ),
+    single(
+        "Formatting",
+        'Copy the task names into separate notes, in order. Use the prefix "[x] " for completed tasks and "[ ] " for unfinished ones. Leave Notes open.',
+        {"notes": ["[x] Layout", "[ ] Cover", "[x] Proof"], "app": "Notes"},
+        tasks=tasks("+Layout", "Cover", "+Proof"),
+    ),
+    single(
+        "Formatting",
+        'Create a folder for each note in order using only the part before the first dot. Add a task "Check exports" and leave Files open.',
+        {
+            "folders": ["plan", "mockup", "slides"],
+            "tasks": tasks("Check exports"),
+            "app": "Files",
+        },
+        notes=["plan.pdf", "mockup.final.png", "slides.pptx"],
+    ),
+    single(
+        "Decisions",
+        'If any task is unfinished, create a "Pending" folder. Otherwise create "Clear". Save the chosen folder name as a note and leave Notes open.',
+        {"folders": ["Clear"], "notes": ["Clear"], "app": "Notes"},
+        tasks=tasks("+Lock", "+Sign"),
+    ),
+    single(
+        "Decisions",
+        'If a folder called "Archive" already exists, add a task "Review archive". Otherwise create that folder. Open Files.',
+        {"tasks": tasks("Review archive"), "app": "Files"},
+        folders=["Archive", "Archive old"],
+    ),
+    single(
+        "Decisions",
+        "If there are more tasks than notes, set the wallpaper to Dawn. Otherwise use Twilight. Write the chosen wallpaper name as a new note and finish on the desktop.",
+        {"wallpaper": "Twilight", "notes": ["Left", "Right", "Twilight"], "app": ""},
+        tasks=tasks("Go", "+Stop"),
+        notes=["Left", "Right"],
+    ),
+    single(
+        "Decisions",
+        "Create a folder for the lowest bid in Notes, using the bidder name alone. Mark that bidder’s task complete and leave Tasks open.",
+        {
+            "folders": ["Jade"],
+            "tasks": tasks("Azure", "+Jade", "Ochre"),
+            "app": "Tasks",
+        },
+        tasks=tasks("Azure", "Jade", "Ochre"),
+        notes=["Azure 120", "Jade 95", "Ochre 105"],
+    ),
+    single(
+        "Decisions",
+        "If the last note matches a task, complete that task. Otherwise add the note as a new unfinished task. Open Notes.",
+        {"tasks": tasks("Check A", "Check B", "Check C"), "app": "Notes"},
+        tasks=tasks("Check A", "Check B"),
+        notes=["Check B", "Check C"],
+    ),
+    single(
+        "Decisions",
+        'Find the first folder with no matching task. Add its name as a task, then create "Processed" as a new folder and open Tasks.',
+        {
+            "folders": ["April", "May", "June", "Processed"],
+            "tasks": tasks("+April", "May"),
+            "app": "Tasks",
+        },
+        folders=["April", "May", "June"],
+        tasks=tasks("+April"),
+    ),
+    single(
+        "Arithmetic",
+        'Use Calculator to average the numbers in Notes. Append a note saying "Mean = N" with the integer average in place of N and open Calculator.',
+        {"result": "17", "notes": ["12", "18", "21", "Mean = 17"], "app": "Calculator"},
+        notes=["12", "18", "21"],
+    ),
+    single(
+        "Arithmetic",
+        'A 48-seat bus has 29 adults and 12 children. Find the empty seat count in Calculator. Add a task "Fill N seats" with the integer count and leave Tasks open.',
+        {"result": "7", "tasks": tasks("Fill 7 seats"), "app": "Tasks"},
+    ),
+    single(
+        "Arithmetic",
+        "Use Calculator to apply a 20 percent discount to 85, then add 5 for delivery. Append the final integer price alone to Notes and open Files.",
+        {"result": "73", "notes": ["Estimate", "73"], "app": "Files"},
+        notes=["Estimate"],
+    ),
+    single(
+        "Arithmetic",
+        'Use Calculator to convert 1.75 hours to minutes. Create a folder named "N minutes" with the integer result. Return to the desktop.',
+        {"result": "105", "folders": ["105 minutes"], "app": ""},
+    ),
+    single(
+        "Arithmetic",
+        'Using Calculator, subtract the total expenses in Notes from the budget of 100. Append the signed integer balance as a note. If negative add a task "Cut costs". Finish in Notes.',
+        {
+            "result": "-8",
+            "notes": ["47", "61", "-8"],
+            "tasks": tasks("Cut costs"),
+            "app": "Notes",
+        },
+        notes=["47", "61"],
+    ),
+    single(
+        "Arithmetic",
+        "Use Calculator to work out the percentage of tasks already complete. Write a note with the integer followed by a percent sign. Leave Tasks open.",
+        {"result": "75", "notes": ["75%"], "app": "Tasks"},
+        tasks=tasks("+Pick", "+Pack", "Post", "+Label"),
+    ),
+    (
+        "Follow-up",
+        {"tasks": tasks("Draft", "Review", "Publish")},
+        [
+            (
+                "Mark the first two tasks done.",
+                {"tasks": tasks("+Draft", "+Review", "Publish"), "app": "Tasks"},
+            ),
+            (
+                "Reopen the most recently listed completed task.",
+                {"tasks": tasks("+Draft", "Review", "Publish"), "app": "Tasks"},
+            ),
+            (
+                "Create folders for just the unfinished tasks, in order, then open Notes.",
+                {"folders": ["Review", "Publish"], "app": "Notes"},
+            ),
+        ],
+    ),
+    (
+        "Follow-up",
+        {"notes": ["16", "23"]},
+        [
+            (
+                "Use Calculator to add the two numbers in Notes.",
+                {"result": "39", "app": "Calculator"},
+            ),
+            (
+                "Double the displayed result in Calculator. Save the new integer alone as a note.",
+                {"result": "78", "notes": ["16", "23", "78"], "app": "Notes"},
+            ),
+            (
+                'Create a task called "Total N" with the last note in place of N. Return to the desktop.',
+                {"tasks": tasks("Total 78"), "app": ""},
+            ),
+        ],
+    ),
+    (
+        "Follow-up",
+        {"wallpaper": "Dawn"},
+        [
+            (
+                "Record the current wallpaper name alone in a note.",
+                {"notes": ["Dawn"], "app": "Notes"},
+            ),
+            (
+                'Set the wallpaper to Twilight and create a "Trial" folder.',
+                {"wallpaper": "Twilight", "folders": ["Trial"], "app": "Files"},
+            ),
+            (
+                "Restore the wallpaper named in the note and open Appearance.",
+                {"wallpaper": "Dawn", "app": "Appearance"},
+            ),
+        ],
+    ),
+    (
+        "Follow-up",
+        {"folders": ["Rivers", "Lakes"]},
+        [
+            (
+                "Copy the folder names to separate notes in order.",
+                {"notes": ["Rivers", "Lakes"], "app": "Notes"},
+            ),
+            (
+                'Append a note "Seas" and add a task for each note in reverse order.',
+                {
+                    "notes": ["Rivers", "Lakes", "Seas"],
+                    "tasks": tasks("Seas", "Lakes", "Rivers"),
+                    "app": "Tasks",
+                },
+            ),
+            (
+                "Complete the task with no matching folder and open Files.",
+                {"tasks": tasks("+Seas", "Lakes", "Rivers"), "app": "Files"},
+            ),
+        ],
+    ),
+    (
+        "Follow-up",
+        {},
+        [
+            (
+                'Add two tasks "Plan A" and "Plan B" in order.',
+                {"tasks": tasks("Plan A", "Plan B"), "app": "Tasks"},
+            ),
+            (
+                "Mark both tasks done and create a folder named after the second one.",
+                {
+                    "tasks": tasks("+Plan A", "+Plan B"),
+                    "folders": ["Plan B"],
+                    "app": "Files",
+                },
+            ),
+            (
+                "Reopen the task matching the folder. Copy just the completed task name to Notes.",
+                {
+                    "tasks": tasks("+Plan A", "Plan B"),
+                    "notes": ["Plan A"],
+                    "app": "Notes",
+                },
+            ),
+        ],
+    ),
+    (
+        "Follow-up",
+        {"notes": ["Oak"]},
+        [
+            (
+                'Append "Pine" and "Birch" as separate notes, in order.',
+                {"notes": ["Oak", "Pine", "Birch"], "app": "Notes"},
+            ),
+            (
+                "Make a folder for each note, sorted alphabetically.",
+                {"folders": ["Birch", "Oak", "Pine"], "app": "Files"},
+            ),
+            (
+                "Add the first folder and then the first note as two tasks. Complete only the second task.",
+                {"tasks": tasks("Birch", "+Oak"), "app": "Tasks"},
+            ),
+        ],
+    ),
 ]

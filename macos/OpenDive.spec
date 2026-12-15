@@ -30,8 +30,8 @@ app = BUNDLE(
     bundle_identifier="com.github.somsagar07.opendive",
     info_plist={
         "CFBundleDisplayName": "Open Dive",
-        "CFBundleShortVersionString": "0.3.0",
-        "CFBundleVersion": "3",
+        "CFBundleShortVersionString": "0.3.1",
+        "CFBundleVersion": "4",
         "LSMinimumSystemVersion": "14.0",
         "LSUIElement": True,
         "NSHighResolutionCapable": True,

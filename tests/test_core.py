@@ -66,7 +66,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(vision.pixel({"x":1000,"y":0},(1280,720)), (1279,0))
 
     def test_targeting(self):
-        for index in range(len(benchmark.TARGETS)):
+        for index in range(benchmark.SUITES["vision"]):
             image, (x,y,x2,y2) = benchmark.screen(index)
             click = dict(action="click",x=round(500*(x+x2)/image.width), y=round(500*(y+y2)/image.height))
             with patch.object(vision,"next_action",return_value=(click,9)):

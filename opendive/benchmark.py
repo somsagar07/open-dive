@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
 
-from . import interactive, models, sandbox, vision
-from .workflows import WORKFLOWS
+from . import interactive, models, sandbox, targeting, vision
+from .workflows import WORKFLOWS, tasks
 
 # Initial state and expected changes are never sent as examples to the planner.
 CASES = [
@@ -55,12 +55,58 @@ CASES = [
         {"notes": ["Keep this"], "app": "Notes"},
         {"app": ""},
     ),
+    (
+        'Reopen "Call printer" in my task list.',
+        {"tasks": tasks("+Call printer", "+Call client")},
+        {"app": "Tasks", "tasks": tasks("Call printer", "+Call client")},
+    ),
+    (
+        'Append a new note that reads exactly "Café déjà vu — 15:45".',
+        {"notes": ["Meeting place"]},
+        {"app": "Notes", "notes": ["Meeting place", "Café déjà vu — 15:45"]},
+    ),
+    (
+        'Create a folder called "Draft (v2)" next to my other draft.',
+        {"folders": ["Draft (v1)"]},
+        {"app": "Files", "folders": ["Draft (v1)", "Draft (v2)"]},
+    ),
+    (
+        "Show me the wallpaper settings without changing the wallpaper.",
+        {"wallpaper": "Dawn", "app": "Files"},
+        {"app": "Appearance"},
+    ),
+    ("Calculate 42.50 divided by 4.", {}, {"app": "Calculator", "result": "10.625"}),
+    (
+        'Add the task "Send Q&A" below the completed one.',
+        {"tasks": tasks("+Host session")},
+        {"app": "Tasks", "tasks": tasks("+Host session", "Send Q&A")},
+    ),
+    (
+        "Mark the last unfinished task done.",
+        {"tasks": tasks("Scan", "Label", "+File")},
+        {"app": "Tasks", "tasks": tasks("Scan", "+Label", "+File")},
+    ),
+    (
+        'Save two separate notes in order, "Floor 4" and "Room 09".',
+        {},
+        {"app": "Notes", "notes": ["Floor 4", "Room 09"]},
+    ),
+    (
+        "Go back to the Sunset wallpaper and leave me on the desktop.",
+        {"wallpaper": "Twilight", "app": "Notes", "notes": ["Keep this"]},
+        {"app": "", "wallpaper": "Sunset"},
+    ),
+    (
+        "Create a folder named after my only note. Leave Files open.",
+        {"notes": ["Lake trip"]},
+        {"app": "Files", "folders": ["Lake trip"]},
+    ),
 ]
 TARGETS = ["Export", "New folder", "Archive", "Rename", "Share", "Open"]
 SUITES = {
     "sandbox": len(CASES),
     "workflows": len(WORKFLOWS),
-    "vision": len(TARGETS),
+    "vision": len(TARGETS) + len(targeting.CASES),
     "interactive": interactive.COUNT,
 }
 VISUAL = {"vision", "interactive"}
@@ -68,7 +114,9 @@ VERSION = 2
 
 
 def screen(index):
-    """Draw synthetic file managers with rotated button placement and fixed hit boxes."""
+    """Draw a synthetic interface and return its target rectangle."""
+    if index >= len(TARGETS):
+        return targeting.render(index - len(TARGETS))
     from PIL import Image, ImageDraw, ImageFont
 
     im = Image.new("RGB", (960, 600), "#f4f6fb")
@@ -127,7 +175,10 @@ def _visual(row):
     index = row["index"]
     if row["suite"] == "vision":
         im, box = screen(index)
-        row["task"] = f'Click the "{TARGETS[index]}" button.'
+        if index < len(TARGETS):
+            row.update(group="Toolbar", task=f'Click the "{TARGETS[index]}" button.')
+        else:
+            row["group"], row["task"] = targeting.CASES[index - len(TARGETS)]
         action, ms = vision.next_action(row["model"], im, row["task"])
         row["actions"].append(action)
         row["timings"].append(ms)

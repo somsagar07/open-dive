@@ -29,8 +29,8 @@ def achievable(state, updates):
         actions.append(["calculate", updates["result"]])
     if "wallpaper" in updates:
         actions.append(["wallpaper", updates["wallpaper"]])
-    after = sandbox.simulate(state, actions)[-1]["state"]
-    if after["app"] != updates["app"]:
+    after = sandbox.simulate(state, actions)[-1]["state"] if actions else state
+    if "app" in updates and after["app"] != updates["app"]:
         actions.append(
             ["open", updates["app"]] if updates["app"] else ["close", "desktop"]
         )
@@ -48,9 +48,19 @@ def click(scene, name):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_basics_have_legal_solutions(self):
+        for i, (_, initial, changes) in enumerate(benchmark.CASES):
+            actions = achievable({**sandbox.empty(), **initial}, changes)
+            with patch(
+                "opendive.models.generate",
+                return_value=(json.dumps({"actions": actions}), 1),
+            ):
+                result = benchmark.evaluate("fixture", "sandbox", i)
+            self.assertTrue(result["passed"], result)
+
     def test_every_request_is_achievable(self):
-        self.assertEqual(len(WORKFLOWS), 30)
-        self.assertEqual(sum(len(turns) == 3 for _, _, turns in WORKFLOWS), 6)
+        self.assertEqual(len(WORKFLOWS), 60)
+        self.assertEqual(sum(len(turns) == 3 for _, _, turns in WORKFLOWS), 12)
         for i, (_, initial, turns) in enumerate(WORKFLOWS):
             state = {**sandbox.empty(), **initial}
             responses = []
@@ -115,10 +125,25 @@ class WorkflowTests(unittest.TestCase):
                         "row" + str(pos),
                         scene.operation,
                     ]
+                elif scene.kind in interactive.CHOICES:
+                    steps = [f"choice{j}{v}" for j, v in enumerate(scene.target)] + [
+                        "save"
+                    ]
+                elif scene.kind == "Inbox":
+                    steps = [f"mail{scene.target[0]}", "move", f"dest{scene.target[1]}"]
+                elif scene.kind == "Supplies":
+                    steps = []
+                    for j, (have, want) in enumerate(zip(scene.values, scene.target)):
+                        steps.extend(
+                            [("plus" if want > have else "minus") + str(j)]
+                            * abs(have - want)
+                        )
+                    steps.append("save")
                 else:
                     steps = [
                         "option" + str(k) for k in sorted(scene.enabled ^ scene.target)
                     ] + ["save"]
+                self.assertLessEqual(len(steps), interactive.LIMIT)
                 responses = []
                 for step in steps:
                     action = click(scene, step) if isinstance(step, str) else step
@@ -132,6 +157,23 @@ class WorkflowTests(unittest.TestCase):
                 pictures = [call.args[2].tobytes() for call in model.call_args_list]
                 self.assertEqual(len(set(pictures)), len(steps))
                 self.assertEqual(row["ms"], 2 * len(steps))
+
+    def test_incorrect_submissions_are_final(self):
+        for i in range(12, interactive.COUNT):
+            scene = interactive.Screen(i)
+            if scene.kind == "Inbox":
+                steps = [
+                    f"mail{scene.target[0]}",
+                    "move",
+                    f"dest{(scene.target[1] + 1) % 4}",
+                ]
+            else:
+                steps = ["save"]
+            for name in steps:
+                scene.step(click(scene, name))
+            self.assertTrue(scene.finished)
+            self.assertFalse(scene.passed)
+            self.assertTrue(scene.error)
 
     def test_failed_visual_steps(self):
         with patch(
