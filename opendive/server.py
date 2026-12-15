@@ -25,7 +25,7 @@ def native_available():
             return False
         modules.append("Xlib")
     elif sys.platform == "darwin":
-        modules.extend(["Quartz", "AppKit"])
+        modules.extend(["Quartz", "AppKit", "HIServices", "ScreenCaptureKit"])
     elif sys.platform != "win32":
         return False
     return all(importlib.util.find_spec(name) for name in modules)
@@ -37,16 +37,26 @@ def config():
     registry = {entry["id"]: entry for entry in catalog}
     native = native_available()
     writer = REPORT.with_name("osworld-writer.json")
-    return dict(writer=json.loads(writer.read_text(encoding="utf-8")) if writer.is_file() else None,
+    return dict(macOS=sys.platform == "darwin", packaged=bool(getattr(sys, "frozen", False)),
+                writer=json.loads(writer.read_text(encoding="utf-8")) if writer.is_file() else None,
                 writerAvailable=writer_job.available(), models=catalog,
                 suites={**benchmark.SUITES, "writer": 4}, native=native, state=sandbox.empty(),
-                speech=(models.SPEECH / "model.safetensors").is_file() and bool(importlib.util.find_spec("transformers")),
+                speech=models.packaged_voice() or ((models.SPEECH / "model.safetensors").is_file()
+                                                and bool(importlib.util.find_spec("transformers"))),
                 reference=json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else None)
 
 
 def dispatch(path, data):
     if path == "/api/config":
         return config()
+    if path == "/api/mac" and sys.platform == "darwin":
+        from . import macos
+        if not native_available():
+            raise ValueError("Install the macOS desktop dependencies and restart Open Dive.")
+        if "permission" in data:
+            macos.request(data["permission"])
+            return {}
+        return macos.permissions()
     if path == "/api/preview":
         return benchmark.preview(data["suite"], data["index"], data["history"])
     if path == "/api/voice":
@@ -71,6 +81,9 @@ def dispatch(path, data):
             raise ValueError("Choose a vision model first.")
         if not native_available():
             raise ValueError("Desktop capture unavailable. Check display and dependencies.")
+        if sys.platform == "darwin":
+            from . import macos
+            macos.check(data.get("mode", "review"))
         desktop.start(model, sandbox.clean(data["task"], 800), data.get("mode", "review"))
         return {}
     if path == "/api/writer":

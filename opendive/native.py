@@ -6,7 +6,7 @@ from PIL import ImageGrab
 from . import control, vision
 
 
-def prepare():
+def prepare(mode="review"):
     if sys.platform == "win32":
         import ctypes
         try:
@@ -14,9 +14,8 @@ def prepare():
         except AttributeError:
             ctypes.windll.user32.SetProcessDPIAware()
     elif sys.platform == "darwin":
-        import Quartz
-        if not Quartz.CGPreflightScreenCaptureAccess() or not Quartz.AXIsProcessTrusted():
-            raise RuntimeError("Allow Screen Recording and Accessibility in macOS System Settings.")
+        from . import macos
+        macos.check(mode)
 
 
 class Screen:
@@ -32,7 +31,9 @@ class Screen:
             self.user.GetWindowRect.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.RECT))
             self.size = (self.user.GetSystemMetrics(0), self.user.GetSystemMetrics(1))
         elif sys.platform == "darwin":
-            self.size = (root.winfo_screenwidth(), root.winfo_screenheight())
+            from .macos import Display
+            self.mac = Display()
+            self.size = self.mac.size
         else:
             raise RuntimeError("Unsupported display.")
 
@@ -41,6 +42,8 @@ class Screen:
             self.display.close()
 
     def grab(self):
+        if hasattr(self, "mac"):
+            return self.mac.grab()
         if hasattr(self, "display"):
             return ImageGrab.grab(xdisplay="").convert("RGB")
         image = ImageGrab.grab(bbox=(0, 0, *self.size)).convert("RGB")
@@ -69,16 +72,13 @@ class Screen:
             r = wintypes.RECT()
             if hwnd and self.user.GetWindowRect(hwnd, ctypes.byref(r)):
                 return hwnd, (r.left, r.top, r.right, r.bottom)
-        else:
-            import Quartz as q
-            from AppKit import NSWorkspace
-            pid = NSWorkspace.sharedWorkspace().frontmostApplication().processIdentifier()
-            for item in q.CGWindowListCopyWindowInfo(q.kCGWindowListOptionOnScreenOnly, q.kCGNullWindowID):
-                if item.get("kCGWindowOwnerPID") == pid and item.get("kCGWindowLayer") == 0:
-                    b = item["kCGWindowBounds"]
-                    x, y = b["X"], b["Y"]
-                    return item["kCGWindowNumber"], (x, y, x+b["Width"], y+b["Height"])
+        elif hasattr(self, "mac"):
+            return self.mac.window()
         return None
+
+    def restore(self):
+        if hasattr(self, "mac"):
+            self.mac.restore()
 
 
 def within(window, action, size, pointer=None):

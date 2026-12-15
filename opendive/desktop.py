@@ -66,7 +66,8 @@ class Session:
 
     def run(self):
         try:
-            self.process = subprocess.Popen([sys.executable, "-m", "opendive.overlay"],
+            args = ["--desktop-panel"] if getattr(sys, "frozen", False) else ["-m", "opendive.overlay"]
+            self.process = subprocess.Popen([sys.executable, *args],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf8")
             self.send({"task": self.task, "model": self.model, "mode": self.mode})
             if self.stopped.is_set():

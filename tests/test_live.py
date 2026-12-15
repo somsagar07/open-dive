@@ -113,21 +113,27 @@ class LiveControlTests(unittest.TestCase):
             self.assertEqual(screen.window(), (12345, (5, 7, 500, 600)))
 
     def test_macos_window_filter_and_permissions(self):
-        quartz, appkit, root = Mock(), Mock(), Mock()
-        root.winfo_screenwidth.return_value = 1440
-        root.winfo_screenheight.return_value = 900
+        quartz, appkit, access = Mock(), Mock(), Mock()
+        quartz.CGDisplayBounds.return_value.size = SimpleNamespace(width=1440, height=900)
         appkit.NSWorkspace.sharedWorkspace().frontmostApplication().processIdentifier.return_value = 42
         quartz.CGWindowListCopyWindowInfo.return_value = [
             {"kCGWindowOwnerPID": 30}, {"kCGWindowOwnerPID": 42, "kCGWindowLayer": 1},
             {"kCGWindowOwnerPID": 42, "kCGWindowLayer": 0, "kCGWindowNumber": 101,
              "kCGWindowBounds": dict(X=2, Y=20, Width=300, Height=200)}]
-        with patch.object(sys, "platform", "darwin"), patch.dict(sys.modules, Quartz=quartz, AppKit=appkit):
+        with patch.object(sys, "platform", "darwin"), patch.dict(
+                sys.modules, Quartz=quartz, AppKit=appkit, HIServices=access):
             quartz.CGPreflightScreenCaptureAccess.return_value = False
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(ValueError, "Recording"):
                 native.prepare()
             quartz.CGPreflightScreenCaptureAccess.return_value = True
+            access.AXIsProcessTrusted.return_value = False
+            native.prepare("guide")
+            with self.assertRaisesRegex(ValueError, "Accessibility"):
+                native.prepare("auto")
+            access.AXIsProcessTrusted.return_value = True
             native.prepare()
-            screen = native.Screen(root)
+            screen = native.Screen()
+            self.assertEqual(screen.size, (1440, 900))
             self.assertEqual(screen.window(), (101, (2, 20, 302, 220)))
-            with patch("opendive.native.ImageGrab.grab", return_value=Image.new("RGB", (2880, 1800))):
-                self.assertEqual(screen.grab().size, screen.size)
+            quartz.CGWindowListCopyWindowInfo.return_value[-1]["kCGWindowBounds"]["X"] = 1450
+            self.assertIsNone(screen.window())

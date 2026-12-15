@@ -6,13 +6,18 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import threading
 import time
 import urllib.request
 import urllib.error
+import wave
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEECH = Path(os.getenv("OPENDIVE_WHISPER", ROOT / ".models" / "whisper-tiny.en"))
+VOICE_CLI = ROOT / "voice" / "whisper-cli"
+VOICE_WEIGHTS = ROOT / "voice" / "tiny.en.bin"
 CATALOG = [
     ("Qwen/Qwen3-1.7B", "Qwen3 1.7B", False),
     ("Qwen/Qwen3-0.6B", "Qwen3 0.6B", False),
@@ -104,6 +109,17 @@ def unload():
         import torch
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        elif sys.platform == "darwin" and torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+
+
+def inference_device(torch):
+    if torch.cuda.is_available():
+        return "cuda"
+    if (sys.platform == "darwin" and os.getenv("OPENDIVE_DEVICE") != "cpu"
+            and torch.backends.mps.is_available()):
+        return "mps"
+    return "cpu"
 
 
 def release_idle():
@@ -125,16 +141,17 @@ def load(repo):
         raise ValueError("Model weights unavailable. Refresh Models and choose a local model.")
     import torch
     from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoTokenizer, AutoProcessor
-    target = "cuda" if torch.cuda.is_available() else "cpu"
+    target = inference_device(torch)
     if target == "cpu":
         torch.set_num_threads(min(8, os.cpu_count() or 1))
     proc = (AutoProcessor if is_vision else AutoTokenizer).from_pretrained(
         path, local_files_only=True, trust_remote_code=False)
     cls = AutoModelForImageTextToText if is_vision else AutoModelForCausalLM
     dtype = torch.bfloat16 if target == "cuda" and torch.cuda.is_bf16_supported() else (
-        torch.float16 if target == "cuda" else torch.float32)
+        torch.float16 if target in ("cuda", "mps") else torch.float32)
+    options = {"attn_implementation": "eager"} if target == "mps" else {}
     net = cls.from_pretrained(path, dtype=dtype, local_files_only=True, use_safetensors=True,
-                              trust_remote_code=False, device_map={"": target}).eval()
+                              trust_remote_code=False, device_map={"": target}, **options).eval()
     _loaded = (repo, proc, net, is_vision)
     return _loaded[1:]
 
@@ -180,16 +197,42 @@ def generate(model, prompt, image=None, limit=192):
             _last_use = time.monotonic()
 
 
+def packaged_voice():
+    return getattr(sys, "frozen", False) and VOICE_CLI.is_file() and VOICE_WEIGHTS.is_file()
+
+
+def transcribe_cli(data):
+    """Feed a short WAV to the bundled CPU runtime without saving the recording."""
+    import array
+    samples = array.array("h", data)
+    if max(map(abs, samples)) < 132:
+        raise ValueError("No speech detected. Please try again.")
+    stream = io.BytesIO()
+    with wave.open(stream, "wb") as wav:
+        wav.setparams((1, 2, 16000, 0, "NONE", ""))
+        wav.writeframes(data)
+    command = [str(VOICE_CLI), "-m", str(VOICE_WEIGHTS), "-t", "4", "-l", "en",
+               "-np", "-nt", "-otxt", "-of", "-", "-f", "-"]
+    with SPEECH_LOCK:
+        result = subprocess.run(command, input=stream.getvalue(), stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, timeout=60)
+    if result.returncode:
+        raise RuntimeError("Local Whisper could not decode the recording.")
+    return " ".join(result.stdout.decode("utf-8", errors="replace").split())
+
+
 def transcribe(data):
     global _voice
+    if len(data) % 2 or not 6400 <= len(data) <= 960000:
+        raise ValueError("Record between 0.2 and 30 seconds.")
+    if packaged_voice():
+        return transcribe_cli(data)
     if not (SPEECH / "config.json").exists():
         raise ValueError("Install Whisper with the command in Settings to use voice input.")
     import numpy as np
     import torch
     from transformers import WhisperProcessor, WhisperForConditionalGeneration
     audio = np.frombuffer(data, dtype="<i2").astype("float32") / 32768
-    if not 3200 <= len(audio) <= 16000 * 30:
-        raise ValueError("Record between 0.2 and 30 seconds.")
     with SPEECH_LOCK, torch.inference_mode():
         torch.set_num_threads(min(4, os.cpu_count() or 1))
         if np.max(np.abs(audio)) < .004:

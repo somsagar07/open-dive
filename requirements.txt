@@ -8,4 +8,6 @@ numpy>=1.26
 pynput>=1.8,<2
 pyobjc-framework-Quartz; sys_platform == "darwin"
 pyobjc-framework-Cocoa; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices; sys_platform == "darwin"
+pyobjc-framework-ScreenCaptureKit; sys_platform == "darwin"
 num2words>=0.5.14,<1

@@ -237,8 +237,10 @@ def run(chosen, suites, output):
         import torch
 
         cuda = torch.cuda.is_available()
+        device = models.inference_device(torch)
     except ImportError:
         cuda = False
+        device = "cpu"
     packages = {}
     for package in ("torch", "transformers", "Pillow"):
         try:
@@ -248,7 +250,8 @@ def run(chosen, suites, output):
     data = {
         "created": datetime.now(UTC).isoformat(),
         "platform": platform.system(),
-        "device": torch.cuda.get_device_name() if cuda else "Local host",
+        "device": torch.cuda.get_device_name() if cuda else (
+            "Apple Metal" if device == "mps" else "Local host"),
         "packages": packages,
         "models": [dict(m) for m in chosen],
         "version": VERSION,

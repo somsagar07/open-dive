@@ -1,0 +1,8 @@
+# Runtime for Ollama and desktop control. The app ships its own Whisper runtime.
+Pillow==13.0.0
+pynput==1.8.2
+pyobjc-core==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-ApplicationServices==13.1
+pyobjc-framework-Quartz==13.1
+pyobjc-framework-ScreenCaptureKit==13.1

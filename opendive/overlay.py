@@ -44,7 +44,7 @@ def describe(action, size):
 
 class Panel:
     def __init__(self, task, model, mode="review", stream=None):
-        native.prepare()
+        native.prepare(mode)
         self.root = tk.Tk()
         self.root.title("Open Dive · " + mode.title())
         self.root.configure(bg=BG, padx=22, pady=18)
@@ -349,6 +349,8 @@ class Panel:
             return
         self.allow.configure(state="disabled")
         self.clear_markers()
+        if self.mode == "review":
+            self.screen.restore()
         self.root.withdraw()
         self.later(350 if self.mode == "review" else 130, self.apply)
 
@@ -389,9 +391,13 @@ class Panel:
         self.capture(feedback, verify=True)
 
 
-if __name__ == "__main__":
+def main():
     with os.fdopen(os.dup(0), "rb", buffering=0) as stream:
         try:
             Panel(**json.loads(stream.readline()), stream=stream)
         except Exception as exc:
             send(event=f"Desktop unavailable. {str(exc)[:220]}")
+
+
+if __name__ == "__main__":
+    main()

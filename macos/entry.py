@@ -1,0 +1,147 @@
+"""Entry point of the signed macOS bundle, including its desktop subprocess."""
+import errno
+import subprocess
+import sys
+import threading
+import urllib.request
+
+from opendive import desktop, models, server
+
+
+def panel_probe():
+    # Used in build checks. No listeners, permissions, screenshots or input.
+    from opendive import overlay
+    root = overlay.tk.Tk()
+    root.withdraw()
+    image = overlay.ImageTk.PhotoImage(overlay.Image.new("RGB", (20, 20)))
+    root.update()
+    assert image.width() == 20 and overlay.keyboard.Key.f8 and overlay.mouse.Button.left
+    root.destroy()
+    print("PANEL_OK", flush=True)
+
+
+def self_test(url, wave_path):
+    import json
+    import re
+    import wave
+    import HIServices
+    import Quartz as q
+    import ScreenCaptureKit as sc
+    from opendive import macos
+
+    assert hasattr(HIServices, "AXIsProcessTrustedWithOptions")
+    assert hasattr(sc.SCScreenshotManager, "captureImageWithFilter_configuration_completionHandler_")
+    assert hasattr(sc.SCShareableContent, "getShareableContentExcludingDesktopWindows_onScreenWindowsOnly_completionHandler_")
+    assert hasattr(q, "CGPreflightListenEventAccess")
+    # Exercise Core Graphics with a synthetic image, without touching the display.
+    ctx = q.CGBitmapContextCreate(None, 4, 4, 8, 16, q.CGColorSpaceCreateDeviceRGB(),
+                                  q.kCGImageAlphaNoneSkipLast | q.kCGBitmapByteOrder32Big)
+    q.CGContextSetRGBFillColor(ctx, 1, 0, 0, 1)
+    q.CGContextFillRect(ctx, q.CGRectMake(0, 0, 4, 4))
+    assert macos.pixels(q.CGBitmapContextCreateImage(ctx), (2, 2)).getpixel((0, 0)) == (255, 0, 0)
+
+    result = subprocess.run([sys.executable, "--panel-test"], timeout=45, stdout=subprocess.PIPE, check=True)
+    assert b"PANEL_OK" in result.stdout
+    http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def get(path):
+        with http.open(url + path, timeout=20) as response:
+            return response.read().decode()
+
+    token = re.search(r'name="token" content="([^"]+)"', get("/"))[1]
+
+    def post(path, body):
+        raw = body if isinstance(body, bytes) else json.dumps(body).encode()
+        req = urllib.request.Request(url + "/api/" + path, data=raw,
+                                     headers={"Origin": url, "X-Open-Dive": token})
+        with http.open(req, timeout=60) as response:
+            return json.load(response)
+
+    assert "connect()" in get("/app.js")
+    cfg = post("config", {})
+    assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
+    assert cfg["reference"] and cfg["writer"]
+    assert len(cfg["reference"]["results"]) == 450
+    plan = post("plan", {"model": "rules", "state": cfg["state"], "task": "Create a folder called Atlas"})
+    assert plan["frames"][-1]["state"]["folders"] == ["Atlas"]
+    with wave.open(wave_path, "rb") as wav:
+        assert wav.getframerate() == 16000 and wav.getnchannels() == 1
+        words = post("voice", wav.readframes(wav.getnframes()))["text"]
+    assert "country" in words.lower(), words
+    print("PASS Mac app, desktop helper, Retina buffer, HTTP, reports, sandbox and offline voice", flush=True)
+
+
+def run(probe=None):
+    import AppKit as kit
+    from Foundation import NSObject, NSURL
+
+    app = kit.NSApplication.sharedApplication()
+    app.setActivationPolicy_(kit.NSApplicationActivationPolicyAccessory)
+    try:
+        http = server.ThreadingHTTPServer(("127.0.0.1", 0 if probe else 8734), server.Handler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        http = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    url = f"http://127.0.0.1:{http.server_port}"
+
+    def show(path=""):
+        kit.NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(url + "/" + path))
+
+    class MenuActions(NSObject):
+        def workspace_(self, sender):
+            show()
+
+        def models_(self, sender):
+            show("#models")
+
+        def setup_(self, sender):
+            show("#mac-setup")
+
+        def stop_(self, sender):
+            desktop.status(stop=True)
+
+        def quit_(self, sender):
+            desktop.status(stop=True)
+            app.terminate_(None)
+
+        def applicationShouldHandleReopen_hasVisibleWindows_(self, application, visible):
+            show()
+            return True
+
+    actions = MenuActions.alloc().init()
+    app.setDelegate_(actions)
+    item = kit.NSStatusBar.systemStatusBar().statusItemWithLength_(kit.NSVariableStatusItemLength)
+    item.button().setTitle_("Open Dive")
+    menu = kit.NSMenu.alloc().init()
+    for label, action in (("Open Workspace", "workspace:"), ("Models", "models:"), ("Mac Setup…", "setup:"),
+                          ("Stop Desktop Session", "stop:"), ("Quit Open Dive", "quit:")):
+        entry = menu.addItemWithTitle_action_keyEquivalent_(label, action, "")
+        entry.setTarget_(actions)
+    item.setMenu_(menu)
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+    threading.Thread(target=models.release_idle, daemon=True).start()
+    try:
+        if probe:
+            self_test(url, probe)
+        else:
+            show()
+            app.run()
+    finally:
+        desktop.status(stop=True)
+        http.shutdown()
+        http.server_close()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--desktop-panel"]:
+        # Keep the output pipe clean even if a driver prints a warning.
+        sys.stdout = sys.stderr
+        from opendive import overlay
+        overlay.main()
+    elif sys.argv[1:] == ["--panel-test"]:
+        panel_probe()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--self-test":
+        run(sys.argv[2])
+    else:
+        run()
