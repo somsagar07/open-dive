@@ -2,7 +2,7 @@
 
 Download the build for your Mac running **macOS 14 Sonoma or later**. Check Apple menu → About This Mac. A chip starting with M uses the Apple Silicon build. An Intel processor uses the Intel build.
 
-[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.4.0-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.4.0-macos)
+[Apple Silicon download](https://github.com/somsagar07/open-dive/releases/download/v0.5.0-macos/Open-Dive-macOS-arm64.zip) · [Intel download](https://github.com/somsagar07/open-dive/releases/download/v0.5.0-macos/Open-Dive-macOS-x86_64.zip) · [Release and checksums](https://github.com/somsagar07/open-dive/releases/tag/v0.5.0-macos)
 
 ## Get started
 
@@ -15,6 +15,12 @@ Download the build for your Mac running **macOS 14 Sonoma or later**. Check Appl
 The preview builds have local ad hoc signatures. They have not been notarized by Apple. macOS may block the first launch. Verify the ZIP against the published SHA-256 checksum before opening it. See [Apple's guidance for unidentified developers](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac) or [build from source](#build-the-app) if preferred. Keep system protections enabled.
 
 ![Open Dive Mac setup with a local vision model picker and desktop permissions](mac-setup.png)
+
+## Try a routine
+
+Choose **Open Dive → Open Workspace** in the menu bar, then **Routines → Project kickoff**. Type a project name and click **Preview changes**. Click **Apply** to create a folder, add a planning task and open Notes. Click **Undo** to reverse all three steps. This works in the sandbox without a model or Mac permissions.
+
+Click **Teach** in the sandbox to [record a routine](routines.md) of your own. With local models installed, **Compare models** checks whether each one can reproduce your result from a written request.
 
 ## Quick Panel
 
@@ -33,13 +39,15 @@ Choose **Open Dive → Quick Panel** in the menu bar for a small floating worksp
 
 The sandbox and synthetic benchmarks need no desktop permissions. In **Guide**, perform each step yourself and press **F7** to advance. In **Review**, inspect each step before approving it. **Auto** is experimental and can send up to ten inputs. Use a disposable document and keep sensitive windows closed. The screen and focus checks can miss mistakes.
 
+For real desktop tasks, choose **Settings → Model view → Active window** to hide the rest of the screen from the model. **Window with margins** can also hide a sidebar. Open Dive still captures the full display locally. Pop-ups over the visible area can appear in the image, and the setting doesn’t limit keyboard actions. [See how the mask works](routines.md#control-what-a-model-sees-on-your-real-desktop).
+
 **F8** pauses or resumes. Use **Fn** with function keys if they normally control media. Press **Esc** or choose **Stop Desktop Session** from the Open Dive menu to end a task. Keep the whole target window on the primary display. A change of display or focus can interrupt a task.
 
 In Ask, **F7** compares the previous screen to a new one. **F6** switches from Ask or Guide to Review and requires a fresh Start. To [work across two windows](setup.md#desktop-modes-and-controls), start in Review or Auto and enable pairing in Settings. Choose two different apps. macOS may bring a different window of the same app forward, which can pause the task.
 
 ## Models and benchmarks
 
-The 0.4.0 preview includes 132 simulated tasks and [44 focused capability cases](https://somsagar07.github.io/open-dive/capabilities/). You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
+The 0.5.0 preview includes 132 simulated tasks, [44 focused capability cases](https://somsagar07.github.io/open-dive/capabilities/) and [six starter routines](https://somsagar07.github.io/open-dive/routines/). You can [browse the public leaderboard](https://somsagar07.github.io/open-dive/) and replay attempts before downloading a model. The four Writer tasks have their own scores.
 
 - The app includes [whisper.cpp](https://github.com/ggml-org/whisper.cpp) with [Whisper Tiny English Q5_1](https://huggingface.co/ggerganov/whisper.cpp) for offline speech. The build verifies the model and runtime source hashes. The app sends audio to the bundled executable via an in-memory pipe.
 - The app uses local [Ollama](https://docs.ollama.com/macos) at `127.0.0.1:11434` for model inference. Built-in downloads include [Qwen3-VL](https://ollama.com/library/qwen3-vl) 2B, 4B and 8B. Disk and memory requirements vary. If performance is poor, try a smaller model.
