@@ -196,7 +196,7 @@ def suite_report(suite, key, items):
     reasons = " · ".join(
         f"{escape(reason)} ({count})" for reason, count in failures.most_common()
     )
-    return f"""<section class="panel suite-report">
+    return f"""<section id="{suite}" class="panel suite-report">
         <div class="summary"><h2><a href="{link}">{title} ↗</a></h2>
           <strong>{stats["pass_pct"]:.0f}% <span>· {stats["passed"]} / {stats["attempted"]} passed</span></strong>
         </div>
@@ -329,11 +329,27 @@ def build(out):
         device=escape(local["device"]),
     )
     (out / "index.html").write_text(html, encoding="utf-8")
+    demo = out / "demo"
+    demo.mkdir(exist_ok=True)
+    for file in ("demo.css", "kyoto.mp4", "poster.png", "preview.png"):
+        copyfile(HERE / "demo" / file, demo / file)
+    template = Template((HERE / "demo/index.html").read_text(encoding="utf-8"))
+    (demo / "index.html").write_text(
+        template.substitute(
+            url=URL + "demo/",
+            repo=REPO,
+            description=(
+                "Watch Qwen3 1.7B create a folder, note and task in the Open Dive sandbox. "
+                "Replay a calendar success and a failure with Qwen3-VL 8B. No installation required."
+            ),
+        ),
+        encoding="utf-8",
+    )
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(
             f"<url><loc>{URL}{path}</loc></url>"
-            for path in ["", "capabilities/", "routines/", *profiles]
+            for path in ["", "demo/", "capabilities/", "routines/", *profiles]
         )
         + "</urlset>\n",
         encoding="utf-8",

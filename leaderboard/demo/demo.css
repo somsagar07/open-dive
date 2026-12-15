@@ -1,0 +1,44 @@
+.showcase {
+  display:grid; grid-template-columns: minmax(330px, 4fr) minmax(0, 7fr);
+  align-items:center; gap: 5%; padding-block: clamp(38px, 5vw, 68px);
+}
+main { background:radial-gradient(ellipse 68% 48% at 84% 12%,#dedfff,transparent) }
+.story .eyebrow { color:var(--violet); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.11em }
+.story h1 { font-size:clamp(46px,4.6vw,60px); line-height:1.01; letter-spacing:-.055em; margin:16px 0 20px }
+#transcript { font-size:17px; line-height:1.6; color:var(--text); max-width:40ch }
+.story .links { margin-top:26px; gap:17px; font-weight:600 }
+figure { margin:0; min-width:0 }
+video { display:block; width:100%; height:auto; background:white; border-radius:16px; box-shadow:0 16px 44px #1b10551a,0 0 0 1px #1517490d }
+figcaption { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; font-size:13px; color:var(--muted) }
+figcaption span { margin-right:auto }
+figcaption a, figcaption button {font-weight:600;color:var(--violet)}
+figcaption button:hover {text-decoration:underline}
+.contrast { padding:44px 0; background:white; border-block:1px solid var(--line) }
+.contrast h2 {font-size:clamp(24px,3.2vw,32px); margin-bottom:10px}
+.contrast p { color:var(--muted); max-width:78ch; line-height:1.6 }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin:24px 0 16px }
+.pair a { display:flex; flex-direction:column; gap:8px; align-items:flex-start; background:var(--bg); padding:24px; border-radius:15px; border:1px solid var(--line) }
+.pair a:hover { text-decoration:none; border-color:var(--violet) }
+.pair a:hover b { text-decoration:underline; text-underline-offset:3px }
+.pair h3 { font-size:21px; color:var(--ink) }
+.pair span { font-size:12px; font-weight:700; border-radius:6px; padding:3px 8px }
+.pair .miss { color:#9b3c11; background:#ffeadf }
+.pair .pass { color:#126451; background:#d7f6eb }
+.pair b { font-size:14px; margin-top:auto; padding-top:9px }
+.about { margin-top:30px }
+@media (max-width:850px) {
+  .showcase { grid-template-columns:1fr; gap:20px; padding-block:30px }
+  .story h1 { margin:10px 0 12px; font-size:clamp(36px,7vw,46px) }
+  #transcript { font-size:16px; max-width:62ch }
+  .story .links { margin-top:18px }
+  .contrast { padding:28px 0 }
+}
+@media (max-width:600px) {
+  .pair { grid-template-columns:1fr; gap:12px }
+  .pair a { padding:18px }
+  figcaption { font-size:12px }
+  figcaption span { flex-basis:100% }
+  figcaption button { margin-left:auto }
+  .story .links { gap:12px; font-size:13px }
+  video { border-radius:10px }
+}

@@ -1,24 +1,28 @@
 # Open Dive
 
-**[Explore the model leaderboard →](https://somsagar07.github.io/open-dive/)** · [Get routines](https://somsagar07.github.io/open-dive/routines/) · [Compare capabilities](https://somsagar07.github.io/open-dive/capabilities/) · [Download for Mac](docs/macOS.md) · [Run from source](docs/setup.md)
+Open Dive is an open-source desktop assistant that runs on your computer. Speak or type a request, watch each step and take over whenever you want. Choose a local model with Ollama or Transformers. No subscription or paid API key required.
 
-We’re building Open Dive as a lower-cost, open-source alternative to paid AI desktop assistants. The models run on your computer. You can speak or type a request, watch the steps, then switch models and try the same thing again. There’s no subscription or paid API key.
+**[Watch the 11-second demo](https://somsagar07.github.io/open-dive/demo/)** · **[Compare nine models](https://somsagar07.github.io/open-dive/)** · [Download for Mac](docs/macOS.md) · [Run from source](#try-open-dive)
 
-Try this in the sandbox, even before you download a model.
+> Create a folder called Kyoto, save a note "Train at 9 AM", then add a task "Pack camera".
 
-> Create a folder called Trip, then add a task called Pack charger, then open Notes
+[![Qwen3 1.7B creates the Kyoto folder, saves the train time and adds a packing task in Open Dive’s sandbox](docs/kyoto.gif)](https://somsagar07.github.io/open-dive/demo/)
 
-You can take over halfway through or undo a mistake. Everything in that temporary desktop disappears when you reload the tab.
+That’s Qwen3 1.7B running locally in the sandbox. It passed [all 24 short routine examples](https://somsagar07.github.io/open-dive/routines/) and [12 of 60 longer workflows](https://somsagar07.github.io/open-dive/models/qwen3-1-7b/#workflows). You can replay the mistakes and try the same tasks with another model.
 
-With a local vision model, try **My computer → Ask** and say “Circle the Export button.” Open Dive can point things out without clicking. If you want it to take the next step, press **F6** and review the proposed action. You can also [watch for a change or pair two windows](docs/setup.md#desktop-modes-and-controls).
+**If the comparisons help you choose a model, star Open Dive** so you can find it again when we add new results.
 
-![Open Dive running a local model in a temporary desktop with a chat panel](docs/workspace.png)
+## Try it safely
+
+Start in the sandbox with “Create a folder called Trip, then add a task called Pack charger, then open Notes”. This works even before you download a model. Reloading the tab clears the temporary desktop.
+
+With a local vision model, try **My computer → Ask** and say “Circle the Export button.” Open Dive can point things out without clicking. If you want it to take the next step, press **F6** and review the proposed action. Real desktop control is experimental. You can also [watch for a change or pair two windows](docs/setup.md#desktop-modes-and-controls).
 
 ## Teach it once
 
 Do you always start a project by making a folder and adding the same few tasks? Click **Teach** in the sandbox and do it once. Choose **Finish**, replace the project name with an input and save the routine. Next time, enter a new name, preview the changes and apply as many steps as you want. One click undoes the replay. No model is needed to run the saved steps.
 
-You can also turn your example into a private benchmark. Pick **Compare models** to see which local models can reproduce the result from your request alone. We tried [six starter routines with nine models](https://somsagar07.github.io/open-dive/routines/). Qwen3 1.7B handled all 24 examples. The [routine guide](docs/routines.md) covers recording, sharing templates and interpreting the scores.
+You can also turn your example into a private benchmark. Pick **Compare models** to see which local models can reproduce the result from your request alone. [Download a starter routine](https://somsagar07.github.io/open-dive/routines/) or read the [guide to recording and sharing templates](docs/routines.md).
 
 On your real desktop, **Settings → Model view** lets you hide other areas of the display or trim a sidebar out of the model’s image. [See how the mask works and what stays visible](docs/routines.md#control-what-a-model-sees-on-your-real-desktop).
 
@@ -66,7 +70,5 @@ To test one skill, choose **Benchmarks → Capabilities**, pick a model and clic
 ## Help improve it
 
 Have a task that trips up a model? [Open an issue](https://github.com/somsagar07/open-dive/issues/new) with the request, the model you tried and what you expected it to do. A link to a failed attempt is especially helpful. Please leave out personal data.
-
-If Open Dive helped you pick a model, a [star on GitHub](https://github.com/somsagar07/open-dive) helps others find it.
 
 [MIT license](LICENSE) · Model weights have their own licenses.

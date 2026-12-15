@@ -17,3 +17,7 @@ To check the page, install Playwright with `python -m pip install playwright` an
 To check a deployment, run `python -m leaderboard.verify https://somsagar07.github.io/open-dive/`. The checks compare the downloaded files with the committed reports, exercise the visual replay and test the tables at several screen sizes with and without JavaScript.
 
 The [routine gallery](https://somsagar07.github.io/open-dive/routines/) uses the bundled starter templates. The build replays parsed action plans against those examples, checks each final state and writes individual JSON downloads. Personal routines stay in the browser. See the [scoring guide](../docs/routines.md#compare-local-models).
+
+The [11-second demo](https://somsagar07.github.io/open-dive/demo/) shows one recorded sandbox run on an RTX 4090. The video and README animation use the same session with Qwen3 1.7B already loaded. The two calendar links open individual Qwen3-VL 8B attempts. Neither the recording nor the replays run a model in the visitor’s browser.
+
+The Pages workflow can publish a verification file for [IndexNow](https://www.indexnow.org/documentation) under the project’s own path. It uses the optional repository secret `OPENDIVE_INDEXNOW_KEY` for that purpose only. The workflow doesn’t send any URLs or visitor data to search engines. A local build or fork works without the key.

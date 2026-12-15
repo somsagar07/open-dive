@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Dive demo | A local AI desktop assistant running Qwen3 1.7B</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$url">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$url">
+  <meta property="og:site_name" content="Open Dive">
+  <meta property="og:title" content="One request, three apps. Watch Open Dive run locally.">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="${url}preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Open Dive running Qwen3 1.7B across Files, Notes and Tasks in the sandbox">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${url}preview.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="demo.css">
+  <script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "Open Dive demo with Qwen3 1.7B",
+    "description": "$description",
+    "thumbnailUrl": "${url}preview.png",
+    "contentUrl": "${url}kyoto.mp4",
+    "uploadDate": "2026-12-15",
+    "duration": "PT11S"
+  }</script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../"><img src="../mark.svg" width="36" height="36" alt="">Open Dive</a>
+      <a class="how" href="../">Leaderboard</a>
+      <a class="how" href="../routines/">Routines</a>
+      <a class="github" href="$repo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.1 5 1.2 7L12 18l-6.2 3.3 1.2-7-5.1-5 7-1z"/></svg>Star on GitHub
+      </a>
+    </div>
+  </header>
+  <main>
+    <section class="wrap showcase">
+      <div class="story">
+        <p class="eyebrow">Local AI desktop assistant</p>
+        <h1>One request,<br>three apps.</h1>
+        <p id="transcript">Watch Qwen3 1.7B create a Kyoto folder, save a train time in Notes and add “Pack camera” to Tasks. All three steps run in the Open Dive sandbox.</p>
+        <div class="links">
+          <a class="github" href="$repo#try-open-dive">Get Open Dive <span aria-hidden="true">↗</span></a>
+          <a href="../">See the leaderboard →</a>
+        </div>
+      </div>
+      <figure>
+        <video controls muted playsinline preload="none" poster="poster.png" width="1440" height="900"
+               aria-label="Trip planning in Open Dive" aria-describedby="transcript" src="kyoto.mp4">
+          <a href="kyoto.mp4">Watch the recording</a>
+        </video>
+        <figcaption>
+          <span>11 seconds · No audio · RTX 4090</span>
+          <a href="kyoto.mp4" download="open-dive-demo.mp4">Download MP4 ↓</a>
+          <button hidden id="share-demo" aria-live="polite">Copy demo link</button>
+        </figcaption>
+        <script>
+          const share = document.getElementById('share-demo');
+          const url = document.querySelector('link[rel="canonical"]').href;
+          if (navigator.share || navigator.clipboard) {
+            share.hidden = false;
+            if (navigator.share) share.textContent = 'Share demo';
+            share.onclick = async () => {
+              try {
+                if (navigator.share) return await navigator.share({title: 'Open Dive demo', url});
+                await navigator.clipboard.writeText(url);
+                share.textContent = 'Link copied';
+                setTimeout(() => share.textContent = 'Copy demo link', 2000);
+              } catch (error) {
+                if (error.name !== 'AbortError') window.prompt('Copy this demo link', url);
+              }
+            };
+          }
+        </script>
+      </figure>
+    </section>
+    <section class="contrast">
+      <div class="wrap">
+        <h2>Would you let it book a meeting?</h2>
+        <p>We gave a vision model, Qwen3-VL 8B, two similar requests in a simulated calendar. Follow the clicks to see where it went wrong.</p>
+        <div class="pair">
+          <a href="../#interactive/qwen3-vl-8b/13">
+            <span class="miss">Missed a step</span>
+            <h3>Monday at 14:00</h3>
+            <p>It picked the right time, then clicked Book without choosing a day.</p>
+            <b>Replay two clicks →</b>
+          </a>
+          <a href="../#interactive/qwen3-vl-8b/14">
+            <span class="pass">Passed</span>
+            <h3>Tuesday at 09:00</h3>
+            <p>It chose Tuesday, selected 09:00 and clicked Book.</p>
+            <b>Replay three clicks →</b>
+          </a>
+        </div>
+        <p>These are individual runs. See the <a href="../models/qwen3-vl-8b/">full model report</a> for all 28 interactive tasks.</p>
+      </div>
+    </section>
+    <section class="wrap about">
+      <div><h2>Try your own task</h2>
+        <p>Open Dive is open source. Run it with Ollama or Transformers and choose a local model. You can also <a href="../routines/">replay a saved routine</a> without a model. Real desktop control is experimental.</p>
+      </div>
+      <a class="github" href="$repo#try-open-dive">Install instructions ↗</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="../">Leaderboard</a><a href="$repo">GitHub</a><a href="$repo/blob/main/LICENSE">MIT license</a></footer>
+</body>
+</html>

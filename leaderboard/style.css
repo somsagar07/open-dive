@@ -235,8 +235,7 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
 }
 
 /* Focused model trials and control checks */
-.cap-link {font-size:14px;font-weight:600}
-.mobile-cap {display:none}
+.page-links {display:flex;align-items:center;gap:24px;font-size:14px;font-weight:600}
 .capabilities .hero {margin-bottom:26px}
 #groups {display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 30px}
 #groups a {font-size:14px;background:white;color:var(--text);padding:8px 13px;border:1px solid var(--line);border-radius:10px}
@@ -261,8 +260,9 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
 .capabilities .result pre {margin-bottom:0}
 .capabilities .badge {display:inline-block;margin-right:6px}
 @media(max-width:700px) {
- .cap-link {font-size:12px}
- .mobile-cap {display:block;margin-bottom:20px}
+ .bar:has(.page-links) {flex-wrap:wrap;height:auto;padding-top:12px;gap:4px}
+ .page-links {order:1;width:100%;justify-content:space-between;gap:4px;font-size:13px}
+ .page-links a {padding:11px 0}
  .capabilities .labels,.capabilities summary {grid-template-columns:minmax(82px,1.5fr) 55px 56px 18px;gap:5px;font-size:13px}
  .capabilities summary strong {gap:5px}
  .capabilities summary strong svg {display:none}
@@ -275,11 +275,8 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
  .capabilities .stats {width:100%;justify-content:space-between}
  .capabilities .stats div {flex:1;padding-inline:8px}
  .capabilities .stats dt {font-size:12px}
- .bar:has(.cap-link) .github {display:none}
- .cap-link {font-size:14px}
 }
 /* Portable routines */
-.routine-link{font-size:14px;font-weight:600}
 .routine-page .sample-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .routine-page .sample-actions a{font-size:14px;font-weight:550}
 .sample{border:1px solid #dfdcff;background:#f0efff;border-radius:16px;padding:18px 22px;margin:16px 0}
@@ -294,13 +291,7 @@ pre { background:white; white-space:pre-wrap; overflow-wrap:anywhere; border-rad
 #view-checks>a{font-size:14px}
 #view-checks .result{margin-top:4px}
 @media(max-width:700px){
- .bar:has(.routine-link) .github{display:none}
  .sample{padding:16px}
  .routine-page .sample-actions h2{font-size:20px}
  .routine-page .sample-actions a{font-size:13px}
-}
-@media(max-width:440px){
- .bar:has(.routine-link){gap:13px}
- .routine-link,.bar:has(.routine-link) .cap-link{font-size:12px}
- .bar:has(.routine-link) .brand{font-size:18px}
 }

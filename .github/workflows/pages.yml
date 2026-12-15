@@ -34,6 +34,13 @@ jobs:
           python -c 'from PIL import ImageFont; ImageFont.truetype("DejaVuSans.ttf", 21)'
           python -m unittest tests.test_core tests.test_workflows
           python -m leaderboard.build
+      - name: Publish the project’s IndexNow verification file when configured
+        env:
+          PROOF: ${{ secrets.OPENDIVE_INDEXNOW_KEY }}
+        run: |
+          if [[ "$PROOF" =~ ^[a-f0-9]{32}$ ]]; then
+            printf '%s' "$PROOF" > "dist/leaderboard/$PROOF.txt"
+          fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist/leaderboard

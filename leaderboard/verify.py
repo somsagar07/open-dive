@@ -8,7 +8,19 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
-from .build import DATA, HERE, SUITES, URL, slug
+from .build import DATA, HERE, REPO, SUITES, URL, slug
+
+
+def check_header(page):
+    star = page.get_by_role("link", name="Star on GitHub")
+    assert star.is_visible() and star.get_attribute("href") == REPO
+    assert page.evaluate("""() => {
+        const links = Array.from(document.querySelectorAll('header a'))
+          .map(a => a.getBoundingClientRect()).filter(r => r.width);
+        return links.every((a,i) => a.left >= 0 && a.right <= innerWidth &&
+          links.slice(i+1).every(b => a.right <= b.left || b.right <= a.left ||
+            a.bottom <= b.top || b.bottom <= a.top));
+    }""")
 
 
 def verify(url, capture):
@@ -81,8 +93,10 @@ def verify(url, capture):
         page.wait_for_selector("details[open] .screen img")
         assert "Tuesday" in page.locator("#cases details[open] summary").inner_text()
         page.locator(".close").click()
-        for width in (320, 390, 710, 900, 1280):
+        for width in (320, 390, 700, 710, 900, 1280):
             page.set_viewport_size({"width": width, "height": 844})
+            check_header(page)
+            assert page.locator('header a[href="demo/"]').is_visible()
             for key in sizes:
                 page.locator(f'nav a[href="#{key}"]').click()
                 assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
@@ -111,13 +125,48 @@ def verify(url, capture):
             for e in ElementTree.fromstring(sitemap.body()).findall("./{*}url/{*}loc")
         }
         assert (
-            len(indexed) == models + 3
+            len(indexed) == models + 4
             and URL in indexed
+            and URL + "demo/" in indexed
             and URL + "capabilities/" in indexed
             and URL + "routines/" in indexed
         )
+        demo_url = urljoin(url, "demo/")
+        assert plain.goto(demo_url).ok
+        assert (
+            plain.locator('link[rel="canonical"]').get_attribute("href")
+            == URL + "demo/"
+        )
+        for width in (320, 390, 768, 1024, 1280):
+            plain.set_viewport_size({"width": width, "height": 844})
+            check_header(plain)
+            assert plain.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for file in ("kyoto.mp4", "preview.png", "poster.png"):
+            resp = plain.request.get(urljoin(demo_url, file))
+            assert resp.ok and resp.body() == (HERE / "demo" / file).read_bytes()
+        assert page.goto(demo_url).ok
+        assert (
+            page.locator('meta[property="og:image"]').get_attribute("content")
+            == URL + "demo/preview.png"
+        )
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        share = page.locator("#share-demo")
+        if share.inner_text() == "Copy demo link":
+            share.click()
+            assert page.evaluate("navigator.clipboard.readText()") == URL + "demo/"
+        video = page.locator("video")
+        video.evaluate("v => v.play()")
+        page.wait_for_function("document.querySelector('video').currentTime > 0")
+        assert video.evaluate(
+            "v => v.videoWidth === 1440 && Math.round(v.duration) === 11"
+        )
+        for task, day in [(13, "Monday"), (14, "Tuesday")]:
+            page.locator(f'a[href="../#interactive/qwen3-vl-8b/{task}"]').click()
+            assert day in page.locator("#cases details[open] summary").inner_text()
+            page.goto(demo_url)
         routine_url = urljoin(url, "routines/")
         assert plain.goto(routine_url).ok
+        check_header(plain)
         assert plain.locator(".routine-group").count() == 6
         assert plain.locator(".routine-group .result").count() == 216
         assert plain.locator(".routine-group .example").count() == 24
@@ -182,6 +231,7 @@ def verify(url, capture):
             assert plain.locator(".suite-report").count() == (
                 5 if model["vision"] else 2
             )
+            assert plain.locator("#workflows h2").is_visible()
             assert (
                 plain.locator(".stats dd").last.inner_text()
                 == f"{model['peak_allocated_mib'] / 1024:.2f} GiB"
@@ -202,7 +252,7 @@ def verify(url, capture):
         assert not errors, errors
         browser.close()
         print(
-            f"PASS {url} · 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, 216 routine attempts, window checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
+            f"PASS {url} · Demo playback and replays, GitHub links, 5 suites, {models} model pages, sitemap, {total} attempts, 268 capability attempts, 40 native click trials, 39 control checks, 216 routine attempts, window checks, search, filters, sorting, replay, sharing, responsive layout, exported data and HTML without JavaScript"
         )
 
 
