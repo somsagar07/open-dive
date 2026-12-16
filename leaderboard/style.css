@@ -28,7 +28,6 @@ header { background:white; border-bottom:1px solid var(--line) }
 .hero { margin:44px 0 35px; gap:26px }
 h1 { font-size:clamp(32px,3.4vw,41px); letter-spacing:-.047em; line-height:1.17 }
 .hero p { color:var(--muted); margin-top:9px; font-size:16px }
-.play-link {display:inline-block;font-weight:650;white-space:nowrap}
 .stats div { display:flex; flex-direction:column-reverse; align-items:center; padding:0 29px }
 .stats div+div { border-left:1px solid #d5daea }
 .stats div:last-child { padding-right:4px }

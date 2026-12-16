@@ -1,9 +1,5 @@
 # Public leaderboard
 
-The [browser challenge](https://somsagar07.github.io/open-dive/play/) reuses 12 Interactive tasks and 60 recorded results. Four sets each cover a meeting, a report and preferences. The build clicks each control in the benchmark simulator to generate the possible transitions, checks the recorded model outcomes, then writes a static page. A human gets larger responsive controls. Models received screenshots. Every choice and submission uses one of the six actions allowed per task.
-
-Share a set using `play/#1` through `play/#4`. The copy button includes the score after a completed set. The URL contains only the set number. The site never submits human scores to a server or includes them in the model rankings. Run `python -m unittest leaderboard.test_play` to check the generator. The browser verifier tests all four sets and refreshes the challenge preview when run locally with `--capture`.
-
 [View the leaderboard](https://somsagar07.github.io/open-dive/) or build a local copy from the repository root. Use Python 3.11 or newer with DejaVu Sans available to Pillow for the same screen layout as the recorded run.
 
 ```bash

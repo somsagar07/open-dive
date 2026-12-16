@@ -179,8 +179,7 @@ def verify(url, capture):
             for e in ElementTree.fromstring(sitemap.body()).findall("./{*}url/{*}loc")
         }
         assert (
-            len(indexed) == models + 5
-            and URL + "play/" in indexed
+            len(indexed) == models + 4
             and URL in indexed
             and URL + "demo/" in indexed
             and URL + "capabilities/" in indexed
@@ -304,10 +303,6 @@ def verify(url, capture):
         assert (
             page.locator("#profile-link").get_attribute("href") == "models/qwen3-vl-8b/"
         )
-        from .play_verify import check_challenge
-
-        page.set_viewport_size({"width": 1200, "height": 630})
-        check_challenge(page, url, capture)
         assert not errors, errors
         browser.close()
         print(

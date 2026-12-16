@@ -2,13 +2,7 @@
 
 **Tell your computer what to do. Pick the model that does it.** Open Dive is an open-source desktop assistant for local models. Speak or type a request, review the next click and take over at any time. You can use it without a subscription or paid API key.
 
-**[Play against an 8B model](https://somsagar07.github.io/open-dive/play/)** · [Watch the 11-second demo](https://somsagar07.github.io/open-dive/demo/) · [Compare nine models](https://somsagar07.github.io/open-dive/) · [Download for Mac](docs/macOS.md) · [Run from source](#try-open-dive)
-
-## Can you beat an 8B model?
-
-Book a meeting, export a report and change three settings. You get six actions per task. After each one you can replay what Qwen3-VL 8B actually did. [Try the first three tasks in your browser](https://somsagar07.github.io/open-dive/play/#1). No install, sign-in or screen access.
-
-The challenge uses the same instructions and grading as our desktop simulations. You get touch-friendly buttons. The models had to locate them in screenshots. Finish a set to see all five model scores and challenge a friend.
+**[Watch the 11-second demo](https://somsagar07.github.io/open-dive/demo/)** · **[Compare nine models](https://somsagar07.github.io/open-dive/)** · [Download for Mac](docs/macOS.md) · [Run from source](#try-open-dive)
 
 ## What does the app do?
 

@@ -15,7 +15,7 @@ from string import Template
 from benchmarks import endurance
 from opendive import benchmark, projects, report
 from opendive.workflows import WORKFLOWS
-from . import endurance_view, measurements, play, routine_page
+from . import endurance_view, measurements, routine_page
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -405,7 +405,6 @@ def build(out):
         device=escape(local["device"]),
     )
     (out / "index.html").write_text(html, encoding="utf-8")
-    play.publish(out, local, URL, REPO, slug)
     demo = out / "demo"
     demo.mkdir(exist_ok=True)
     for file in ("demo.css", "kyoto.mp4", "poster.png", "preview.png"):
@@ -426,7 +425,7 @@ def build(out):
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(
             f"<url><loc>{URL}{path}</loc></url>"
-            for path in ["", "demo/", "play/", "capabilities/", "routines/", *profiles]
+            for path in ["", "demo/", "capabilities/", "routines/", *profiles]
         )
         + "</urlset>\n",
         encoding="utf-8",
