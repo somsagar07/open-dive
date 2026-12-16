@@ -443,7 +443,8 @@ class Panel:
         self.epoch += 1
         self.scene_changed = False
         self.original = self.latest = self.screen.grab()
-        if self.options["view"] != "full" and self.screen.window() != window:
+        app_key = self.screen.app_key(window)
+        if self.screen.window() != window:
             self.pause("The active window changed during capture. No frame sent.")
             return
         self.visible = assistance.model_view(self.original, window, self.options)
@@ -466,6 +467,7 @@ class Panel:
         )
         send(
             image=encode(image),
+            appKey=app_key,
             history=self.history,
             epoch=self.epoch,
             previous=prev,

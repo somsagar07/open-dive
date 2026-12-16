@@ -87,6 +87,33 @@ class Screen:
             return self.mac.window()
         return None
 
+    def app_key(self, window):
+        """Best-effort app identity for preferences. Never collect a document title."""
+        try:
+            if hasattr(self, "mac"):
+                name = self.mac.owner.bundleIdentifier()
+                return "mac:" + name if name else None
+            if hasattr(self, "display"):
+                # A reparenting window manager can put WM_CLASS below the frame.
+                win = self.display.get_input_focus().focus
+                root = self.display.screen().root
+                name = None
+                for _ in range(32):
+                    if not hasattr(win, "id") or win.id == root.id:
+                        break
+                    identity = win.get_wm_class()
+                    if identity and identity[1]:
+                        name = identity[1]
+                    if win.id == window[0]:
+                        return "x11:" + name if name else None
+                    win = win.query_tree().parent
+                return None
+            if sys.platform == "win32":
+                return _windows_app_key(window[0])
+        except Exception:
+            # The window may close or deny access during identity lookup.
+            return None
+
     def restore(self):
         if hasattr(self, "mac"):
             self.mac.restore()
@@ -110,6 +137,36 @@ class Screen:
             self.display.sync()
         else:
             self.user.SetForegroundWindow(handle)
+
+
+def _windows_app_key(hwnd):
+    import ctypes
+    import ntpath
+    from ctypes import wintypes as w
+
+    kernel = ctypes.windll.kernel32
+    get_pid = ctypes.windll.user32.GetWindowThreadProcessId
+    get_pid.argtypes = (w.HWND, ctypes.POINTER(w.DWORD))
+    pid = w.DWORD()
+    if not get_pid(hwnd, ctypes.byref(pid)):
+        return None
+    kernel.OpenProcess.argtypes = (w.DWORD, w.BOOL, w.DWORD)
+    kernel.OpenProcess.restype = w.HANDLE
+    kernel.CloseHandle.argtypes = (w.HANDLE,)
+    query = kernel.QueryFullProcessImageNameW
+    query.argtypes = (w.HANDLE, w.DWORD, w.LPWSTR, ctypes.POINTER(w.DWORD))
+    handle = kernel.OpenProcess(
+        0x1000, False, pid.value
+    )  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        size = w.DWORD(32768)
+        buf = ctypes.create_unicode_buffer(size.value)
+        if query(handle, 0, buf, ctypes.byref(size)):
+            return "win:" + ntpath.basename(buf.value).casefold()
+    finally:
+        kernel.CloseHandle(handle)
 
 
 def within(window, action, size, pointer=None):

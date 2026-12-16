@@ -101,6 +101,8 @@ def available():
                 continue
     except (OSError, ValueError, KeyError):
         pass
+    from . import local_api
+    result.extend(local_api.catalog())
     result.append(dict(id="rules", name="Quick commands", vision=False, provider="Built-in"))
     return result
 
@@ -164,6 +166,10 @@ def generate(model, prompt, image=None, limit=192):
     global _last_use
     with LOCK:
         try:
+            if model.startswith("local/"):
+                from . import local_api
+                unload()
+                return local_api.generate(model,prompt,image,limit)
             if model.startswith("ollama/"):
                 unload()
                 msg = {"role": "user", "content": prompt}

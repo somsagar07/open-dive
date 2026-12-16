@@ -32,10 +32,12 @@ def native_available():
 
 
 def config():
+    from . import setup
     global registry
     catalog = models.available()
     registry = {entry["id"]: entry for entry in catalog}
     native = native_available()
+    speech = setup.speech_available()
     writer = REPORT.with_name("osworld-writer.json")
     cap = REPORT.with_name("capabilities.json")
     return dict(macOS=sys.platform == "darwin", packaged=bool(getattr(sys, "frozen", False)),
@@ -45,8 +47,7 @@ def config():
                 writerAvailable=writer_job.available(), models=catalog,
                 suites={**benchmark.SUITES, "writer": 4, **benchmark.EXTENDED},
                 extended=benchmark.extended_catalog(), native=native, state=sandbox.empty(),
-                speech=models.packaged_voice() or ((models.SPEECH / "model.safetensors").is_file()
-                                                and bool(importlib.util.find_spec("transformers"))),
+                speech=speech, checks=setup.diagnose(catalog,native,speech),
                 reference=json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else None)
 
 
@@ -90,10 +91,15 @@ def dispatch(path, data, *, progress=None):
     model = data.get("model")
     if model not in registry:
         raise ValueError("Select an available model in Models.")
+    if path == "/api/check-model":
+        from . import setup
+        return setup.preview(model)
     if path == "/api/routine/judge":
         return routines.judge(model, data["routine"], data["values"])
     if path == "/api/plan":
-        actions, ms = sandbox.plan(model, data["task"], data["state"], assistance.settings(data.get("options")))
+        state = sandbox.check_state(data["state"])
+        options = assistance.for_app(assistance.settings(data.get("options")), "sandbox:" + state["app"])
+        actions, ms = sandbox.plan(model, data["task"], state, options)
         return dict(frames=sandbox.simulate(data["state"], actions), ms=ms)
     if path == "/api/desktop":
         if not registry[model]["vision"]:

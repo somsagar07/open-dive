@@ -58,6 +58,8 @@ python -m opendive serve
 
 Open [127.0.0.1:8734](http://127.0.0.1:8734). If you use [Ollama](https://ollama.com/), run `ollama pull qwen3-vl:4b` and choose **Models → Refresh**. The [setup guide](docs/setup.md) covers Transformers, voice input, visual benchmarks and desktop controls on Linux, Windows and macOS.
 
+From source, open **Models → Preview plan** to try a model on an empty workspace. **Setup check** shows what’s ready. You can [connect a local Chat Completions server](docs/setup.md#local-api) or add [instructions for individual apps](docs/setup.md#app-notes). The Mac 0.5.0 downloads predate these features.
+
 ## Run your own comparison
 
 In **Benchmarks**, pick a suite, check the models you want and click **Run benchmark**. Your last run stays in your browser, separate from the published scores. You can also run all installed models from the terminal.

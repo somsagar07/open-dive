@@ -54,6 +54,14 @@ def settings(data=None):
         raise ValueError("Choose different text and background colors.")
     prefs = data.get("instructions", "")
     out["instructions"] = sandbox.clean(prefs, 500) if prefs != "" else ""
+    notes = data.get("appNotes", {})
+    if not isinstance(notes, dict) or len(notes) > 32:
+        raise ValueError("Use up to 32 app notes.")
+    out["appNotes"] = {}
+    for key, note in notes.items():
+        if not valid_app_key(key):
+            raise ValueError("Choose an app for this note.")
+        out["appNotes"][key] = sandbox.clean(note, 300)
     memory = data.get("memory", [])
     if not isinstance(memory, list):
         raise ValueError("Invalid conversation.")
@@ -109,12 +117,33 @@ def model_view(image, window, options):
     return masked
 
 
+def valid_app_key(key, *, desktop=False):
+    if not isinstance(key, str) or not key.isprintable() or len(key) > 180:
+        return False
+    prefix, _, name = key.partition(":")
+    if prefix == "sandbox":
+        return not desktop and name in sandbox.APPS
+    return prefix in ("mac", "win", "x11") and bool(name.strip())
+
+
+def for_app(options, key):
+    """Select a single preference for this request, without sharing app identifiers."""
+    selected = dict(options)
+    notes = selected.pop("appNotes", {})
+    selected.pop("appNote", None)
+    if valid_app_key(key) and key in notes:
+        selected["appNote"] = notes[key]
+    return selected
+
+
 def context(options):
     if not options:
         return ""
     info = {}
     if options.get("instructions"):
         info["preferences"] = options["instructions"]
+    if options.get("appNote"):
+        info["active_app_preference"] = options["appNote"]
     if options.get("memory"):
         info["previous_requests"] = options["memory"]
     if not info:

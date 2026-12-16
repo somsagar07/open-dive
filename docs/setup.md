@@ -20,6 +20,28 @@ In **Settings → Custom instructions**, try “Use Notes for planning.” Open 
 
 To compare specific skills, open **Benchmarks → Capabilities**. Pick a group and a model, then click **Run 4 cases**. The [benchmark guide](../benchmarks/capabilities.md) covers the expected answers, timing and control checks.
 
+## Check your setup
+
+In a source checkout, open **Models → Setup check**. The list tells you what Open Dive detects, including local models, speech files and desktop support. If you just installed a model, choose **Refresh**. On macOS the checks also read existing permission settings without requesting access.
+
+Choose **Quick commands** and click **Preview plan**. You should see a Kyoto folder, a train note and a packing task. Repeat with an installed model. The preview grades the resulting state in an empty sandbox. It never opens your files, sends desktop input or changes the current workspace. This small check can confirm the model understands the command format. Try the longer benchmarks to see how well it follows through.
+
+```bash
+python -m opendive doctor
+python -m opendive doctor --model rules
+python -m opendive doctor --model Qwen/Qwen3-1.7B --json
+```
+
+Only `--model` starts a planner. A failed preview exits with code 1. Missing optional features still allow the sandbox to run.
+
+## App notes
+
+Go to **Settings → App notes**, select **Sandbox · Notes** and enter “Use short headings.” Open Notes, then ask an AI model to write a note. The app active at the start of the request determines which preference the planner receives. Switching apps inside a single sandbox plan takes effect on the next request.
+
+For a desktop app, use **My computer → Ask**, switch to the target app and let Open Dive answer a question. Open Settings again. Apps detected in this tab appear in the list. Notes take effect on the next desktop session. Open Dive looks up the active app on each frame, including after a switch in paired mode.
+
+App notes apply to all windows of an app, including all sites in a browser. Matching uses the Mac bundle ID, Windows executable name or Linux X11 window class. An unknown app gets no specific note. Apps can share names. Use these notes for style preferences, keep private data out of them and review the model’s actions. The text is stored in this browser. **Remove note** deletes it for future sessions. Global instructions and recent requests have their own settings. Benchmarks and the setup preview ignore personal instructions.
+
 ## Local models
 
 Python 3.11–3.13 is recommended. The web UI and built-in **Quick commands** work with the Python standard library. Quick commands uses pattern matching, for example `Open Notes` or `Calculate 45 * 7`. It is excluded from model comparisons. The source archive excludes weights and environments.
@@ -27,6 +49,20 @@ Python 3.11–3.13 is recommended. The web UI and built-in **Quick commands** wo
 ### Ollama
 
 Start [Ollama](https://ollama.com/) on its default local port. For example, install [Qwen3-VL](https://ollama.com/library/qwen3-vl) with `ollama pull qwen3-vl:4b`. Open Dive queries local models at `127.0.0.1:11434` and uses the [chat API](https://docs.ollama.com/api/chat). Select **Models → Refresh** after installing models. For visual benchmarking install `Pillow>=10.1`. Use locally hosted weights and a trusted local server. Models reported as remote or tagged as cloud are skipped.
+
+### Local API
+
+If you already have a local server with `GET /v1/models` and `POST /v1/chat/completions`, set its port before starting Open Dive. This example uses 1234. The integration is off by default.
+
+```bash
+export OPENDIVE_LOCAL_PORT=1234
+python -m opendive models
+python -m opendive serve
+```
+
+In PowerShell, use `$env:OPENDIVE_LOCAL_PORT = "1234"`. To enable images, set `OPENDIVE_LOCAL_VISION` to the exact model name returned by the server, without the `local/1234/` prefix. Separate multiple names with commas. Restart Open Dive after changing these settings. Models stay text-only until you opt in. A server requiring a bearer token can read it from the `OPENDIVE_LOCAL_TOKEN` environment variable on the Open Dive process.
+
+Open Dive connects directly to `127.0.0.1` and rejects redirects. Use a server you control with local weights. A proxy listening on your computer could still forward prompts or screenshots elsewhere. Start with **Models → Preview plan** and inspect the result. For comparisons use the full ID from `python -m opendive models`, including the port. Local API timing includes any loading the server does during the request.
 
 ### Transformers
 

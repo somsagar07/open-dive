@@ -21,6 +21,7 @@ class Session:
         self.model, self.task, self.mode = model, task, mode
         self.options = assistance.settings(options)
         self.messages = []
+        self.app_key = None
         self.stopped = threading.Event()
         self.finished = self.paused = False
         self.process = None
@@ -37,6 +38,13 @@ class Session:
                     self.process.stdin.flush()
                 except (OSError, ValueError):
                     pass
+
+    def frame_options(self, msg):
+        key = msg.get("appKey")
+        self.app_key = key if assistance.valid_app_key(key, desktop=True) else None
+        options = assistance.settings(msg.get("options", self.options))
+        options["appNotes"] = self.options["appNotes"]
+        return assistance.for_app(options, self.app_key)
 
     def infer(self):
         from PIL import Image
@@ -55,7 +63,7 @@ class Session:
                     ).convert("RGB")
 
                 frame = decode("image")
-                options = assistance.settings(msg.get("options", self.options))
+                options = self.frame_options(msg)
                 if msg.get("ask"):
                     previous = decode("previous") if msg.get("previous") else None
                     result = assistance.answer(
@@ -106,7 +114,9 @@ class Session:
                     "task": self.task,
                     "model": self.model,
                     "mode": self.mode,
-                    "options": self.options,
+                    "options": {
+                        k: v for k, v in self.options.items() if k != "appNotes"
+                    },
                 }
             )
             if self.stopped.is_set():
@@ -194,6 +204,7 @@ def status(stop=False):
         return dict(
             done=_current.finished or _current.stopped.is_set(),
             events=_current.messages[:],
+            appKey=_current.app_key,
             paused=_current.paused,
             ms=_current.ms,
             mode=_current.mode,

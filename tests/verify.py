@@ -113,6 +113,8 @@ def browser(url, output, writer_model=None):
             from tests.routine_ui import check_routines
             output.mkdir(exist_ok=True, parents=True)
             check_setup(chrome, url, output)
+            from tests.setup_ui import check_local_setup
+            check_local_setup(chrome,url,output)
             check_routines(chrome, url, output)
             page=chrome.new_page(viewport={"width":1440,"height":900})
             errors=[]

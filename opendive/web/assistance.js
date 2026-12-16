@@ -1,12 +1,24 @@
-import {$,esc,toast} from './ui.js';
+import {$,apps,esc,toast} from './ui.js';
 
 const storageKey='dive-assistance';
 const defaults={pace:'balanced',detail:'full',color:'rose',ink:'white',background:'black',
-  instructions:'',paired:false,early:true,remember:true,view:'full',left:0,right:0,top:0,bottom:0};
+  instructions:'',appNotes:{},paired:false,early:true,remember:true,view:'full',left:0,right:0,top:0,bottom:0};
 let preferences={...defaults};
 try { preferences={...defaults,...JSON.parse(localStorage.getItem(storageKey)||'{}')}; } catch {}
 const recent={sandbox:[],desktop:[]};
 const colors=['rose','blue','green','yellow','white','black','purple','red'];
+const observed=new Set();
+export function seenApp(key){
+  if(typeof key==='string'&&/^(mac|x11|win):.+/.test(key))observed.add(key);
+}
+function appChoices(){
+  const ids=new Set([...observed,...Object.keys(preferences.appNotes),...Object.keys(apps).map(a=>'sandbox:'+a)]);
+  return [...ids].map(key=>{
+    const prefix=key.split(':')[0];
+    const label={mac:'Mac',x11:'Linux',win:'Windows',sandbox:'Sandbox'}[prefix];
+    return `<option value="${esc(key)}">${label} · ${esc(key.slice(prefix.length+1))}</option>`;
+  }).join('');
+}
 
 export function options(desktop) {
   const {early,remember,...settings}=preferences;
@@ -51,6 +63,11 @@ export function settingsHTML(){
   <label for="preferences">Custom instructions</label>
   <textarea id="preferences" data-pref="instructions" maxlength="500" rows="3" placeholder="For example, use Notes for planning.">${esc(preferences.instructions)}</textarea>
   <p>Saved in this browser. Leave out passwords and private details. Benchmarks ignore these preferences.</p>
+  <h3>App notes</h3>
+  <label for="app-select">Active app<select id="app-select">${appChoices()}</select></label>
+  <textarea aria-label="Note for this app" id="app-note" maxlength="300" rows="2" placeholder="For example, use short headings."></textarea>
+  <button type="button" class="text-link" id="remove-note">Remove note</button>
+  <p>Only the active app’s note goes into a plan. Use Ask on your computer to add a detected app to this list. Notes apply to every window of that app. Leave out private information.</p>
   ${check('remember','Remember my last three requests in this tab')}
   <button type="button" id="forget" class="text-link">Clear remembered requests</button>
   <h3>Desktop controls</h3>
@@ -80,6 +97,19 @@ export function bindSettings(clear){
     Object.assign($('#colorPreview').style,{color:resolve(preferences.ink),backgroundColor:resolve(preferences.background),borderColor:resolve(preferences.color)});
   };
   preview();
+  const app=$('#app-select'),field=$('#app-note'),remove=$('#remove-note');
+  app.onchange=()=>{field.value=preferences.appNotes[app.value]||'';remove.disabled=!field.value};
+  field.oninput=()=>{
+    const notes=preferences.appNotes, value=field.value.replace(/\s+/g,' ').trim();
+    if(value&&!notes[app.value]&&Object.keys(notes).length>=32){
+      toast('Remove an app note before adding another.');app.onchange();return;
+    }
+    if(value)notes[app.value]=value;else delete notes[app.value];
+    remove.disabled=!value;
+    localStorage.setItem(storageKey,JSON.stringify(preferences));
+  };
+  remove.onclick=()=>{field.value='';field.oninput()};
+  app.onchange();
   for(const field of document.querySelectorAll('[data-pref]')){
     field.oninput=()=>{
       const key=field.dataset.pref;

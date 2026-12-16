@@ -8,6 +8,9 @@ def main():
     serve = sub.add_parser("serve")
     serve.add_argument("--port", type=int, default=8734)
     sub.add_parser("models")
+    doctor = sub.add_parser("doctor", help="Check local models, voice and desktop readiness.")
+    doctor.add_argument("--json",action="store_true")
+    doctor.add_argument("--model", help="Preview a task using one installed model.")
     bench = sub.add_parser("benchmark")
     bench.add_argument("--model", action="append", help="Repeat to compare models. Defaults to all local models.")
     bench.add_argument("--suite", choices=(*benchmark.SUITES, *benchmark.EXTENDED, "core", "extended", "all"), default="core")
@@ -17,6 +20,29 @@ def main():
     if args.cmd == "models":
         for item in models.available():
             print(item["id"], item["provider"], "vision" if item["vision"] else "sandbox")
+    elif args.cmd == "doctor":
+        import json
+        from . import server, setup
+        installed=models.available()
+        checks=setup.diagnose(installed,server.native_available(),setup.speech_available())
+        output={"checks":checks}
+        if args.model:
+            if args.model not in {m["id"] for m in installed}:
+                parser.error("Choose an installed model from python -m opendive models.")
+            try:
+                output["preview"]=setup.preview(args.model)
+            except (OSError,ValueError,RuntimeError) as exc:
+                output["preview"]=dict(passed=False,error=str(exc),steps=[])
+        if args.json:
+            print(json.dumps(output,ensure_ascii=False))
+        else:
+            for row in checks.values():
+                print("OK" if row["ready"] else "SETUP",row["name"],"·",row["hint"])
+            if args.model:
+                check=output["preview"]
+                print(setup.TASK,*check["steps"],"Passed" if check["passed"] else check["error"],sep="\n")
+        if args.model and not output["preview"]["passed"]:
+            raise SystemExit(1)
     elif args.cmd == "benchmark":
         available = models.available()
         names = args.model or [m["id"] for m in available if m["id"] != "rules"]

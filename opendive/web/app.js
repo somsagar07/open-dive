@@ -4,7 +4,8 @@ import {benchmarks} from './benchmarks.js';
 import {voice,liveVoice} from './voice.js';
 import {macSetup} from './mac.js';
 import {routines} from './routines.js';
-import {bindSettings,firstClause,forget,isStyle,options,remember,settingsHTML,spokenApps} from './assistance.js';
+import {bindSettings,firstClause,forget,isStyle,options,remember,settingsHTML,spokenApps,seenApp} from './assistance.js';
+import {setupPanel} from './setup.js';
 
 let cfg, state, model, computer=false, run=null, log=[], stack=[], count=0, latency=0;
 let teaching=null, recorded=null;
@@ -287,6 +288,7 @@ async function session(task){
       while(run===token){
         const reply=await api('status');
         if(run!==token)return;
+        seenApp(reply.appKey);
         if(reply.mode==='review'&&['ask','guide'].includes(controlMode())){
            token.restoreMode=controlMode();
            $('#controlMode [value=review]').checked=true;
@@ -447,6 +449,7 @@ function modelsPage(){
    b.className='secondary';b.textContent='Mac setup';b.onclick=setupMac;
    setup.append(b);
  }
+ setupPanel(cfg,model,()=>!!run);
  $('#models').onclick=e=>{
    const id=e.target.closest('[data-pick]')?.dataset.pick;
    if(id){

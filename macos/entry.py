@@ -62,6 +62,8 @@ def self_test(url, wave_path):
 
     assert "connect()" in get("/app.js") and "macSetup" in get("/mac.js")
     cfg = post("config", {})
+    assert get("/setup.js") and cfg["checks"]["sandbox"]["ready"]
+    assert post("check-model", {"model": "rules"})["passed"]
     assert cfg["packaged"] and cfg["native"] and cfg["macOS"] and cfg["speech"], list(cfg)
     assert cfg["reference"] and cfg["writer"]
     assert cfg["capabilities"] and cfg["groups"]
