@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can you beat an 8B model? Play the Open Dive desktop challenge</title>
+  <meta name="description" content="Try three computer tasks against Qwen3-VL 8B. Compare your choices with recorded attempts from five local vision models. No install, account or API key.">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="$url">
+  <meta property="og:url" content="$url">
+  <meta property="og:title" content="Can you beat an 8B model?">
+  <meta property="og:description" content="Three desktop tasks. Six actions each. See what five vision models actually did.">
+  <meta property="og:image" content="${url}preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="play.css">
+  <script src="play.js" defer></script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="../"><img src="../mark.svg" alt="" width="33" height="33">Open Dive</a>
+    <a href="../demo/">Demo</a>
+    <a class="all" href="../#interactive">Leaderboard</a>
+    <a class="star" href="$repo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.3 7 1-5 5 1.2 7L12 18l-6.2 3.3 1.2-7-5-5 7-1z"/></svg>Star on GitHub</a>
+  </nav></header>
+  <main>
+    <div class="intro"><div>
+      <h1>Can you beat an <span>8B model?</span></h1>
+      <p>Three desktop tasks. Six actions each. Play against Qwen3-VL 8B’s recorded run.</p>
+    </div>
+    <label class="switch">Challenge
+      <select id="set" aria-label="Challenge set"><option value="1">Set 1 of 4</option><option value="2">Set 2 of 4</option><option value="3">Set 3 of 4</option><option value="4">Set 4 of 4</option></select>
+    </label></div>
+    <noscript>Enable JavaScript to play, or <a href="../#interactive">see the measured results</a>.</noscript>
+    <section class="layout">
+      <div class="card task" id="task">
+        <div class="heading"><div><div class="eyebrow" id="round"></div><h2 id="prompt" tabindex="-1"></h2></div><div id="remaining" role="status"></div></div>
+        <div id="form"></div>
+        <div id="feedback" role="status" hidden></div>
+      </div>
+      <section class="card" id="results" hidden>
+        <div class="eyebrow">Your result</div><h2 id="verdict" tabindex="-1"></h2>
+        <p id="scoreline"></p>
+        <div class="outcome-links"><button class="primary" id="another">Play next set →</button><button id="copy-score">Copy score</button><button id="retry">Retry set</button></div>
+        <h3>Replay the model’s attempts</h3>
+        <div id="review"></div>
+        <h3>Scores on these three tasks</h3>
+        <ol id="standings"></ol>
+      </section>
+      <aside>
+        <div class="card score">
+          <h3>Scoreboard</h3>
+          <div class="opponents"><div><div class="who"><b class="avatar">Y</b>You</div><b id="total">0/3</b></div>
+          <span>vs</span>
+          <div><div class="who"><svg class="qwen" viewBox="-18 -18 36 36" aria-hidden="true"><defs><path id="petal" d="M-11 -4 -5 -15H6L12 -5H7L3.5 -11H-2.5L-6 -4 -2 3H-7Z"/></defs><use href="#petal"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(240)"/></svg>Qwen3-VL 8B</div><b id="opponent">0/3</b></div></div>
+          <div id="scores"></div>
+          <button id="copy">Copy challenge link</button>
+          <input id="fallback" aria-label="Copy this challenge" readonly hidden>
+        </div>
+        <div class="learn"><h3>What’s Open Dive?</h3><p>A desktop assistant you run locally. Speak or type a task, choose an open model and review its actions.</p>
+        <a href="$repo#try-open-dive">Get Open Dive ↗</a> <a href="../">Full leaderboard →</a></div>
+      </aside>
+    </section>
+    <details class="notes"><summary>How does scoring work?</summary>
+      <p>Each task uses the same instruction, starting choices, six-action limit and grader as our <a href="../#interactive">Interactive benchmark</a>. Every selection and submission counts. Only a correct submission earns a point. Model scores appear after each task.</p>
+      <p>You get touch-friendly controls. The model saw screenshots and had to predict coordinates. This is a comparison for fun. Your choices stay in this tab. No live model runs here and this simulation has no access to your desktop.</p>
+    </details>
+  </main>
+  <script id="challenge-data" type="application/json">$data</script>
+</body></html>

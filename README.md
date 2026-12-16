@@ -1,8 +1,16 @@
 # Open Dive
 
-Open Dive is an open-source desktop assistant that runs on your computer. Speak or type a request, watch each step and take over whenever you want. Choose a local model with Ollama or Transformers. No subscription or paid API key required.
+**Tell your computer what to do. Pick the model that does it.** Open Dive is an open-source desktop assistant for local models. Speak or type a request, review the next click and take over at any time. You can use it without a subscription or paid API key.
 
-**[Watch the 11-second demo](https://somsagar07.github.io/open-dive/demo/)** · **[Compare nine models](https://somsagar07.github.io/open-dive/)** · [Download for Mac](docs/macOS.md) · [Run from source](#try-open-dive)
+**[Play against an 8B model](https://somsagar07.github.io/open-dive/play/)** · [Watch the 11-second demo](https://somsagar07.github.io/open-dive/demo/) · [Compare nine models](https://somsagar07.github.io/open-dive/) · [Download for Mac](docs/macOS.md) · [Run from source](#try-open-dive)
+
+## Can you beat an 8B model?
+
+Book a meeting, export a report and change three settings. You get six actions per task. After each one you can replay what Qwen3-VL 8B actually did. [Try the first three tasks in your browser](https://somsagar07.github.io/open-dive/play/#1). No install, sign-in or screen access.
+
+The challenge uses the same instructions and grading as our desktop simulations. You get touch-friendly buttons. The models had to locate them in screenshots. Finish a set to see all five model scores and challenge a friend.
+
+## What does the app do?
 
 > Create a folder called Kyoto, save a note "Train at 9 AM", then add a task "Pack camera".
 
@@ -10,7 +18,7 @@ Open Dive is an open-source desktop assistant that runs on your computer. Speak 
 
 That’s Qwen3 1.7B running locally in the sandbox. It passed [all 24 short routine examples](https://somsagar07.github.io/open-dive/routines/) and [12 of 60 longer workflows](https://somsagar07.github.io/open-dive/models/qwen3-1-7b/#workflows). You can replay the mistakes and try the same tasks with another model.
 
-**If the comparisons help you choose a model, star Open Dive** so you can find it again when we add new results.
+Open Dive works with Ollama, supported Transformers models and [local Chat Completions servers](docs/setup.md#local-api). If the comparisons help you choose a model, [star the project](https://github.com/somsagar07/open-dive) to find it again.
 
 ## Try it safely
 
